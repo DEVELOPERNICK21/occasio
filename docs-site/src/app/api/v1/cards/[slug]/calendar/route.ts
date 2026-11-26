@@ -15,7 +15,10 @@ const NOT_FOUND = { status: 404, headers: { 'Cache-Control': 'no-store' } } as c
  */
 export async function GET(request: Request, context: RouteContext) {
   const { slug } = await context.params;
-  if (!slug || slug.length < 6 || slug.length > 32) {
+  // Real links are 12 characters (8 on older cards); a sample's name is longer
+  // (`demo-invite-wedding-mandir-example`), and its Save the date must work too.
+  const longest = slug?.startsWith('demo-') ? 64 : 32;
+  if (!slug || slug.length < 6 || slug.length > longest) {
     return new Response('Not found', NOT_FOUND);
   }
 
