@@ -1,22 +1,28 @@
-import { Cormorant_Garamond, Pinyon_Script } from 'next/font/google';
+import localFont from 'next/font/local';
 
 /**
  * The temple's lettering: a high-contrast serif for the names and headings, the way a printed wedding
  * card sets them, and a calligraphic script for "weds" and the small asides. Only this design uses
  * them, so they are not preloaded on every page.
+ *
+ * The files are in the project (`fonts/`, see its README) rather than fetched from Google at build
+ * time, which failed on Vercel for these two families.
  */
-const serif = Cormorant_Garamond({
+const serif = localFont({
   variable: '--md-serif',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
+  src: [
+    { path: './fonts/cormorant-garamond.woff2', weight: '300 700', style: 'normal' },
+    { path: './fonts/cormorant-garamond-italic.woff2', weight: '300 700', style: 'italic' },
+  ],
+  display: 'swap',
   preload: false,
 });
 
-const script = Pinyon_Script({
+const script = localFont({
   variable: '--md-script',
-  subsets: ['latin'],
+  src: './fonts/pinyon-script.woff2',
   weight: '400',
+  display: 'swap',
   preload: false,
 });
 

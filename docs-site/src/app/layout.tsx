@@ -1,42 +1,49 @@
 import type { Metadata } from "next";
-import {
-  Caveat,
-  Fraunces,
-  Plus_Jakarta_Sans,
-  Inter,
-  IBM_Plex_Mono,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const display = Plus_Jakarta_Sans({
+/*
+ * The fonts are in the project (./fonts, see its README), not fetched from Google at build time:
+ * Google Fonts began answering with addresses Next 15 cannot read, which failed the build at random.
+ */
+const display = localFont({
   variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  src: "./fonts/plus-jakarta-sans.woff2",
+  weight: "500 700",
+  display: "swap",
 });
 
-const displaySerif = Fraunces({
+const displaySerif = localFont({
   variable: "--font-display-serif",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "./fonts/fraunces.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/fraunces-italic.woff2", weight: "400 700", style: "italic" },
+  ],
+  display: "swap",
 });
 
 /** Warm handwritten accent for messages, captions, revealed words */
-const handwriting = Caveat({
+const handwriting = localFont({
   variable: "--font-hand",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  src: "./fonts/caveat.woff2",
+  weight: "500 700",
+  display: "swap",
 });
 
-const body = Inter({
+const body = localFont({
   variable: "--font-body",
-  subsets: ["latin"],
+  src: "./fonts/inter.woff2",
+  weight: "100 900",
+  display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
+const mono = localFont({
   variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  src: [
+    { path: "./fonts/ibm-plex-mono-400.woff2", weight: "400" },
+    { path: "./fonts/ibm-plex-mono-500.woff2", weight: "500" },
+  ],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
