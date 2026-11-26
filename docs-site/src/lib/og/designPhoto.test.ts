@@ -15,11 +15,17 @@ describe('cutDesignPhoto', () => {
 
       const bytes = Buffer.from(url!.split(',')[1]!, 'base64');
       const meta = await sharp(bytes).metadata();
-      expect([meta.width, meta.height]).toEqual([DESIGN_PHOTOS[design].width, DESIGN_PHOTOS[design].height]);
+      expect([meta.width, meta.height]).toEqual([DESIGN_PHOTOS[design]!.width, DESIGN_PHOTOS[design]!.height]);
       // The full-width garden is the largest; the finished preview is slimmed again (see slimPng).
       expect(bytes.length).toBeLessThan(250_000);
     },
   );
+
+  it('has no photograph for the drawn temple, so its preview is the drawn one, and never loads sharp for it', async () => {
+    const loader = jest.fn(loadSharp);
+    expect(await cutDesignPhoto('mandir', { loadSharp: loader, folder })).toBeNull();
+    expect(loader).not.toHaveBeenCalled();
+  });
 
   it('goes without a photograph rather than failing when the file or sharp is missing', async () => {
     expect(await cutDesignPhoto('palace', { loadSharp, folder: join(folder, 'nowhere') })).toBeNull();

@@ -255,7 +255,20 @@ const PALACE_COPY: Copy = {
   passTitle: 'Palace pass',
 };
 
-/** The two other designs of a ceremony. They share their colours across wedding, engagement and anniversary. */
+const MANDIR_COPY: Copy = {
+  gateEyebrow: 'You are invited',
+  gateHint: 'Ring the bell to open the doors',
+  token: 'lamp',
+  tokens: 'lamps',
+  tokenDo: 'Light',
+  tokenUndo: 'Put out',
+  tokenIntro: 'Light a lamp for each celebration you will come to',
+  tokenDone: 'Every lamp is lit. Thank you for being part of this.',
+  showerHint: 'Tap their names to shower akshata',
+  passTitle: 'Guest pass',
+};
+
+/** The other designs of a ceremony. They share their colours across wedding, engagement and anniversary. */
 export const DESIGN_THEMES: Record<Exclude<InvitationDesign, 'regal'>, InvitationTheme> = {
   sage: {
     family: 'regal',
@@ -293,10 +306,29 @@ export const DESIGN_THEMES: Record<Exclude<InvitationDesign, 'regal'>, Invitatio
       confetti: ['#F2A3B0', '#E8C776', '#CFE0E9', '#C9A8D6', '#FFFFFF'],
     },
   },
+  // Temple at dusk: carved teak, brass, kumkum red and marigold, on the cream of a temple courtyard.
+  mandir: {
+    family: 'regal',
+    look: 'mandir',
+    copy: MANDIR_COPY,
+    palette: {
+      bg: '#fbf3e4',
+      paper: '#fffaf0',
+      primary: '#8c2f1b',
+      primaryDeep: '#5e1d10',
+      accent: '#b8862b',
+      accentSoft: '#f1dfb0',
+      pop: '#e8891c',
+      alert: '#b03a2e',
+      ink: '#2b1a12',
+      muted: '#6b5546',
+      confetti: ['#E8891C', '#F6C445', '#C8102E', '#F1DFB0', '#FFFFFF'],
+    },
+  },
 };
 
 /**
- * The look of an invitation. A ceremony can be dressed in any of the three designs; every other
+ * The look of an invitation. A ceremony can be dressed in any of the designs; every other
  * occasion has the one look it was made with, whatever design is asked for.
  */
 export function themeFor(occasion: Occasion, design: InvitationDesign = DEFAULT_DESIGN): InvitationTheme {

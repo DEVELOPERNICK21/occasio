@@ -9,6 +9,7 @@ import { BurstLayer } from './bursts';
 import { registerPage, useReveal } from './scroll';
 import { BaraatScene } from './scenes/baraat/BaraatScene';
 import { GardenScene } from './scenes/garden/GardenScene';
+import { MandirScene } from './scenes/mandir/MandirScene';
 import { PalaceScene } from './scenes/palace/PalaceScene';
 import { PartyScene } from './scenes/PartyScene';
 import type { SceneContext } from './scenes/context';
@@ -24,6 +25,7 @@ const SCENES: Record<Look, ComponentType<{ ctx: SceneContext }>> = {
   regal: BaraatScene,
   sage: GardenScene,
   palace: PalaceScene,
+  mandir: MandirScene,
 };
 
 /**

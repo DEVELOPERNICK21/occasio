@@ -114,7 +114,7 @@ export const OCCASION_INFO: Record<Occasion, OccasionInfo> = {
  * How a ceremony looks: three designs to choose from. Only a wedding, engagement or anniversary uses
  * one; every other occasion has a single party look and ignores it.
  */
-export const DESIGNS = ['regal', 'sage', 'palace'] as const;
+export const DESIGNS = ['regal', 'sage', 'palace', 'mandir'] as const;
 
 export type InvitationDesign = (typeof DESIGNS)[number];
 
@@ -130,6 +130,10 @@ export const DESIGN_INFO: Record<InvitationDesign, { label: string; blurb: strin
   palace: {
     label: 'Pink City palace',
     blurb: 'Pull the rings on a golden gate. The arch fills with plum satin and your photograph rests at its foot.',
+  },
+  mandir: {
+    label: 'Temple bells',
+    blurb: 'Ring the temple bell and the carved doors open. Walk in as the lamps light, and tie the knot to see the date.',
   },
 };
 
@@ -430,6 +434,20 @@ export function countdownLabel(days: number): string | null {
 export function mapsUrl(invitation: Pick<Invitation, 'venueName' | 'venueAddress'>): string {
   const query = [invitation.venueName, invitation.venueAddress].filter(Boolean).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+/**
+ * Directions to one event. An event held somewhere other than the main venue (the haldi at home, the
+ * sangeet in a hall) searches for its own place; at the main venue, or with no place of its own, it is
+ * the main venue with its address.
+ */
+export function eventMapsUrl(
+  invitation: Pick<Invitation, 'venueName' | 'venueAddress'>,
+  event: Pick<InvitationEvent, 'venue'>,
+): string {
+  const own = event.venue.trim();
+  if (!own || own.toLowerCase() === invitation.venueName.trim().toLowerCase()) return mapsUrl(invitation);
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(own)}`;
 }
 
 export type RsvpAnswer = 'yes' | 'no';

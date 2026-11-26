@@ -283,6 +283,12 @@
   border-radius: 2px;
 }
 
+/* A grain of rice: a small, slightly pointed oval. */
+.bitGrain {
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  box-shadow: inset -1px -1px 0 rgba(120, 70, 10, 0.25);
+}
+
 .glow {
   position: fixed;
   inset: 0;

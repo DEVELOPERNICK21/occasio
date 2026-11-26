@@ -83,6 +83,34 @@ function tone(
   osc.stop(start + dur + 0.05);
 }
 
+/**
+ * A temple bell. A real bell is struck metal: a low hum, a strike tone and several bright partials that
+ * are not in tune with each other, each dying away at its own pace. `strength` (0 to 1) is how hard it
+ * was rung; `pitch` lets a small bell ring higher than the big one.
+ */
+export function playTempleBell(strength = 1, pitch = 1): void {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime;
+  const base = 392 * pitch;
+  const hit = Math.max(0.25, Math.min(1, strength));
+  // ratio, length in seconds, loudness
+  const partials: Array<[number, number, number]> = [
+    [0.5, 3.2, 0.07],
+    [1, 2.6, 0.12],
+    [1.19, 2.1, 0.06],
+    [1.5, 1.7, 0.05],
+    [2.0, 1.3, 0.06],
+    [2.74, 0.9, 0.035],
+    [3.76, 0.6, 0.025],
+  ];
+  partials.forEach(([ratio, length, loud]) => {
+    tone(c, base * ratio, t, length * (0.7 + hit * 0.3), { type: 'sine', gain: loud * hit });
+  });
+  // the clapper's tick
+  tone(c, base * 6.1, t, 0.05, { type: 'triangle', gain: 0.03 * hit });
+}
+
 /** Bright rising arpeggio: "yes!" and the finale. */
 export function playTada(): void {
   const c = audio();

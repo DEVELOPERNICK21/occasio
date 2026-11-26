@@ -108,8 +108,8 @@ export function parseDemoSlug(slug: string): RecipientCard | null {
 
   const variant = parts[1]!;
   // `demo-invite-<occasion>[-<design>]-<anything>` (and `demo-wedding[-<design>]-<anything>`): a sample
-  // invitation, so each look can be seen without making one. A ceremony can name its design (regal,
-  // sage or palace); anything else after the occasion is just a name.
+  // invitation, so each look can be seen without making one. A ceremony can name its design (any of
+  // `DESIGNS`); anything else after the occasion is just a name.
   if (variant === "invite" || variant === "wedding") {
     const occasion = variant === "wedding" ? "wedding" : parts[2];
     if (!isOccasion(occasion)) return null;

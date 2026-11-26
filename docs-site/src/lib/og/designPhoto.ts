@@ -15,9 +15,10 @@ type Spec = {
 /**
  * The photograph of each design that shows in its link preview, and the part of it that fits. These
  * are the photographs the page ships with (credits in docs/recipient-experience.md), never one a host
- * uploaded, so they are safe to put in a preview that other services copy.
+ * uploaded, so they are safe to put in a preview that other services copy. A design drawn rather than
+ * photographed (the temple) has none, and its preview is the drawn one.
  */
-export const DESIGN_PHOTOS: Record<InvitationDesign, Spec> = {
+export const DESIGN_PHOTOS: Partial<Record<InvitationDesign, Spec>> = {
   palace: { file: 'palace-gate.webp', crop: { left: 0, top: 0.17, width: 1, height: 0.69 }, width: 400, height: 552 },
   sage: { file: 'garden-fountain.webp', crop: { left: 0, top: 0.2, width: 1, height: 0.787 }, width: 1200, height: 630 },
   regal: { file: 'baraat-car.webp', crop: { left: 0, top: 0, width: 1, height: 1 }, width: 500, height: 334 },
@@ -38,9 +39,10 @@ async function defaultLoadSharp(): Promise<Sharp> {
 
 /** Cuts the design's photograph to fit the preview. The renderer cannot draw WebP, so it is re-encoded as JPEG. */
 export async function cutDesignPhoto(design: InvitationDesign, options: Options = {}): Promise<string | null> {
+  const spec = DESIGN_PHOTOS[design];
+  if (!spec) return null;
   try {
     const sharp = await (options.loadSharp ?? defaultLoadSharp)();
-    const spec = DESIGN_PHOTOS[design];
     const file = await readFile(join(options.folder ?? join(process.cwd(), 'public', 'invitation'), spec.file));
     const { width = 0, height = 0 } = await sharp(file).metadata();
     if (!width || !height) return null;

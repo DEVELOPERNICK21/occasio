@@ -83,19 +83,20 @@ anniversary, birthday, baby shower, housewarming, graduation or any party. `Reci
 and the report link) and picks a **scene** (`SCENES` in that file). **A scene is a story, not a colour scheme**: each owns
 its entrance, its art, the order of its page and its own small game, so no two feel alike.
 
-A wedding, engagement or anniversary is told in one of **three scenes** the host chooses (`invitation.design`); every
-other occasion has the party scene. Each was made after a different reference reel: what the reel's *idea* was (a
-wedding car, doors that open on curtains and a garden, a palace gate), never its artwork. The ceremony scenes are built
-on **free-licence photographs** (below), cut and animated in CSS, not on drawings.
+A wedding, engagement or anniversary is told in one of **four scenes** the host chooses (`invitation.design`); every
+other occasion has the party scene. Each was made after a different reference: what its *idea* was (a wedding car,
+doors that open on curtains and a garden, a palace gate, a temple door), never its artwork. Three are built on
+**free-licence photographs** (below), cut and animated in CSS; the temple is **drawn** (SVG), so it needs no photograph.
 
 | Scene (`design`) | Entrance | The story | The small game |
 |---|---|---|---|
 | **Baraat road** (`regal`) | The couple's names over a photograph of a wedding car, printed with a white border, on a maroon and lamp-light backdrop. Tap to honk: the print jolts, petals fly, and the page arrives over the same photograph, out of focus | An ivory sheet with the photograph printed on it, the names on a green banner, the countdown as four number plates, and each celebration a stop on the road you scroll down. The road ends at the venue under a marigold toran | Honk at a stop and a string of marigolds is hung over the print, up to five. |
 | **Garden doors** (`sage`) | A photograph of the green gate at the City Palace in Jaipur. Tap the brass boss: the two golden doors swing open on their hinges to champagne satin curtains, which draw back; the doorway is a hole in the wall, so the garden itself is what shows, and the whole front moves towards it | A photograph of a garden with a fountain that you walk into as you scroll: the whole frame grows around the fountain and a second copy, kept only at its edges, grows faster so the flowers sweep past. Then a foil heart to scratch, a lawn of cards, the venue | Scratch the glittering foil heart (a real canvas) to find the date; turn each card to see its day, time and place |
 | **Pink City palace** (`palace`) | A photograph of the lotus gate at the City Palace: a fan of petals over carved golden doors. Pull a door ring and the doors swing open on a lit room; the whole front then comes towards you, as if you were walking in | The wall of that gate, out of focus, behind a frosted arch. The shloka appears; as you scroll the arch fills with plum satin, the monogram draws itself, the names and the invitation arrive, and the host's own first photograph rests in a small gold arch at its foot, above the marble steps | Open each shuttered window on the rail to see its event. The countdown is four brass plates |
+| **Temple bells** (`mandir`) | Carved teak doors in a sandstone arch, शुभ and मंगल painted on them in kumkum, a marigold toran and small bells along the top, a brass seal with the initials. **Ring the temple bell** (you ring one on the way into a temple): each ring swings it and the small bells answer, sounds it (synthesised, no audio file) and opens the doors a crack more, light showing through; the third swings them open on warm light | Walk in at dusk down a red runner: the diyas on both sides **light one by one as you scroll**, the camera moves towards a mandap with the sacred fire, and the invocation and names rise in. Then the families' words, the names to tap for a **shower of akshata** (rice), the couple's photo under a varmala, a countdown of four brass bells (the seconds bell swings), and the events as a **path of kumkum footprints**, each with Directions to its own place and Save the date | **Tie the gathbandhan** (drag the chunri and uparna together, or tap) to unfold the date; **light a lamp** on each event you will come to, which carries onto the reply |
 | **Party** (every other occasion) | A bunch of balloons. Pop any for confetti; pop the big one and the screen lifts away | A pinned hero that assembles as you scroll, a countdown, the plan, the venue | Collect a star for each event |
 
-The three ceremony scenes live in `components/invitation/scenes/{baraat,garden,palace}/`, each with its own stylesheet;
+The ceremony scenes live in `components/invitation/scenes/{baraat,garden,palace,mandir}/`, each with its own stylesheet;
 `invitationTheme.ts` holds every colour and phrase and tests that each pairing reads clearly.
 
 ### Photographs
@@ -132,7 +133,14 @@ party size (1 to 10), which events and an optional note. **Nothing a guest types
 no guest list, no response count and no account. With no number the page says "Please let the family know you are
 coming" instead of showing the pass.
 
-**Save the date** is `GET /api/v1/cards/<slug>/calendar` (an `.ics`, see the API contracts).
+**Save the date** is `GET /api/v1/cards/<slug>/calendar` (an `.ics`, see the API contracts). **Directions** to an
+event held somewhere other than the main venue search for that place (`eventMapsUrl` in `lib/invitation.ts`); at the main
+venue they use its address.
+
+**The temple's rules** (three rings, how far the doors open, when each lamp lights, the knot) are pure functions in
+`scenes/mandir/temple.ts`, tested in `temple.test.ts`. With reduced motion one ring opens the doors, the knot starts tied
+and nothing swings or drifts; a plain "Open the doors" appears after a few seconds for anyone who would rather not ring.
+Its link preview is the drawn one (a marigold garland), since it has no photograph.
 
 **Rules live in one file**, `lib/invitation.ts` (occasions, validation, formatting, the RSVP message, the `.ics`), with
 tests in `invitation.test.ts`. The server and the page share it; the app keeps a mirror in
@@ -140,7 +148,8 @@ tests in `invitation.test.ts`. The server and the page share it; the app keeps a
 
 **Demos** (dated ahead of today, so a countdown always has something to count): a ceremony names its design after the
 occasion: `/c/demo-invite-wedding-regal-example` (baraat road), `/c/demo-invite-wedding-sage-example` (garden doors),
-`/c/demo-invite-wedding-palace-example` (Pink City palace), also for `engagement` and `anniversary`. Every other occasion
+`/c/demo-invite-wedding-palace-example` (Pink City palace), `/c/demo-invite-wedding-mandir-example` (temple bells), also
+for `engagement` and `anniversary`. Every other occasion
 has one look: `/c/demo-invite-birthday-example`, `/c/demo-invite-baby_shower-example`. The older
 `/c/demo-wedding-<anything>` still works, with or without a design. The app's "See an example" opens the same links.
 

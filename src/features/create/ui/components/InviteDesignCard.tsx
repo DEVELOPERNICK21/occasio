@@ -1,4 +1,4 @@
-import { Flower2, Landmark, Leaf, type LucideIcon } from '../../../../shared/ui/icons/lucide';
+import { Bell, Flower2, Landmark, Leaf, type LucideIcon } from '../../../../shared/ui/icons/lucide';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { Text } from '../../../../shared/ui/Text';
@@ -10,6 +10,7 @@ const SWATCH: Record<InvitationDesign, { wash: string; dots: readonly [string, s
   regal: { wash: colors.butterSoft, dots: [colors.sage, colors.butter, colors.secondary], Icon: Flower2 },
   sage: { wash: colors.sageSoft, dots: [colors.sage, colors.butter, colors.surface], Icon: Leaf },
   palace: { wash: colors.roseSoft, dots: [colors.rose, colors.tertiary, colors.white], Icon: Landmark },
+  mandir: { wash: colors.amberSoft, dots: [colors.accentHover, colors.secondary, colors.butter], Icon: Bell },
 };
 
 type Props = {

@@ -1,0 +1,1603 @@
+/*
+ * The temple invitation. On the gate and the walk-in stage everything is placed in units of a 400 by
+ * 800 canvas (`--u` is one unit in pixels), so the door, the bells and the aisle keep their places on
+ * any screen. Scroll progress arrives as `--p` (0 to 1) from scroll.ts; the door's opening as `--open`.
+ */
+
+.gate,
+.sticky {
+  --u: min(max(calc(100vw / 400), calc(100svh / 800)), calc(100svh / 800 * 1.08));
+}
+
+.devanagari,
+.kumkum,
+.invocation,
+.shlokaVerse {
+  font-family: 'Kohinoor Devanagari', 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Mangal', var(--head);
+}
+
+/* ------------------------------------------------------------------ the gate */
+
+.gate {
+  --open: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #2a1408;
+  touch-action: manipulation;
+}
+/* On a screen wider than the door, the warm stone of the temple continues round it. */
+.gate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 45%, rgba(255, 214, 150, 0.35), transparent 70%),
+    linear-gradient(#c99a62, #8a5a30);
+}
+.gate[data-opening] {
+  pointer-events: none;
+}
+.rig {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 400);
+  height: calc(var(--u) * 800);
+  translate: -50% -50%;
+  transform-origin: 50% 64%;
+}
+.gate[data-opening] .rig {
+  animation: mdWalkIn 1.5s cubic-bezier(0.55, 0, 0.25, 1) 0.95s forwards;
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 26% at 50% 14%, rgba(255, 244, 214, 0.55), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(110, 70, 30, 0.1) 0 1px, transparent 1px calc(var(--u) * 46)),
+    linear-gradient(#efd8ab, #d8b27a 62%, #b98b52);
+}
+/* a carved band along the top of the wall */
+.wall::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 16);
+  height: calc(var(--u) * 12);
+  background: repeating-linear-gradient(90deg, #c49a5e 0 calc(var(--u) * 9), #a77e48 0 calc(var(--u) * 18));
+  opacity: 0.65;
+}
+
+.gateTitle {
+  position: absolute;
+  left: calc(var(--u) * 28);
+  right: calc(var(--u) * 28);
+  top: calc(var(--u) * 40);
+  z-index: 2;
+  text-align: center;
+}
+.gateEyebrow {
+  margin: 0;
+  font-size: calc(var(--u) * 11);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #6b3a16;
+}
+.gateNames {
+  margin: calc(var(--u) * 6) 0 0;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: calc(var(--u) * 30);
+  line-height: 1.1;
+  color: #4a1d0c;
+  text-shadow: 0 1px 0 rgba(255, 245, 220, 0.7);
+  text-wrap: balance;
+}
+
+/* The stone frame round the doorway, a cusped arch. */
+.doorFrame {
+  position: absolute;
+  left: calc(var(--u) * 72);
+  top: calc(var(--u) * 300);
+  width: calc(var(--u) * 256);
+  height: calc(var(--u) * 422);
+  border-radius: calc(var(--u) * 128) calc(var(--u) * 128) 0 0 / calc(var(--u) * 72) calc(var(--u) * 72) 0 0;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 calc(var(--u) * 13), rgba(120, 80, 40, 0.18) 0 calc(var(--u) * 14)),
+    linear-gradient(90deg, #b88c55, #e2c08b 18%, #d2a86e 50%, #e2c08b 82%, #b88c55);
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 3) #9c7442,
+    0 calc(var(--u) * 10) calc(var(--u) * 24) rgba(60, 30, 10, 0.35);
+}
+
+.doorway {
+  position: absolute;
+  left: calc(var(--u) * 88);
+  top: calc(var(--u) * 318);
+  width: calc(var(--u) * 224);
+  height: calc(var(--u) * 402);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 112) calc(var(--u) * 112) 0 0 / calc(var(--u) * 62) calc(var(--u) * 62) 0 0;
+  perspective: calc(var(--u) * 700);
+  background: #1d0d05;
+}
+/* What waits behind the doors: warm lamp-light. */
+.light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 56% at 50% 44%, #fff8df 0%, #ffd98a 32%, #f0a24a 62%, #8a3d1a 100%);
+  opacity: calc(0.3 + var(--open) * 0.7);
+}
+/* The shaft of light through the crack as the doors part. */
+.doorway::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 3;
+  width: calc(var(--u) * 7);
+  translate: -50% 0;
+  background: linear-gradient(#fff7da, #ffd27a);
+  filter: blur(calc(var(--u) * 3));
+  opacity: clamp(0, calc(var(--open) * 7), 1);
+  pointer-events: none;
+}
+.gate[data-opening] .doorway::after {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  will-change: transform;
+  transition: transform 0.9s cubic-bezier(0.22, 0.82, 0.2, 1);
+}
+.gate[data-opening] .leaf {
+  transition-duration: 1.35s;
+}
+.leafLeft {
+  left: 0;
+  transform-origin: 0 50%;
+  transform: rotateY(calc(var(--open) * 100deg));
+}
+.leafRight {
+  right: 0;
+  transform-origin: 100% 50%;
+  transform: rotateY(calc(var(--open) * -100deg));
+}
+.leafArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mirror {
+  transform: scaleX(-1);
+}
+/* the leaf darkens as it turns away from the light */
+.leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20, 8, 2, 0.55), rgba(20, 8, 2, 0.1));
+  opacity: calc(var(--open) * 0.9);
+  pointer-events: none;
+}
+.leafRight::after {
+  background: linear-gradient(270deg, rgba(20, 8, 2, 0.55), rgba(20, 8, 2, 0.1));
+}
+/* शुभ and मंगल, painted in kumkum by hand: a little uneven, never quite straight. */
+.kumkum {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13.5%;
+  text-align: center;
+  font-weight: 700;
+  font-size: calc(var(--u) * 19);
+  color: #e0283c;
+  text-shadow:
+    0 0 calc(var(--u) * 0.6) #7a0d18,
+    0 0 calc(var(--u) * 6) rgba(224, 40, 60, 0.35);
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+.leafRight .kumkum {
+  transform: rotate(4deg);
+}
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 50);
+  height: calc(var(--u) * 50);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1b8, #e3b64c 45%, #a8761d 80%);
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 2) #8a5c12,
+    0 calc(var(--u) * 3) calc(var(--u) * 8) rgba(40, 18, 4, 0.5);
+  opacity: calc(1 - var(--open) * 5);
+  transition: opacity 0.4s ease;
+}
+.seal span {
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: calc(var(--u) * 17);
+  letter-spacing: 0.04em;
+  color: #4a2a06;
+}
+
+.gateToran {
+  position: absolute;
+  left: calc(var(--u) * 56);
+  top: calc(var(--u) * 284);
+  z-index: 3;
+  width: calc(var(--u) * 288);
+  height: calc(var(--u) * 50);
+  transform-origin: 50% 0;
+  animation: mdSway 5s ease-in-out infinite alternate;
+}
+
+.smallBells {
+  position: absolute;
+  left: calc(var(--u) * 93);
+  top: calc(var(--u) * 304);
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  width: calc(var(--u) * 214);
+  pointer-events: none;
+}
+.smallBell {
+  display: block;
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 34);
+  transform-origin: 50% 0;
+  animation: mdIdle 3.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+.smallBell svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* When the big bell rings, the small ones answer, one after the other. */
+.smallBell[data-rung] {
+  animation: mdSympathy 1.9s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.chain {
+  position: absolute;
+  left: calc(var(--u) * 198.8);
+  top: calc(var(--u) * 122);
+  z-index: 3;
+  width: calc(var(--u) * 2.4);
+  height: calc(var(--u) * 34);
+  background: repeating-linear-gradient(#a8761d 0 calc(var(--u) * 3), #f0cf6e 0 calc(var(--u) * 6));
+}
+.bell {
+  position: absolute;
+  left: calc(var(--u) * 154);
+  top: calc(var(--u) * 150);
+  z-index: 5;
+  width: calc(var(--u) * 92);
+  height: calc(var(--u) * 138);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A warm glow under the bell that asks to be rung, until it is. */
+.bell::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  z-index: -1;
+  width: 150%;
+  height: 80%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 236, 170, 0.75), transparent);
+  animation: mdBeckon 2.4s ease-in-out infinite;
+}
+.bell:focus-visible {
+  outline: 3px solid #fff3c4;
+  outline-offset: 6px;
+  border-radius: 40%;
+}
+.bellSwing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 4%;
+  animation: mdBellIdle 4.2s ease-in-out infinite alternate;
+}
+.bellSwing[data-rung] {
+  animation: mdRing 1.7s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+.bellArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 6) rgba(60, 30, 5, 0.35));
+}
+/* The clapper swings a beat behind the bell, the way a real one does. */
+.clapper {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.bellSwing[data-rung] .clapper {
+  animation: mdClap 1.7s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+.waves {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.waves i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 84);
+  margin: calc(var(--u) * -42) 0 0 calc(var(--u) * -42);
+  border: 2px solid rgba(255, 240, 190, 0.85);
+  border-radius: 50%;
+  opacity: 0;
+  animation: mdWave 1.4s ease-out both;
+}
+.waves i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.waves i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.threshold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 720);
+  bottom: 0;
+  perspective: calc(var(--u) * 420);
+}
+/* the temple step */
+.threshold::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--u) * 58);
+  right: calc(var(--u) * 58);
+  top: 0;
+  height: calc(var(--u) * 22);
+  border-radius: 2px;
+  background: linear-gradient(#ecd3a4, #c49a5e);
+  box-shadow: 0 calc(var(--u) * 12) 0 calc(var(--u) * -5) #b38850;
+}
+.rangoli {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * 6);
+  width: calc(var(--u) * 168);
+  height: calc(var(--u) * 168);
+  translate: -50% 0;
+  transform: rotateX(70deg);
+  transform-origin: 50% 0;
+}
+.doorLamp {
+  position: absolute;
+  bottom: calc(var(--u) * 40);
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 90);
+}
+.doorLampLeft {
+  left: calc(var(--u) * 22);
+}
+.doorLampRight {
+  right: calc(var(--u) * 22);
+  transform: scaleX(-1);
+}
+.doorFlame,
+.flame,
+.fire {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mdFlicker 1.4s ease-in-out infinite alternate;
+}
+
+.gateFoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 18px));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.hint {
+  margin: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(43, 20, 8, 0.8);
+  color: #fff3d6;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.skip {
+  pointer-events: auto;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(43, 20, 8, 0.55);
+  color: #fff3d6;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  animation: mdFadeIn 0.6s ease both;
+}
+.gate[data-opening] .gateFoot {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* ------------------------------------------------------------------ the walk in */
+
+.page {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+}
+.walk {
+  --p: 0;
+  position: relative;
+  height: 300svh;
+}
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #2b1631;
+}
+/* Dusk over the courtyard: indigo above, saffron at the horizon where the mandap glows. */
+.sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 30% at 50% 57%, rgba(255, 218, 150, 0.95), rgba(255, 170, 90, 0.5) 42%, transparent 76%),
+    linear-gradient(#24122b 0%, #4f2440 24%, #a3483b 48%, #ec9a55 60%, #f6c98a 68%, #e9b77a 100%);
+}
+.sky::after {
+  content: '';
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 52%;
+  height: 9%;
+  background:
+    radial-gradient(ellipse 32% 100% at 18% 100%, #7c3b2f 97%, transparent 100%),
+    radial-gradient(ellipse 36% 90% at 80% 100%, #6e3329 97%, transparent 100%);
+  opacity: 0.5;
+}
+/* Everything you walk past, scaled about the mandap as you scroll: walking in. */
+.dolly {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 400);
+  height: calc(var(--u) * 800);
+  translate: -50% -50%;
+  transform-origin: 50% 57%;
+  transform: scale(calc(1 + var(--p) * 0.6));
+  will-change: transform;
+}
+.floor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mandap {
+  position: absolute;
+  left: calc(var(--u) * 102);
+  top: calc(var(--u) * 256);
+  z-index: 2;
+  width: calc(var(--u) * 196);
+  height: calc(var(--u) * 206);
+  filter: drop-shadow(0 0 calc(var(--u) * 18) rgba(255, 190, 90, 0.6));
+}
+.fire {
+  opacity: calc(0.55 + var(--p) * 0.45);
+}
+.hallToran {
+  position: absolute;
+  left: -8%;
+  top: calc(var(--u) * -4);
+  z-index: 4;
+  width: 116%;
+  height: calc(var(--u) * 74);
+  transform-origin: 50% 0;
+  animation: mdSway 6s ease-in-out infinite alternate;
+}
+/* A lamp lights when the walk reaches it (`--t`), and stays lit. */
+.lamp {
+  --lit: clamp(0, calc((var(--p) - var(--t)) * 16), 1);
+  position: absolute;
+  z-index: 3;
+  width: calc(var(--u) * 46 * var(--s));
+  height: calc(var(--u) * 104 * var(--s));
+}
+.lampStand {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lamp[data-right] .lampStand {
+  transform: scaleX(-1);
+}
+.flame {
+  opacity: var(--lit);
+}
+.lampGlow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 320%;
+  height: 130%;
+  translate: -50% -34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 205, 110, 0.6), transparent);
+  opacity: var(--lit);
+  pointer-events: none;
+}
+
+.petals {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.petal {
+  position: absolute;
+  top: -6%;
+  width: 9px;
+  height: 13px;
+  border-radius: 60% 40% 60% 40% / 70% 70% 30% 30%;
+  background: #e8891c;
+  opacity: 0;
+  animation: mdFall linear infinite;
+}
+.petal[data-gold] {
+  background: #f6c445;
+}
+
+.hero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(5svh, 38px);
+  z-index: 6;
+  padding: 0 20px;
+  text-align: center;
+  color: #fff7e8;
+  transform: translate3d(0, calc(var(--p) * -12svh), 0);
+  opacity: calc(1 - clamp(0, calc((var(--p) - 0.62) / 0.2), 1));
+}
+.invocation {
+  margin: 0;
+  font-size: calc(var(--u) * 16);
+  letter-spacing: 0.05em;
+  color: #ffe3a3;
+  text-shadow: 0 1px 10px rgba(60, 20, 10, 0.6);
+}
+.heroKalash {
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 48);
+}
+.heroNames {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  margin: calc(var(--u) * 10) 0 0;
+  font-family: var(--head);
+  font-weight: 700;
+  line-height: 1.02;
+}
+.heroName {
+  font-size: calc(var(--u) * var(--ns, 52));
+  color: #fff6e4;
+  text-shadow: 0 2px 18px rgba(80, 20, 10, 0.6);
+}
+.heroJoin {
+  font-family: var(--hand);
+  font-weight: 400;
+  font-size: calc(var(--u) * 22);
+  color: #ffd27a;
+}
+.heroDate {
+  margin: calc(var(--u) * 12) 0 0;
+  font-size: calc(var(--u) * 12.5);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff1d0;
+  text-shadow: 0 1px 8px rgba(60, 20, 10, 0.6);
+}
+/* Each line arrives as the doors finish opening, one after the other. */
+[data-opened] .invocation,
+[data-opened] .heroKalash,
+[data-opened] .heroName,
+[data-opened] .heroJoin,
+[data-opened] .heroDate {
+  animation: mdRise 1s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+[data-opened] .invocation,
+[data-opened] .heroKalash {
+  animation-delay: 1.55s;
+}
+[data-opened] .heroName {
+  animation-delay: 1.85s;
+}
+[data-opened] .heroJoin {
+  animation-delay: 2.1s;
+}
+[data-opened] .heroNameTwo {
+  animation-delay: 2.3s;
+}
+[data-opened] .heroDate {
+  animation-delay: 2.55s;
+}
+
+.cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(48px, calc(env(safe-area-inset-bottom) + 40px));
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: calc(1 - var(--p) * 8);
+  pointer-events: none;
+}
+.cueText {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(43, 20, 8, 0.72);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff1d0;
+}
+.cueArrow {
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid #ffd27a;
+  border-bottom: 2px solid #ffd27a;
+  transform: rotate(45deg);
+  animation: mdCue 1.6s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ the page */
+
+.kicker {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #8a5f17;
+}
+.sectionTitle {
+  margin: 8px 0 0;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: clamp(30px, 8.6vw, 42px);
+  line-height: 1.1;
+  color: var(--primary);
+  text-wrap: balance;
+}
+
+.families {
+  position: relative;
+  padding: 0 22px 44px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 85% 34% at 50% 0%, #fff4dc, transparent 72%),
+    var(--bg);
+}
+.sectionToran {
+  display: block;
+  width: calc(100% + 44px);
+  height: 62px;
+  margin: 0 -22px;
+  transform-origin: 50% 0;
+  animation: mdSway 6s ease-in-out infinite alternate;
+}
+.kalash {
+  display: block;
+  width: 54px;
+  height: 62px;
+  margin: 18px auto 6px;
+}
+.shloka {
+  max-width: 340px;
+  margin: 6px auto 0;
+}
+.shlokaVerse {
+  margin: 0;
+  white-space: pre-line;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--primary-deep);
+}
+.shlokaMeaning {
+  margin: 8px 0 0;
+  font-family: var(--hand);
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.hostLine {
+  margin: 28px 0 0;
+  font-size: 12.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #7a5520;
+}
+.lead {
+  max-width: 320px;
+  text-wrap: balance;
+  margin: 10px auto 0;
+  font-family: var(--head);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.blessNames {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 22px auto 0;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.3s ease;
+}
+.blessNames:hover {
+  background: rgba(246, 196, 69, 0.12);
+}
+.blessNames:active {
+  transform: scale(0.97);
+}
+.blessNames:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 2px;
+}
+.blessName {
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: clamp(40px, 11.5vw, 58px);
+  line-height: 1.04;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+.blessJoin {
+  font-family: var(--hand);
+  font-size: 28px;
+  color: #b0590f;
+}
+.blessNote {
+  min-height: 18px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.tagline {
+  margin: 14px 0 0;
+  font-family: var(--hand);
+  font-size: 21px;
+  color: var(--primary-deep);
+}
+.portrait {
+  position: relative;
+  width: min(250px, 68vw);
+  aspect-ratio: 4 / 5;
+  margin: 34px auto 0;
+  padding: 9px;
+  border-radius: 50% / 42%;
+  background: linear-gradient(145deg, #f3dd93, #b8862b 50%, #e6c565);
+  box-shadow: 0 16px 30px rgba(90, 40, 10, 0.25);
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% / 42%;
+  object-fit: cover;
+}
+/* A varmala of marigolds over the frame, the garland the couple exchange. */
+.varmala {
+  position: absolute;
+  left: -6%;
+  top: 4%;
+  width: 112%;
+  height: 76px;
+  transform-origin: 50% 0;
+  animation: mdSway 5s ease-in-out infinite alternate;
+}
+
+/* The gathbandhan. */
+.knotSection {
+  padding: 56px 20px 28px;
+  text-align: center;
+}
+.knotIntro {
+  min-height: 26px;
+  margin: 10px 0 0;
+  font-family: var(--hand);
+  font-size: 19px;
+  color: var(--muted);
+}
+.knot {
+  --pull: 0;
+  position: relative;
+  max-width: 440px;
+  height: 120px;
+  margin: 18px auto 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.cloth {
+  position: absolute;
+  top: 30px;
+  display: flex;
+  align-items: center;
+  width: 52%;
+  height: 60px;
+  padding: 0 16px;
+  border: 0;
+  font: inherit;
+  cursor: grab;
+  transition: transform 0.45s cubic-bezier(0.22, 0.82, 0.2, 1);
+  touch-action: none;
+}
+.cloth:disabled {
+  cursor: default;
+}
+.knot[data-dragging] .cloth {
+  transition: none;
+  cursor: grabbing;
+}
+.cloth:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 2px;
+}
+.clothLeft {
+  left: -14%;
+  justify-content: flex-start;
+  padding-left: calc(14% + 12px);
+  padding-right: 56px;
+  border-radius: 0 34px 34px 0 / 0 50% 50% 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(240, 207, 110, 0.28) 18px 20px),
+    linear-gradient(#d4252e, #9c1420);
+  box-shadow:
+    inset 0 5px 0 #f0cf6e,
+    inset 0 -5px 0 #f0cf6e,
+    0 8px 16px rgba(110, 20, 20, 0.25);
+  color: #fff3d6;
+  transform: translateX(calc(var(--pull) * 26%));
+}
+.clothRight {
+  right: -14%;
+  justify-content: flex-end;
+  padding-right: calc(14% + 12px);
+  padding-left: 56px;
+  border-radius: 34px 0 0 34px / 50% 0 0 50%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(200, 16, 46, 0.14) 18px 20px),
+    linear-gradient(#fbe9b9, #e7c879);
+  box-shadow:
+    inset 0 5px 0 #c8102e,
+    inset 0 -5px 0 #c8102e,
+    0 8px 16px rgba(110, 70, 20, 0.2);
+  color: #5e1d10;
+  transform: translateX(calc(var(--pull) * -26%));
+}
+.clothName {
+  overflow: hidden;
+  max-width: 100%;
+  font-family: var(--hand);
+  font-size: 21px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.knotMark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 96px;
+  height: 72px;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.knotMark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.knotMark path {
+  fill: none;
+  stroke: #f0cf6e;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 230;
+  stroke-dashoffset: 230;
+  filter: drop-shadow(0 2px 2px rgba(60, 20, 5, 0.45));
+}
+.knotMark circle {
+  fill: #c8102e;
+  stroke: #f0cf6e;
+  stroke-width: 2;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.knot[data-tied] .knotMark {
+  opacity: 1;
+}
+.knot[data-tied] .knotMark path {
+  animation: mdDraw 0.8s 0.12s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.knot[data-tied] .knotMark circle {
+  animation: mdPop 0.45s 0.8s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+}
+.tieButton {
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 0 30px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tieButton:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 3px;
+}
+/* The date unfolds once it is tied. */
+.dateWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) 0.55s,
+    opacity 0.5s ease 0.55s;
+}
+.dateWrap[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.dateWrap > .dateCard {
+  min-height: 0;
+  overflow: hidden;
+}
+.dateCard {
+  display: grid;
+  justify-items: center;
+  max-width: 260px;
+  margin: 18px auto 0;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 14px 30px rgba(90, 40, 10, 0.12);
+}
+.dateWrap:not([data-open]) .dateCard {
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+}
+.dateWeekday {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #7a5520;
+}
+.dateDay {
+  margin: 2px 0 0;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 66px;
+  line-height: 1;
+  color: var(--primary);
+}
+.dateMonth {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--ink);
+}
+.dateCity {
+  margin: 8px 0 0;
+  font-family: var(--hand);
+  font-size: 19px;
+  color: var(--muted);
+}
+
+/* The countdown, four brass bells hanging from a beam. */
+.counting {
+  padding: 52px 20px 24px;
+  text-align: center;
+}
+.bells {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-width: 400px;
+  margin: 24px auto 0;
+}
+.bells::before {
+  content: '';
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 0;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(#8a5c12, #5e3d0c);
+}
+.bellCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bellHook {
+  width: 2px;
+  height: 14px;
+  background: #8a5c12;
+}
+.bellPlate {
+  display: grid;
+  place-items: center;
+  width: min(76px, 20vw);
+  aspect-ratio: 1.08;
+  border-radius: 46% 46% 14% 14% / 62% 62% 14% 14%;
+  background: linear-gradient(145deg, #fff1b8, #e3b64c 38%, #a8761d 76%, #f0cf6e);
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.15),
+    inset 0 2px 0 #fff6d2,
+    0 8px 14px rgba(70, 40, 20, 0.22);
+  transform-origin: 50% 0;
+}
+.bellPlate[data-tick] {
+  animation: mdTick 0.9s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+.bellNumber {
+  margin-top: 8px;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: clamp(22px, 6.6vw, 30px);
+  font-variant-numeric: tabular-nums;
+  color: #3d2a08;
+  text-shadow: 0 1px 0 #fff4c4;
+}
+.bellLabel {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b4a10;
+}
+.over {
+  margin: 20px 0 0;
+  font-family: var(--head);
+  font-style: italic;
+  font-size: 26px;
+  color: var(--primary);
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.solid,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 38px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+.solid {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--primary) 38%, transparent);
+}
+.ghost {
+  border: 1.5px solid var(--accent);
+  color: var(--primary);
+}
+.solid:active,
+.ghost:active {
+  transform: scale(0.97);
+}
+.solid:focus-visible,
+.ghost:focus-visible,
+.chip:focus-visible,
+.lampButton:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 3px;
+}
+
+/* The celebrations: a path of kumkum footprints from one stop to the next. */
+.path {
+  padding: 52px 18px 12px;
+  text-align: center;
+}
+.pathIntro {
+  max-width: 300px;
+  text-wrap: balance;
+  margin: 10px auto 0;
+  font-family: var(--hand);
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+}
+.feet {
+  position: relative;
+  width: 70px;
+  height: 96px;
+  margin: 4px 0 30px;
+}
+.foot {
+  position: absolute;
+  left: 12px;
+  top: 44px;
+  width: 22px;
+  height: 46px;
+  rotate: -8deg;
+}
+.footRight {
+  left: auto;
+  right: 12px;
+  top: 4px;
+  rotate: 8deg;
+}
+.eventCard {
+  position: relative;
+  width: 100%;
+  padding: 34px 20px 18px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 140px 140px 20px 20px / 50px 50px 20px 20px;
+  background: var(--paper);
+  box-shadow: 0 12px 26px rgba(90, 40, 10, 0.1);
+  text-align: center;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.eventCard[data-lit] {
+  border-color: #f0c35a;
+  box-shadow:
+    0 0 0 3px rgba(246, 196, 69, 0.35),
+    0 18px 34px rgba(232, 137, 28, 0.22);
+}
+.eventBadge {
+  position: absolute;
+  left: 50%;
+  top: -27px;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff1b8, #e3b64c 50%, #c4902a);
+  box-shadow: 0 6px 12px rgba(90, 40, 10, 0.2);
+  color: #5e1d10;
+}
+.eventIcon {
+  width: 30px;
+  height: 30px;
+}
+.eventTitle {
+  margin: 10px 0 0;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--primary);
+}
+.eventWhen {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.eventTime {
+  margin: 4px 0 0;
+  font-family: var(--head);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--muted);
+}
+.eventVenue {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.eventActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1.5px solid var(--accent-soft);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.chip:first-child {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+.lampButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 4px 16px 4px 8px;
+  border: 1px dashed var(--accent);
+  border-radius: 999px;
+  background: #fff8ea;
+  color: var(--primary-deep);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.lampButton[aria-pressed='true'] {
+  border-style: solid;
+  background: #fff1cf;
+}
+.lampArt {
+  width: 40px;
+  height: 34px;
+  flex: none;
+}
+.pathDone {
+  max-width: 300px;
+  margin: 24px auto 0;
+  font-family: var(--hand);
+  font-size: 20px;
+  color: var(--primary);
+}
+.dress {
+  margin: 34px auto 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #7a5520;
+}
+.dress span {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--head);
+  font-size: 22px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--primary);
+}
+
+/* ------------------------------------------------------------------ motion */
+
+@keyframes mdWalkIn {
+  to {
+    transform: scale(2.7);
+    opacity: 0;
+  }
+}
+@keyframes mdSway {
+  from {
+    transform: rotate(-0.8deg);
+  }
+  to {
+    transform: rotate(0.8deg);
+  }
+}
+@keyframes mdIdle {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes mdSympathy {
+  0% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(15deg);
+  }
+  34% {
+    transform: rotate(-11deg);
+  }
+  54% {
+    transform: rotate(6deg);
+  }
+  74% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes mdBellIdle {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 1.2deg;
+  }
+}
+@keyframes mdRing {
+  0% {
+    rotate: 0deg;
+  }
+  12% {
+    rotate: 17deg;
+  }
+  30% {
+    rotate: -13deg;
+  }
+  48% {
+    rotate: 8deg;
+  }
+  66% {
+    rotate: -4deg;
+  }
+  84% {
+    rotate: 2deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@keyframes mdClap {
+  0% {
+    rotate: 0deg;
+  }
+  16% {
+    rotate: -24deg;
+  }
+  34% {
+    rotate: 17deg;
+  }
+  52% {
+    rotate: -9deg;
+  }
+  72% {
+    rotate: 4deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@keyframes mdBeckon {
+  0%,
+  100% {
+    opacity: 0.45;
+    scale: 0.92;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.05;
+  }
+}
+@keyframes mdWave {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+@keyframes mdFlicker {
+  0% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(0.93, 1.07) skewX(1.5deg);
+  }
+  70% {
+    transform: scale(1.04, 0.96) skewX(-1deg);
+  }
+  100% {
+    transform: scale(0.97, 1.03);
+  }
+}
+@keyframes mdFall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--sway), 112vh, 0) rotate(560deg);
+    opacity: 0.85;
+  }
+}
+@keyframes mdRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes mdCue {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 6px;
+  }
+}
+@keyframes mdFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mdDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mdPop {
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes mdTick {
+  0% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: 6deg;
+  }
+  45% {
+    rotate: -4deg;
+  }
+  70% {
+    rotate: 2deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/* Less motion: the doors still open and everything is there, but nothing swings, drifts or flickers. */
+@media (prefers-reduced-motion: reduce) {
+  .gateToran,
+  .hallToran,
+  .sectionToran,
+  .varmala,
+  .smallBell,
+  .bellSwing,
+  .bell::before,
+  .doorFlame,
+  .flame,
+  .fire,
+  .cueArrow,
+  .bellPlate[data-tick],
+  [data-opened] .invocation,
+  [data-opened] .heroKalash,
+  [data-opened] .heroName,
+  [data-opened] .heroJoin,
+  [data-opened] .heroDate {
+    animation: none;
+  }
+  .petals {
+    display: none;
+  }
+  .gate[data-opening] .rig {
+    animation-duration: 0.3s;
+    animation-delay: 0s;
+  }
+  .leaf {
+    transition-duration: 0.2s;
+  }
+}

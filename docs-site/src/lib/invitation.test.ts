@@ -93,7 +93,7 @@ describe('parseInvitation', () => {
   });
 
   it('has three designs for a ceremony, each with a name and a line about it', () => {
-    expect(DESIGNS).toEqual(['regal', 'sage', 'palace']);
+    expect(DESIGNS).toEqual(['regal', 'sage', 'palace', 'mandir']);
     for (const design of DESIGNS) {
       expect(DESIGN_INFO[design].label.length).toBeGreaterThan(3);
       expect(DESIGN_INFO[design].blurb.length).toBeGreaterThan(15);
