@@ -3,6 +3,8 @@ import {
   DESIGN_INFO,
   INVITATION_DESIGNS,
   INVITATION_OCCASIONS,
+  INVOCATION_CHOICES,
+  INVOCATION_LINES,
   MAX_INVITATION_EVENTS,
   OCCASION_INFO,
   clockLabel,
@@ -241,8 +243,25 @@ describe('what goes to the server', () => {
     expect(payload.blessing).toBe('none');
   });
 
-  it('keeps the blessing where it is offered', () => {
+  it('keeps the blessing where it is offered, with the line the host chose', () => {
     expect(toInvitationPayload(wedding({ blessing: 'ganesh' })).blessing).toBe('ganesh');
+    expect(toInvitationPayload(wedding({ blessing: 'mahaganapati' })).blessing).toBe('mahaganapati');
+    expect(INVOCATION_LINES.mahaganapati).toBe('ॐ श्री महागणपतये नमः');
+    expect(INVOCATION_CHOICES).toEqual(['ganesh', 'mahaganapati']);
+  });
+
+  it('sends the line under each name of a couple, tidied, and none for one name', () => {
+    const couple = toInvitationPayload(wedding({ parentsOne: '  Son of  Dr. Mohan ', parentsTwo: 'p'.repeat(120) }));
+    expect(couple.parentsOne).toBe('Son of Dr. Mohan');
+    expect(couple.parentsTwo).toHaveLength(80);
+    const single = toInvitationPayload({
+      ...emptyInvitation('birthday'),
+      nameOne: 'Meera',
+      parentsOne: 'Daughter of someone',
+      date: '2027-02-23',
+      venueName: 'Cafe',
+    });
+    expect(single.parentsOne).toBe('');
   });
 
   it('caps long text at the limits the server enforces', () => {

@@ -13,6 +13,7 @@ export const MAX_INVITATION_EVENTS = 6;
 
 export const INVITATION_LIMITS = {
   name: 36,
+  parents: 80,
   tagline: 40,
   eventTitle: 40,
   venue: 80,
@@ -232,7 +233,23 @@ export type InvitationEventDraft = {
   venue: string;
 };
 
-export type InvitationBlessing = 'ganesh' | 'none';
+/**
+ * How the invitation opens: with an invocation to Ganesha (a small Ganesha over the line, at the head
+ * of the page and of each part of it), or without. The lines are written as families print them.
+ */
+export type InvitationBlessing = 'ganesh' | 'mahaganapati' | 'none';
+
+export const INVOCATION_LINES: Record<Exclude<InvitationBlessing, 'none'>, string> = {
+  ganesh: '॥ श्री गणेशाय नमः ॥',
+  mahaganapati: 'ॐ श्री महागणपतये नमः',
+};
+
+/** The lines a host can open with, in the order they are offered. */
+export const INVOCATION_CHOICES = Object.keys(INVOCATION_LINES) as Array<Exclude<InvitationBlessing, 'none'>>;
+
+function isBlessing(value: unknown): value is InvitationBlessing {
+  return value === 'none' || (INVOCATION_CHOICES as readonly unknown[]).includes(value);
+}
 
 /** What the host is filling in. Dates are `YYYY-MM-DD`; the phone is kept in two parts so the country code is a choice. */
 export type InvitationDraft = {
@@ -241,6 +258,9 @@ export type InvitationDraft = {
   design: InvitationDesign;
   nameOne: string;
   nameTwo: string;
+  /** A line under each name of a couple, as the family writes it: "Son of Mr. and Mrs. Sharma". Optional. */
+  parentsOne: string;
+  parentsTwo: string;
   tagline: string;
   date: string;
   venueName: string;
@@ -262,6 +282,8 @@ export type InvitationPayload = {
   design: InvitationDesign;
   nameOne: string;
   nameTwo: string;
+  parentsOne: string;
+  parentsTwo: string;
   tagline: string;
   date: string;
   venueName: string;
@@ -305,6 +327,8 @@ export function emptyInvitation(occasion: InvitationOccasion): InvitationDraft {
     design: DEFAULT_DESIGN,
     nameOne: '',
     nameTwo: '',
+    parentsOne: '',
+    parentsTwo: '',
     tagline: '',
     date: '',
     venueName: '',
@@ -455,6 +479,8 @@ export function toInvitationPayload(draft: InvitationDraft): InvitationPayload {
     design: info.couple ? draft.design : DEFAULT_DESIGN,
     nameOne: collapse(draft.nameOne, INVITATION_LIMITS.name),
     nameTwo: info.couple ? collapse(draft.nameTwo, INVITATION_LIMITS.name) : '',
+    parentsOne: info.couple ? collapse(draft.parentsOne, INVITATION_LIMITS.parents) : '',
+    parentsTwo: info.couple ? collapse(draft.parentsTwo, INVITATION_LIMITS.parents) : '',
     tagline: collapse(draft.tagline, INVITATION_LIMITS.tagline),
     date: draft.date,
     venueName: collapse(draft.venueName, INVITATION_LIMITS.venue),
@@ -497,6 +523,8 @@ export function invitationFromStored(value: unknown): InvitationDraft | null {
     design: isInvitationDesign(raw.design) && OCCASION_INFO[raw.occasion].couple ? raw.design : DEFAULT_DESIGN,
     nameOne: text('nameOne'),
     nameTwo: text('nameTwo'),
+    parentsOne: text('parentsOne'),
+    parentsTwo: text('parentsTwo'),
     tagline: text('tagline'),
     date: text('date'),
     venueName: text('venueName'),
@@ -506,7 +534,7 @@ export function invitationFromStored(value: unknown): InvitationDraft | null {
     rsvpCountry: country,
     rsvpPhone: phone,
     rsvpBy: text('rsvpBy'),
-    blessing: raw.blessing === 'ganesh' ? 'ganesh' : 'none',
+    blessing: isBlessing(raw.blessing) ? raw.blessing : 'none',
     dressCode: text('dressCode'),
   };
 }

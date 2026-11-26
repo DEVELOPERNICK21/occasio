@@ -24,6 +24,9 @@ import { InviteProgress } from '../components/InviteProgress';
 
 type Props = NativeStackScreenProps<InviteStackParamList, 'InviteDetails'>;
 
+/** Either way round: the page never assumes which of the couple is named first. */
+const PARENTS_PLACEHOLDER = 'Son of / Daughter of …';
+
 /** Step one: who it is for, which day and where. Everything else is optional. */
 export function InviteDetailsScreen({ navigation }: Props) {
   const { draft, updateInvitation } = useCreateDraftContext();
@@ -70,6 +73,17 @@ export function InviteDetailsScreen({ navigation }: Props) {
           />
         </Field>
         {info.couple ? (
+          <Field label="Line under this name" hint="Optional. As the family writes it.">
+            <InviteInput
+              value={invitation.parentsOne}
+              onChangeText={(parentsOne) => updateInvitation({ parentsOne })}
+              placeholder={PARENTS_PLACEHOLDER}
+              accessibilityLabel={`Line under ${invitation.nameOne.trim() || 'the first name'}`}
+              maxLength={INVITATION_LIMITS.parents}
+            />
+          </Field>
+        ) : null}
+        {info.couple ? (
           <Field label={info.nameTwoLabel}>
             <InviteInput
               value={invitation.nameTwo}
@@ -77,6 +91,17 @@ export function InviteDetailsScreen({ navigation }: Props) {
               placeholder={info.nameTwoPlaceholder}
               autoCapitalize="words"
               maxLength={INVITATION_LIMITS.name}
+            />
+          </Field>
+        ) : null}
+        {info.couple ? (
+          <Field label="Line under this name" hint="Optional. As the family writes it.">
+            <InviteInput
+              value={invitation.parentsTwo}
+              onChangeText={(parentsTwo) => updateInvitation({ parentsTwo })}
+              placeholder={PARENTS_PLACEHOLDER}
+              accessibilityLabel={`Line under ${invitation.nameTwo.trim() || 'the second name'}`}
+              maxLength={INVITATION_LIMITS.parents}
             />
           </Field>
         ) : null}

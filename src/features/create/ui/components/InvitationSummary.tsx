@@ -2,6 +2,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { Text } from '../../../../shared/ui/Text';
 import {
+  INVOCATION_LINES,
   OCCASION_INFO,
   clockLabel,
   invitationTitle,
@@ -42,7 +43,15 @@ export function InvitationSummary({ invitation, photoUri, note }: Props) {
       {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} resizeMode="cover" /> : null}
       <View style={styles.body}>
         <Text style={styles.kicker}>{`${info.label} invitation`}</Text>
+        {payload.blessing !== 'none' ? <Text style={styles.invocation}>{INVOCATION_LINES[payload.blessing]}</Text> : null}
         <Text style={styles.title}>{invitationTitle(invitation)}</Text>
+        {[payload.parentsOne && `${payload.nameOne}: ${payload.parentsOne}`, payload.parentsTwo && `${payload.nameTwo}: ${payload.parentsTwo}`]
+          .filter(Boolean)
+          .map((line) => (
+            <Text key={line as string} style={styles.parents}>
+              {line}
+            </Text>
+          ))}
         {payload.tagline ? <Text style={styles.tagline}>{payload.tagline}</Text> : null}
 
         <View style={styles.rows}>
@@ -89,6 +98,16 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontSize: typography.sizeXs,
+    color: colors.muted,
+  },
+  invocation: {
+    marginTop: spacing.xs,
+    fontSize: typography.sizeSm,
+    color: colors.inkSoft,
+  },
+  parents: {
+    marginTop: 2,
+    fontSize: typography.sizeSm,
     color: colors.muted,
   },
   title: {

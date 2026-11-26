@@ -145,6 +145,8 @@ describe('editing a saved invitation', () => {
       design: 'palace',
       nameOne: 'Aarav',
       nameTwo: 'Priya',
+      parentsOne: 'Son of Mr. and Mrs. Sharma',
+      parentsTwo: '',
       tagline: '',
       date: '2027-02-23',
       venueName: 'Hall',
@@ -154,7 +156,7 @@ describe('editing a saved invitation', () => {
       rsvpCountry: '91',
       rsvpPhone: '9876543210',
       rsvpBy: '',
-      blessing: 'none',
+      blessing: 'mahaganapati',
       dressCode: '',
     });
     (httpClient.get as jest.Mock).mockResolvedValue({
@@ -183,6 +185,8 @@ describe('editing a saved invitation', () => {
     const d = draft.current().draft;
     expect(d.templateType).toBe('invitation');
     expect(d.invitation?.rsvpPhone).toBe('9876543210');
+    expect(d.invitation?.parentsOne).toBe('Son of Mr. and Mrs. Sharma');
+    expect(d.invitation?.blessing).toBe('mahaganapati');
     expect(d.invitation?.design).toBe('palace');
     expect(d.editingCreationId).toBe('c1');
     expect(d.editingShareSlug).toBe('abc123');

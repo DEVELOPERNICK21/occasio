@@ -213,6 +213,21 @@ describe('the first step', () => {
     expect(textOf(tree.root)).not.toContain('Second name');
   });
 
+  it('offers a line under each name of a couple, and none for one name', async () => {
+    const actions = setContext(draftWith({ ...emptyInvitation('wedding'), nameOne: 'Aarav' }));
+    let tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    const under = (label: string) =>
+      tree.root.findAll((node) => node.props.accessibilityLabel === label && typeof node.props.onChangeText === 'function')[0];
+    await act(async () => under('Line under Aarav')!.props.onChangeText('Son of Mr. and Mrs. Sharma'));
+    expect(actions.updateInvitation).toHaveBeenCalledWith({ parentsOne: 'Son of Mr. and Mrs. Sharma' });
+    await act(async () => under('Line under the second name')!.props.onChangeText('Daughter of Mrs. Mehta'));
+    expect(actions.updateInvitation).toHaveBeenCalledWith({ parentsTwo: 'Daughter of Mrs. Mehta' });
+
+    setContext(draftWith(emptyInvitation('birthday')));
+    tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    expect(textOf(tree.root)).not.toContain('Line under this name');
+  });
+
   it('keeps Next off until the names, day and venue are there, and says what is missing', async () => {
     setContext(draftWith(emptyInvitation('wedding')));
     const tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
@@ -300,6 +315,20 @@ describe('the replies', () => {
     setContext(draftWith(emptyInvitation('birthday')));
     tree = await render(<InviteReplyScreen navigation={navigation} route={route} />);
     expect(textOf(tree.root)).not.toContain('Begin with a blessing');
+  });
+
+  it('lets the host choose the line the blessing opens with, once it is on', async () => {
+    setContext(draftWith(emptyInvitation('wedding')));
+    let tree = await render(<InviteReplyScreen navigation={navigation} route={route} />);
+    expect(textOf(tree.root)).not.toContain('ॐ श्री महागणपतये नमः');
+
+    const actions = setContext(draftWith({ ...emptyInvitation('wedding'), blessing: 'ganesh' }));
+    tree = await render(<InviteReplyScreen navigation={navigation} route={route} />);
+    const lines = tree.root.findAll((node) => node.props.accessibilityRole === 'radio' && typeof node.props.onPress === 'function');
+    expect(lines.map((node) => node.props.accessibilityState.selected)).toEqual([true, false]);
+    expect(textOf(tree.root)).toContain('ॐ श्री महागणपतये नमः');
+    await act(async () => lines[1]!.props.onPress());
+    expect(actions.updateInvitation).toHaveBeenCalledWith({ blessing: 'mahaganapati' });
   });
 
   it('only lets digits into the country code and the number', async () => {

@@ -1,16 +1,18 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { DateField } from '../../../../shared/ui/DateField';
 import { Field } from '../../../../shared/ui/Field';
 import { Screen } from '../../../../shared/ui/Screen';
 import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
 import { Text } from '../../../../shared/ui/Text';
 import { Toggle } from '../../../../shared/ui/Toggle';
-import { colors, spacing, typography } from '../../../../shared/theme/tokens';
+import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import type { InviteStackParamList } from '../../../../shared/navigation/types';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import {
   INVITATION_LIMITS,
+  INVOCATION_CHOICES,
+  INVOCATION_LINES,
   OCCASION_INFO,
   defaultHostLine,
   fieldDateToIso,
@@ -104,12 +106,35 @@ export function InviteReplyScreen({ navigation }: Props) {
           <View style={styles.toggleRow}>
             <View style={styles.toggleCopy}>
               <Text style={styles.toggleTitle}>Begin with a blessing</Text>
-              <Text style={styles.toggleHint}>Shows the Ganesh verse in Devanagari at the top of the page.</Text>
+              <Text style={styles.toggleHint}>
+                A small Ganesha and the line you choose head the page and each part of it, with the Ganesh verse.
+              </Text>
             </View>
             <Toggle
-              value={invitation.blessing === 'ganesh'}
+              value={invitation.blessing !== 'none'}
               onValueChange={(on) => updateInvitation({ blessing: on ? 'ganesh' : 'none' })}
             />
+          </View>
+        ) : null}
+        {info.offersBlessing && invitation.blessing !== 'none' ? (
+          <View style={styles.lines} accessibilityRole="radiogroup" accessibilityLabel="The line to open with">
+            {INVOCATION_CHOICES.map((choice) => {
+              const selected = invitation.blessing === choice;
+              return (
+                <Pressable
+                  key={choice}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  onPress={() => updateInvitation({ blessing: choice })}
+                  style={({ pressed }) => [styles.line, selected && styles.lineOn, pressed && styles.pressed]}
+                >
+                  <Text style={styles.lineText}>{INVOCATION_LINES[choice]}</Text>
+                  <View style={[styles.radio, selected && styles.radioOn]}>
+                    {selected ? <View style={styles.radioDot} /> : null}
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
         ) : null}
 
@@ -171,6 +196,52 @@ const styles = StyleSheet.create({
   toggleHint: {
     fontSize: typography.sizeSm,
     color: colors.muted,
+  },
+  lines: {
+    gap: spacing.sm,
+    marginTop: -spacing.sm,
+  },
+  line: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  lineOn: {
+    borderColor: colors.accent,
+    borderWidth: 2,
+    backgroundColor: colors.sidebar,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
+  lineText: {
+    flex: 1,
+    fontSize: typography.sizeMd,
+    color: colors.ink,
+  },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: radius.full,
+    borderWidth: 2,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioOn: {
+    borderColor: colors.accent,
+  },
+  radioDot: {
+    width: 10,
+    height: 10,
+    borderRadius: radius.full,
+    backgroundColor: colors.accent,
   },
   note: {
     minHeight: 110,

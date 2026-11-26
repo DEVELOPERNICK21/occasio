@@ -16,9 +16,9 @@ uploaded and shared by exactly the same code.
 |---|---|---|
 | Home | `InviteHomeScreen` | Which occasion. Carry on with one that was started, or start over |
 | Design | `InviteDesignScreen` | Only for a wedding, engagement or anniversary: Regal Indian, Sage minimal or Palace pastel, each with a swatch, what it does on opening and a live "See an example" link. The next screen has a Change row |
-| 1 The day | `InviteDetailsScreen` | Name (two for a couple), a line under it, the day, the venue and address |
+| 1 The day | `InviteDetailsScreen` | Name (two for a couple, each with an optional line under it for the parents: "Son of …"), a line under the names, the day, the venue and address |
 | 2 The plan | `InvitePlanScreen` | Up to 6 events (name, day, time, place), one-tap suggestions for the occasion, a dress code |
-| 3 Replies | `InviteReplyScreen` | WhatsApp number with country code, reply-by day, the line above the names, a blessing, a note for guests |
+| 3 Replies | `InviteReplyScreen` | WhatsApp number with country code, reply-by day, the line above the names (where family names go: "Together with the Sharma and Mehta families"), a blessing and which line it opens with (॥ श्री गणेशाय नमः ॥ or ॐ श्री महागणपतये नमः), a note for guests |
 | 4 Photos | `AddPhotosScreen` | Shared with cards. The first photo is the portrait |
 | 5 Review | `PreviewScreen` | Shared with cards. Shows `InvitationSummary`, then "Create the link" |
 | Done | `ShareSuccessScreen` | Shared with cards |
