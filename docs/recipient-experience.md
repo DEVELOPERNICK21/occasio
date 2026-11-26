@@ -86,14 +86,14 @@ its entrance, its art, the order of its page and its own small game, so no two f
 A wedding, engagement or anniversary is told in one of **four scenes** the host chooses (`invitation.design`); every
 other occasion has the party scene. Each was made after a different reference: what its *idea* was (a wedding car,
 doors that open on curtains and a garden, a palace gate, a temple door), never its artwork. Three are built on
-**free-licence photographs** (below), cut and animated in CSS; the temple is **drawn** (SVG), so it needs no photograph.
+**free-licence photographs** and the temple on **generated pictures** (both below), cut and animated in CSS.
 
 | Scene (`design`) | Entrance | The story | The small game |
 |---|---|---|---|
 | **Baraat road** (`regal`) | The couple's names over a photograph of a wedding car, printed with a white border, on a maroon and lamp-light backdrop. Tap to honk: the print jolts, petals fly, and the page arrives over the same photograph, out of focus | An ivory sheet with the photograph printed on it, the names on a green banner, the countdown as four number plates, and each celebration a stop on the road you scroll down. The road ends at the venue under a marigold toran | Honk at a stop and a string of marigolds is hung over the print, up to five. |
 | **Garden doors** (`sage`) | A photograph of the green gate at the City Palace in Jaipur. Tap the brass boss: the two golden doors swing open on their hinges to champagne satin curtains, which draw back; the doorway is a hole in the wall, so the garden itself is what shows, and the whole front moves towards it | A photograph of a garden with a fountain that you walk into as you scroll: the whole frame grows around the fountain and a second copy, kept only at its edges, grows faster so the flowers sweep past. Then a foil heart to scratch, a lawn of cards, the venue | Scratch the glittering foil heart (a real canvas) to find the date; turn each card to see its day, time and place |
 | **Pink City palace** (`palace`) | A photograph of the lotus gate at the City Palace: a fan of petals over carved golden doors. Pull a door ring and the doors swing open on a lit room; the whole front then comes towards you, as if you were walking in | The wall of that gate, out of focus, behind a frosted arch. The shloka appears; as you scroll the arch fills with plum satin, the monogram draws itself, the names and the invitation arrive, and the host's own first photograph rests in a small gold arch at its foot, above the marble steps | Open each shuttered window on the rail to see its event. The countdown is four brass plates |
-| **Temple bells** (`mandir`) | Carved teak doors in a sandstone arch, शुभ and मंगल painted on them in kumkum, a marigold toran and small bells along the top, a brass seal with the initials. **Ring the temple bell** (you ring one on the way into a temple): each ring swings it and the small bells answer, sounds it (synthesised, no audio file) and opens the doors a crack more, light showing through; the third swings them open on warm light | Walk in at dusk down a red runner: the diyas on both sides **light one by one as you scroll**, the camera moves towards a mandap with the sacred fire, and the invocation and names rise in. Then the families' words, the names to tap for a **shower of akshata** (rice), the couple's photo under a varmala, a countdown of four brass bells (the seconds bell swings), and the events as a **path of kumkum footprints**, each with Directions to its own place and Save the date | **Tie the gathbandhan** (drag the chunri and uparna together, or tap) to unfold the date; **light a lamp** on each event you will come to, which carries onto the reply |
+| **Temple bells** (`mandir`) | A picture of carved teak doors in a sandstone arch under a marigold toran, cut into layers: the wall with the doorway open, the two leaves behind it, and the toran, which stays in front when they open. A brass seal with the initials sits on the seam; the two standing lamps flicker. **Ring the temple bell** that hangs from the crest (you ring one on the way into a temple): each ring swings it, sounds it (synthesised, no audio file) and opens the doors a crack more, light showing down the seam; the third swings them open, and through the doorway is the page itself, the aisle you are about to walk | A picture of a marble aisle at dusk lined with brass lamps, leading to a mandap with the sacred fire and a temple behind. As you scroll the camera walks in towards the fire, the dusk lifts from your feet and **each pair of lamps catches** as you reach it, with sparks rising; the invocation and names sit in the sky. Then the families' words under a real kalash, the names to tap for a **shower of akshata** (rice), the couple's photo in a gold arch, a countdown under a small brass bell that swings each second, and the events down a thread of gold, each with Directions to its own place and Save the date | **Tie the gathbandhan**: drag the two pictured silks (her chunri, his uparna) together, or tap, and they become one knot, rice flies and the date unfolds; **light a lamp** on each event you will come to, which carries onto the reply |
 | **Party** (every other occasion) | A bunch of balloons. Pop any for confetti; pop the big one and the screen lifts away | A pinned hero that assembles as you scroll, a countdown, the plan, the venue | Collect a star for each event |
 
 The ceremony scenes live in `components/invitation/scenes/{baraat,garden,palace,mandir}/`, each with its own stylesheet;
@@ -114,6 +114,56 @@ and swing as arches. All are free for commercial use and need no credit; they ar
 | `satin.webp` | Gold crepe satin, the colour and fine weave of the garden curtains | [Poly Haven, Crepe Satin](https://polyhaven.com/a/crepe_satin), Rico Cilliers, CC0 |
 
 None shows a person's face. The host's own photographs are used where people belong (the palace arch and the photo stack).
+
+**The Ganesha** (`ganesh.webp`, about 18 KB) that heads an invitation opening with a blessing (`components/invitation/Invocation.tsx`)
+is cut from a photograph of a seated copper Ganesha on a lotus base, Tamil Nadu, late 12th to 13th century, in the
+Metropolitan Museum of Art: [MET DT8682 on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:MET_DT8682.jpg),
+CC0 (the Met's Open Access), downloaded 26 Nov 2026. The grey backdrop was removed by colour (the copper is far more
+saturated), including the pockets between the arms and the head. With a blessing, Temple bells repeats the Ganesha and the
+line at the head of the gate, the walk-in and every part after it; the other designs show it once at the top. The host's
+note sits under the names in Temple bells (`MomentsBlock withNote={false}`), and the line under each name
+(`parentsOne`, `parentsTwo`) shows there too; Baraat shows it under the names, Palace and Garden just after the opening
+scene, where their hand-placed layouts have room.
+
+**Temple bells, after the first look (26 Nov 2026).** Nobody knew to tap the bell, so until the first ring it pulses
+(spreading rings), swings now and then, and says "Tap the bell" right under it; a tap anywhere on the gate rings it, and the
+hint counts down ("Two more rings", "One more ring") beside three dots that fill. The gate stays dark until the wall, the
+leaves and the bell have loaded (or 2.5 s pass), so a slow phone never shows half a door. The photo stack is gone from this
+design (only the first photo shows, in the arch); the drawn map is replaced by a venue card under the kalash (no picture of a
+place, since none of ours is the venue); two wedding photographs run across the page between parts (`PhotoBand`:
+`mandir-photo-kalash.webp` after the knot, `mandir-photo-hands.webp` after the celebrations), and the page closes on the
+mandap at dusk with the names (`Farewell`). The wedding photographs were supplied by the owner (see `public/demo/README.md`);
+a ceremony's sample now shows two of them instead of the friends photos the other samples use.
+
+**Temple bells, second look (26 Nov 2026).** One ring opens the doors (three was a chore; `RINGS_TO_OPEN = 1`). The opening was
+rebuilt to read as real: the leaves swing slowly to about 80 degrees and stay visible, a blade of light runs down the seam,
+lamplight spills across the floor (`.spill`), the inside light blooms and settles, and then the camera walks through the
+doorway until it fills the screen (`mdWalkThrough`, 1 s + 1.9 s = `WALK_THROUGH_MS`); since the doorway is a hole onto the
+page, the aisle is simply there, with no fade or zoomed photo. Lighting a lamp throws `embers` (glowing sparks over a bloom of
+light, from the diya) instead of flat dots and confetti; the shared petals now have light and shade and turn over as they fall.
+Rose and marigold petals shower down as you come through (`SHOWER`), a gleam of gold foil crosses the names once, and embers
+drift up through the closing scene. The tied knot is centred by flex layout (`.knotStage`) rather than a percentage
+`translate`, which a guest saw fail.
+
+**Calendar, petals and lamplight (26 Nov 2026).** Save the date was a 404 on the samples: the calendar route refused any
+link longer than 32 characters, and a sample's (`demo-invite-wedding-mandir-example`) is 34. Samples may now be up to 64
+(real links are 12). On Android, whose calendar cannot open an `.ics`, Save the date now opens Google Calendar's add-event
+page with the same times and place (`googleCalendarUrl`, chosen in the browser by `calendarLink` in the scene context); iPhones
+and computers keep the file. The shower petals are small drawings with shade and veins (`public/invitation/petal-*.svg`:
+rose, marigold, gold) that fall swaying while they tumble and catch the light. Lamplight is used more: a glow breathes
+behind every small Ganesha (all designs), the countdown bell flares with each second, the kalash on the venue card sits in
+light, the gold thread glows beside each event whose lamp is lit, a "Joyfully accept" in the temple throws embers and warms
+the page, and a tap anywhere on the temple page that is not a control lights a small glow with a few embers.
+
+**The temple's pictures** (`mandir-*.webp`) were generated for Occasio on 26 Nov 2026 with the owner's vidIQ account
+(GPT Image model), as one set in one style, then cut and compressed: the gate picture became `mandir-gate-wall` (the
+doorway made transparent), `mandir-gate-leaf-left` and `-right` (the wood under the toran filled from below) and
+`mandir-gate-toran` (only the marigolds and mango leaves, picked out by colour), so the layers match exactly when the
+doors are shut. The others are `mandir-aisle` (the walk-in, and the link preview), `mandir-bell`, `mandir-kalash`,
+`mandir-chunri` and `mandir-uparna` (one picture split at the gap) and `mandir-knot`, on transparent backgrounds. About
+1 MB in all; the gate, its bell and the aisle load first, the rest lazily. Commercial use follows vidIQ's terms for the
+plan they were made on. The lettering is Cormorant Garamond and Pinyon Script (Google Fonts, through `next/font`, loaded
+only on this design).
 
 **Shared pieces.** The reply pass, the venue, the photo stack and the footer are shared (`scenes/Closing.tsx`) and take
 the look of the scene through a `variant` (an arched map and arched prints for the palace, leafy corners for the
@@ -140,7 +190,9 @@ venue they use its address.
 **The temple's rules** (three rings, how far the doors open, when each lamp lights, the knot) are pure functions in
 `scenes/mandir/temple.ts`, tested in `temple.test.ts`. With reduced motion one ring opens the doors, the knot starts tied
 and nothing swings or drifts; a plain "Open the doors" appears after a few seconds for anyone who would rather not ring.
-Its link preview is the drawn one (a marigold garland), since it has no photograph.
+Its link preview is the aisle picture in a gold arch on a dusk ground (the palace's layout). Where each lamp's flame is
+in the aisle picture is listed in `MandirScene.tsx` (`FLAMES`), and the cut of the gate in `mandir.module.css`; a new
+picture would need both measured again.
 
 **Rules live in one file**, `lib/invitation.ts` (occasions, validation, formatting, the RSVP message, the `.ics`), with
 tests in `invitation.test.ts`. The server and the page share it; the app keeps a mirror in

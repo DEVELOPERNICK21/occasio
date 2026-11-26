@@ -920,3 +920,14 @@ ul.rail::-webkit-scrollbar {
     animation-delay: 0.3s;
   }
 }
+
+/* The invocation (Invocation.tsx) in the blessing beat, and who each of the couple is, under the arch. */
+.shlokaHead p {
+  font-size: calc(var(--u) * 16);
+}
+.shlokaHead img {
+  height: calc(var(--u) * 34);
+}
+.parents {
+  padding: 40px 22px 32px;
+}

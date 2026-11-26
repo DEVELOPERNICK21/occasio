@@ -67,7 +67,8 @@ function Pill({ children, background, color }: { children: ReactNode; background
 
 /**
  * The link preview of a wedding, engagement or anniversary invitation, with the design's own
- * photograph: the palace gate in an arch, the garden under a card of names, the wedding car as a print.
+ * photograph: the palace gate or the temple aisle in an arch, the garden under a card of names, the
+ * wedding car as a print.
  * A photograph the host uploaded never appears; the pictures here are the ones the page ships with.
  */
 export function InvitationPhotoImage({ teaser, invitation, photo }: Props) {
@@ -119,17 +120,23 @@ export function InvitationPhotoImage({ teaser, invitation, photo }: Props) {
     );
   }
 
-  const palace = invitation.design === 'palace';
+  // The palace gate and the temple aisle both sit in a gold arch on a dark ground: plum for the
+  // palace, dusk for the temple.
+  const palace = invitation.design === 'palace' || invitation.design === 'mandir';
   const ink = palace ? '#fff3dc' : '#6e1d27';
   const gold = palace ? '#e6c377' : palette.accent;
+  const ground =
+    invitation.design === 'mandir'
+      ? 'linear-gradient(135deg, #3d1b30 0%, #1c0b16 100%)'
+      : palace
+        ? 'linear-gradient(135deg, #4d2658 0%, #2b1335 100%)'
+        : `linear-gradient(160deg, ${palette.bg} 0%, #f3e5c4 100%)`;
 
   return (
     <div
       style={{
         ...fill,
-        background: palace
-          ? 'linear-gradient(135deg, #4d2658 0%, #2b1335 100%)'
-          : `linear-gradient(160deg, ${palette.bg} 0%, #f3e5c4 100%)`,
+        background: ground,
       }}
     >
       {palace ? (

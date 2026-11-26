@@ -42,6 +42,12 @@ export type SceneContext = {
   fireFrom: (element: Element | null, kind?: BurstKind, scale?: number) => void;
   /** Called when the guest sends their reply, so the page can celebrate. */
   sendReply: (pass: HTMLElement | null, answer: 'yes' | 'no') => void;
+  /**
+   * Where "Save the date" goes: the `.ics` file (iPhone and computers open it in their calendar), or
+   * on Android, whose calendar cannot open one, Google Calendar's add-event page in a new tab. With
+   * an event, that event; otherwise the file has every event and Google gets the first.
+   */
+  calendarLink: (event?: InvitationEvent) => { href: string; target?: string; rel?: string };
   /** Smooth-scrolls to the reply pass. */
   goToReply: (event: MouseEvent<HTMLAnchorElement>) => void;
   /** The page-wide warm glow, for a scene that wants to trigger its own. */

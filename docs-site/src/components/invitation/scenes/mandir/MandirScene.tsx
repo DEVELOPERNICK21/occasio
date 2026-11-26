@@ -7,51 +7,97 @@ import {
   eventMapsUrl,
   formatDay,
   formatTime,
+  mapsUrl,
   type Invitation,
 } from '@/lib/invitation';
 import { eventKind } from '@/lib/invitationTheme';
 import { useCountdown } from '../../Countdown';
+import { Invocation } from '../../Invocation';
 import { EventIcon } from '../../ornaments';
 import { useScene } from '../../scroll';
-import { FooterBlock, MomentsBlock, ReplyBlock, VenueBlock } from '../Closing';
+import { FooterBlock, ReplyBlock } from '../Closing';
 import type { SceneContext } from '../context';
 import { fitNameSize } from '../typography';
 import baseStyles from '../../invitation.module.css';
+import { MANDIR_ART } from './art';
+import { mandirFonts } from './fonts';
 import { Gathbandhan } from './Gathbandhan';
-import { AisleFloor, Footprint, Kalash, LampStand, Mandap, SmallDiya, TempleDefs, Toran } from './MandirArt';
 import { MandirGate } from './MandirGate';
 import { lampLightsAt } from './temple';
 import styles from './mandir.module.css';
 
-/** The lamps down both sides of the aisle, nearest first, in units of the 400 by 800 stage. */
-const PAIRS = 6;
-const LAMPS = Array.from({ length: PAIRS }, (_, pair) => {
-  const t = pair / (PAIRS - 1);
-  const ease = t ** 0.85;
+/**
+ * Where the lamp flames are in the aisle photograph, nearest pair first, as percentages of it (the
+ * right-hand lamp of each pair mirrors the left), and how wide each one's light spreads.
+ */
+const FLAMES = [
+  { x: 6.5, y: 50.6, size: 22 },
+  { x: 23.5, y: 53.4, size: 13 },
+  { x: 31, y: 54.4, size: 9 },
+  { x: 35.6, y: 55.4, size: 6.5 },
+];
+const LAMPS = FLAMES.flatMap((flame, pair) =>
+  [flame.x, 100 - flame.x].map((x, side) => ({
+    key: `${pair}-${side}`,
+    x,
+    y: flame.y,
+    size: flame.size,
+    lights: lampLightsAt(pair, FLAMES.length, 0.06, 0.46),
+  })),
+);
+
+/** Sparks rising from the lamps in the warm air: positions fixed, so the server and the phone agree. */
+const SPARKS = Array.from({ length: 16 }, (_, i) => ({
+  left: 8 + ((i * 47) % 84),
+  bottom: 18 + ((i * 31) % 34),
+  delay: ((i * 37) % 80) / 10,
+  duration: 6 + ((i * 23) % 50) / 10,
+  drift: ((i * 29) % 40) - 20,
+  size: 2 + (i % 3),
+}));
+
+/**
+ * A photograph across the whole width between two parts of the page, its edges melting into the
+ * paper, drifting a little slower than the page as it passes.
+ */
+function PhotoBand({ src, focus = '50% 50%' }: { src: string; focus?: string }) {
+  const band = useScene<HTMLDivElement>('pass');
+  return (
+    <div ref={band} className={styles.band} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={styles.bandPhoto} src={src} alt="" loading="lazy" draggable={false} style={{ objectPosition: focus }} />
+    </div>
+  );
+}
+
+/**
+ * Rose and marigold petals showered over the guest as they come through the doors, as they are over
+ * a baraat at the gate (public/invitation/petal-*.svg, shaded and veined). Each falls swaying from
+ * side to side while it tumbles over, catching and losing the light; the larger ones are nearer and a
+ * touch out of focus. Fixed values, so the server and the phone agree.
+ */
+const PETAL_KINDS = ['rose', 'marigold', 'gold', 'rose', 'marigold'] as const;
+const SHOWER = Array.from({ length: 22 }, (_, i) => {
+  const size = 9 + ((i * 17) % 9);
   return {
-    pair,
-    bottom: 26 + 300 * ease,
-    side: 36 + 128 * ease,
-    scale: 1 - 0.7 * ease,
-    lights: lampLightsAt(pair, PAIRS),
+    left: (i * 53 + 11) % 100,
+    delay: 1.9 + ((i * 37) % 28) / 10,
+    duration: 5.2 + ((i * 29) % 34) / 10,
+    tumble: 1.6 + ((i * 19) % 14) / 10,
+    size,
+    near: size >= 15,
+    sway: 14 + ((i * 31) % 30),
+    spin: ((i * 47) % 2 ? 1 : -1) * (300 + ((i * 13) % 240)),
+    kind: PETAL_KINDS[i % PETAL_KINDS.length]!,
   };
 });
-
-/** Marigold petals falling through the courtyard: positions fixed, so the server and the phone agree. */
-const PETALS = Array.from({ length: 14 }, (_, i) => ({
-  left: (i * 41 + 7) % 100,
-  delay: ((i * 37) % 70) / 10,
-  duration: 9 + ((i * 23) % 60) / 10,
-  sway: ((i * 29) % 80) - 40,
-  gold: i % 3 === 0,
-}));
 
 /** What joins the two names: "weds" at a wedding, an ampersand otherwise. */
 function joiner(invitation: Invitation): string {
   return invitation.occasion === 'wedding' ? 'weds' : '&';
 }
 
-/** The countdown as four small brass bells; the seconds bell gives a little swing each second. */
+/** The countdown, under a small brass bell that gives a swing with each second. */
 function BellCountdown({ ctx }: { ctx: SceneContext }) {
   const countdown = useCountdown(ctx.invitation);
   if (!countdown) return null;
@@ -66,34 +112,39 @@ function BellCountdown({ ctx }: { ctx: SceneContext }) {
     ['Seconds', parts?.seconds ?? null],
   ];
   return (
-    <div className={styles.bells} role="timer" aria-label="Time until the celebration begins">
-      {cells.map(([label, value]) => (
-        <div key={label} className={styles.bellCell}>
-          <span className={styles.bellHook} aria-hidden />
-          <span
-            key={label === 'Seconds' ? `s${value ?? 'x'}` : label}
-            className={styles.bellPlate}
-            data-tick={label === 'Seconds' ? '' : undefined}
-          >
-            <span className={styles.bellNumber}>{value === null ? '--' : String(value).padStart(2, '0')}</span>
-          </span>
-          <span className={styles.bellLabel}>{label}</span>
-        </div>
-      ))}
+    <div className={styles.countBox}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={styles.countBell}
+        data-odd={(parts?.seconds ?? 0) % 2 ? '' : undefined}
+        src={MANDIR_ART.bell}
+        alt=""
+        aria-hidden
+        draggable={false}
+        loading="lazy"
+      />
+      <div className={styles.counts} role="timer" aria-label="Time until the celebration begins">
+        {cells.map(([label, value]) => (
+          <div key={label} className={styles.countCell}>
+            <span className={styles.countNumber}>{value === null ? '--' : String(value).padStart(2, '0')}</span>
+            <span className={styles.countLabel}>{label}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 /**
- * The celebrations as a path of kumkum footprints, the prints a bride leaves stepping into her new
- * home. Each event is a stop on it, with its own small picture, the way there and a lamp the guest
- * lights to say they will come (the lamps they light are carried onto their reply).
+ * The celebrations, one after another down a thread of gold. Each has its own small picture, the way
+ * there, and a lamp the guest lights to say they will come (the lamps they light go into their reply).
  */
-function TemplePath({ ctx }: { ctx: SceneContext }) {
+function Celebrations({ ctx }: { ctx: SceneContext }) {
   const { invitation, theme, entries, lit } = ctx;
   const all = entries.length > 0 && lit.size === entries.length;
   return (
     <section className={styles.path} aria-labelledby="path-title">
+      <Invocation blessing={invitation.blessing} className={styles.sectionInvocation} />
       <p className={styles.kicker} data-reveal="up">
         The celebrations
       </p>
@@ -108,19 +159,22 @@ function TemplePath({ ctx }: { ctx: SceneContext }) {
           const on = lit.has(index);
           const title = event.title || OCCASION_INFO[invitation.occasion].label;
           return (
-            <li key={`${event.title}-${index}`} className={styles.step}>
-              <div className={styles.feet} data-reveal="up" aria-hidden>
-                <Footprint className={styles.foot} left />
-                <Footprint className={`${styles.foot} ${styles.footRight}`} />
-              </div>
-              <article className={styles.eventCard} data-reveal="up" data-lit={on ? '' : undefined}>
-                <span className={styles.eventBadge} aria-hidden>
-                  <EventIcon kind={eventKind(title)} className={styles.eventIcon} />
-                </span>
-                <h3 className={styles.eventTitle}>{title}</h3>
-                <p className={styles.eventWhen}>
-                  {formatDay(event.date, 'weekday')} · {formatDay(event.date, 'short')}
-                </p>
+            <li key={`${event.title}-${index}`} className={styles.step} data-lit={on ? '' : undefined}>
+              <span className={styles.stepMark} aria-hidden>
+                <span className={styles.flame} data-lit={on ? '' : undefined} />
+              </span>
+              <article className={styles.eventCard} data-reveal="up">
+                <div className={styles.eventHead}>
+                  <span className={styles.eventBadge} aria-hidden>
+                    <EventIcon kind={eventKind(title)} className={styles.eventIcon} />
+                  </span>
+                  <div>
+                    <p className={styles.eventWhen}>
+                      {formatDay(event.date, 'weekday')} · {formatDay(event.date, 'short')}
+                    </p>
+                    <h3 className={styles.eventTitle}>{title}</h3>
+                  </div>
+                </div>
                 {event.time ? <p className={styles.eventTime}>{formatTime(event.time)} onwards</p> : null}
                 {event.venue ? <p className={styles.eventVenue}>{event.venue}</p> : null}
                 <div className={styles.eventActions}>
@@ -132,7 +186,7 @@ function TemplePath({ ctx }: { ctx: SceneContext }) {
                   >
                     Directions
                   </a>
-                  <a className={styles.chip} href={`/api/v1/cards/${ctx.slug}/calendar`}>
+                  <a className={styles.chip} {...ctx.calendarLink(event)}>
                     Save the date
                   </a>
                 </div>
@@ -140,9 +194,12 @@ function TemplePath({ ctx }: { ctx: SceneContext }) {
                   type="button"
                   className={styles.lampButton}
                   aria-pressed={on}
-                  onClick={(e) => ctx.toggleToken(index, e.currentTarget)}
+                  // The embers rise from the diya's flame (the button's first child), not from the words.
+                  onClick={(e) => ctx.toggleToken(index, (e.currentTarget.firstElementChild as HTMLElement | null) ?? e.currentTarget)}
                 >
-                  <SmallDiya className={styles.lampArt} lit={on} />
+                  <span className={styles.diya} data-lit={on ? '' : undefined} aria-hidden>
+                    <span className={styles.flame} data-lit={on ? '' : undefined} />
+                  </span>
                   <span>{on ? 'Lamp lit: you will be there' : `${theme.copy.tokenDo} a lamp if you will come`}</span>
                 </button>
               </article>
@@ -160,11 +217,81 @@ function TemplePath({ ctx }: { ctx: SceneContext }) {
 }
 
 /**
- * The temple invitation, drawn rather than photographed. Ring the bell and the carved doors open;
- * scroll and you walk down the aisle as the lamps light one by one ahead of you, towards a mandap
- * where the names appear. Then the families' words, with the names to bless with a toss of akshata;
- * the date, revealed by tying the gathbandhan; a countdown of small bells; and the celebrations as a
- * path of kumkum footprints, each with a lamp to light. The reply closes the page.
+ * Where it is, as a card: the kalash over the name and the address, and the way there. Not a picture
+ * of a place, since the pictures here are the temple's, not the venue's.
+ */
+function Venue({ ctx }: { ctx: SceneContext }) {
+  const { invitation } = ctx;
+  return (
+    <section className={styles.venue} aria-labelledby="venue-title">
+      <Invocation blessing={invitation.blessing} className={styles.sectionInvocation} />
+      <p className={styles.kicker} data-reveal="up">
+        The venue
+      </p>
+      <div className={styles.venueCard} data-reveal="up">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.venueKalash} src={MANDIR_ART.kalash} alt="" aria-hidden draggable={false} loading="lazy" />
+        <h2 className={styles.venueName} id="venue-title">
+          {invitation.venueName}
+        </h2>
+        {invitation.venueAddress ? <p className={styles.venueAddress}>{invitation.venueAddress}</p> : null}
+        <a className={styles.solid} href={mapsUrl(invitation)} target="_blank" rel="noopener noreferrer">
+          Open in Maps
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/** The last thing a guest sees: the mandap at dusk again, and the names, as the page lets them go. */
+function Farewell({ ctx }: { ctx: SceneContext }) {
+  const { invitation } = ctx;
+  return (
+    <section className={styles.farewell} aria-label="Closing">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={styles.farewellPhoto} src={MANDIR_ART.aisle} alt="" aria-hidden draggable={false} loading="lazy" />
+      <div className={styles.farewellEmbers} aria-hidden>
+        {SPARKS.map((spark, i) => (
+          <span
+            key={i}
+            className={styles.spark}
+            style={
+              {
+                left: `${spark.left}%`,
+                bottom: `${spark.bottom}%`,
+                width: spark.size,
+                height: spark.size,
+                animationDelay: `${spark.delay}s`,
+                animationDuration: `${spark.duration + 2}s`,
+                '--drift': `${spark.drift}px`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <div className={styles.farewellText}>
+        <p className={styles.farewellKicker} data-reveal="up">
+          With your blessings
+        </p>
+        <p className={styles.farewellNames} data-reveal="up">
+          {invitation.nameOne}
+          <span className={styles.farewellJoin}> {joiner(invitation)} </span>
+          {invitation.nameTwo}
+        </p>
+        <p className={styles.farewellDate} data-reveal="up">
+          {formatDay(invitation.date, 'weekday')} · {formatDay(invitation.date)}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The temple invitation, in pictures. Ring the bell and the carved doors open; scroll and you walk
+ * down the aisle at dusk as the lamps come alight one pair after another, towards the mandap and its
+ * fire, with the names in the sky above. Then the families' words, with the names to bless with a
+ * toss of akshata; the date, revealed by tying the gathbandhan; a countdown under a small bell; and
+ * the celebrations, each with a lamp to light. The reply closes the page.
  */
 export function MandirScene({ ctx }: { ctx: SceneContext }) {
   const { invitation, opened, gateGone, hostLine } = ctx;
@@ -173,8 +300,9 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
   const [pill, setPill] = useState(false);
   const [blessings, setBlessings] = useState(0);
   const info = OCCASION_INFO[invitation.occasion];
-  const blessing = invitation.blessing === 'ganesh';
-  const nameSize = fitNameSize(invitation.nameOne.length >= invitation.nameTwo.length ? invitation.nameOne : invitation.nameTwo, 300, 30, 46);
+  const blessing = invitation.blessing !== 'none';
+  const longest = invitation.nameOne.length >= invitation.nameTwo.length ? invitation.nameOne : invitation.nameTwo;
+  const nameSize = fitNameSize(longest, 300, 34, 58);
 
   useEffect(() => {
     const reply = document.getElementById('rsvp');
@@ -194,72 +322,76 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
     return () => observer.disconnect();
   }, [opened]);
 
+  // Every touch lights a small lamp: a tap anywhere that is not a control gives a glow and a few embers.
+  const touchLight = (event: React.MouseEvent<HTMLElement>) => {
+    if (!opened) return;
+    if ((event.target as HTMLElement).closest('a, button, input, textarea, select, label, summary')) return;
+    ctx.fire(event.clientX, event.clientY, 'embers', 0.45);
+  };
+
   const bless = (event: React.MouseEvent<HTMLElement>) => {
     ctx.fire(event.clientX, event.clientY, 'rice', 1);
     setBlessings((count) => count + 1);
   };
 
   return (
-    <>
-      <TempleDefs />
+    <div className={`${styles.fonts} ${mandirFonts}`}>
       {gateGone ? null : <MandirGate ctx={ctx} />}
 
-      <main className={styles.page} aria-hidden={!opened} inert={!opened}>
+      <main className={styles.page} aria-hidden={!opened} inert={!opened} onClick={touchLight}>
         {/* The walk in: a pinned stage that the scroll moves you through. */}
         <div ref={walk} className={styles.walk}>
           <div className={styles.sticky}>
-            <div className={styles.sky} />
-            <div className={styles.dolly}>
-              <Mandap className={styles.mandap} fireClass={styles.fire} />
-              <AisleFloor className={styles.floor} />
-              <Toran className={styles.hallToran} count={15} />
-              {LAMPS.map((lamp) =>
-                [-1, 1].map((side) => (
-                  <div
-                    key={`${lamp.pair}-${side}`}
-                    className={styles.lamp}
-                    data-right={side > 0 ? '' : undefined}
+            <div className={styles.aisleSides} aria-hidden />
+            <div className={styles.scene} aria-hidden>
+              <div className={styles.dolly}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={styles.aisle} src={MANDIR_ART.aisle} alt="" draggable={false} fetchPriority="high" />
+                <div className={styles.dusk} />
+                <span className={styles.fireGlow} />
+                {LAMPS.map((lamp) => (
+                  <span
+                    key={lamp.key}
+                    className={styles.lampLight}
                     style={
                       {
                         '--t': lamp.lights,
-                        '--s': lamp.scale,
-                        bottom: `calc(var(--u) * ${lamp.bottom})`,
-                        [side < 0 ? 'left' : 'right']: `calc(var(--u) * ${lamp.side})`,
+                        left: `${lamp.x}%`,
+                        top: `${lamp.y}%`,
+                        width: `${lamp.size}%`,
                       } as CSSProperties
                     }
-                  >
-                    <span className={styles.lampGlow} />
-                    <LampStand className={styles.lampStand} flameClass={styles.flame} />
-                  </div>
-                )),
-              )}
-            </div>
-
-            <div className={styles.petals} aria-hidden>
-              {PETALS.map((petal, i) => (
-                <span
-                  key={i}
-                  className={styles.petal}
-                  data-gold={petal.gold ? '' : undefined}
-                  style={
-                    {
-                      left: `${petal.left}%`,
-                      animationDelay: `${petal.delay}s`,
-                      animationDuration: `${petal.duration}s`,
-                      '--sway': `${petal.sway}px`,
-                    } as CSSProperties
-                  }
-                />
-              ))}
+                  />
+                ))}
+              </div>
+              <div className={styles.sparks}>
+                {SPARKS.map((spark, i) => (
+                  <span
+                    key={i}
+                    className={styles.spark}
+                    style={
+                      {
+                        left: `${spark.left}%`,
+                        bottom: `${spark.bottom}%`,
+                        width: spark.size,
+                        height: spark.size,
+                        animationDelay: `${spark.delay}s`,
+                        animationDuration: `${spark.duration}s`,
+                        '--drift': `${spark.drift}px`,
+                      } as CSSProperties
+                    }
+                  />
+                ))}
+              </div>
             </div>
 
             <div className={styles.hero}>
               {blessing ? (
-                <p className={styles.invocation} lang="sa">
-                  {GANESH_BLESSING.heading}
-                </p>
+                <div className={styles.heroInvocation}>
+                  <Invocation blessing={invitation.blessing} tone="light" size="large" />
+                </div>
               ) : (
-                <Kalash className={styles.heroKalash} />
+                <p className={styles.heroEyebrow}>{ctx.theme.copy.gateEyebrow}</p>
               )}
               <h1 className={styles.heroNames} style={{ '--ns': nameSize } as CSSProperties} aria-label={ctx.title}>
                 <span className={styles.heroName} aria-hidden>
@@ -277,9 +409,34 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
               </p>
             </div>
 
+            {opened ? (
+              <div className={styles.shower} aria-hidden>
+                {SHOWER.map((petal, i) => (
+                  <span
+                    key={i}
+                    className={styles.showerPetal}
+                    data-near={petal.near ? '' : undefined}
+                    style={
+                      {
+                        left: `${petal.left}%`,
+                        '--s': `${petal.size}px`,
+                        '--sway': `${petal.sway}px`,
+                        '--spin': `${petal.spin}deg`,
+                        '--tumble': `${petal.tumble}s`,
+                        animationDelay: `${petal.delay}s`,
+                        animationDuration: `${petal.duration}s`,
+                      } as CSSProperties
+                    }
+                  >
+                    <i data-kind={petal.kind} />
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
             <div className={styles.cue} aria-hidden>
               <span className={styles.cueText}>Scroll to walk in</span>
-              <span className={styles.cueArrow} />
+              <span className={styles.cueLine} />
             </div>
           </div>
         </div>
@@ -287,8 +444,14 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
 
         {/* The families' words, and the names to bless. */}
         <section className={styles.families} aria-label="The invitation">
-          <Toran className={styles.sectionToran} count={11} />
-          <Kalash className={styles.kalash} />
+          {blessing ? (
+            <div data-reveal="up">
+              <Invocation blessing={invitation.blessing} size="large" />
+            </div>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className={styles.kalash} src={MANDIR_ART.kalash} alt="" aria-hidden draggable={false} loading="lazy" data-reveal="up" />
+          )}
           {blessing ? (
             <div className={styles.shloka} data-reveal="up">
               <p className={styles.shlokaVerse} lang="sa">
@@ -297,6 +460,7 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
               <p className={styles.shlokaMeaning}>{GANESH_BLESSING.meaning}</p>
             </div>
           ) : null}
+          <span className={styles.rule} aria-hidden />
           <p className={styles.hostLine} data-reveal="up">
             {hostLine}
           </p>
@@ -306,14 +470,21 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
 
           <button type="button" className={styles.blessNames} onClick={bless} data-reveal="zoom" aria-label={`Bless ${ctx.title} with akshata`}>
             <span className={styles.blessName}>{invitation.nameOne}</span>
+            {invitation.parentsOne ? <span className={styles.blessParents}>{invitation.parentsOne}</span> : null}
             <span className={styles.blessJoin}>{joiner(invitation)}</span>
             <span className={styles.blessName}>{invitation.nameTwo}</span>
+            {invitation.parentsTwo ? <span className={styles.blessParents}>{invitation.parentsTwo}</span> : null}
           </button>
           <p className={styles.blessNote} aria-live="polite">
             {blessings === 0
               ? ctx.theme.copy.showerHint
               : `${blessings} ${blessings === 1 ? 'handful' : 'handfuls'} of akshata, with your blessings`}
           </p>
+          {ctx.card.message ? (
+            <p className={styles.familyNote} data-reveal="up">
+              {ctx.card.message}
+            </p>
+          ) : null}
           {invitation.tagline ? (
             <p className={styles.tagline} data-reveal="up">
               {invitation.tagline}
@@ -324,14 +495,16 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
             <figure className={styles.portrait} data-reveal="zoom">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={ctx.photos[0]} alt="" draggable={false} />
-              <Toran className={styles.varmala} count={9} />
             </figure>
           ) : null}
         </section>
 
         <Gathbandhan invitation={invitation} onTie={(knot) => ctx.fireFrom(knot, 'rice', 1.4)} />
 
+        <PhotoBand src={MANDIR_ART.photoKalash} focus="48% 50%" />
+
         <section className={styles.counting} aria-label="Countdown">
+          <Invocation blessing={invitation.blessing} className={styles.sectionInvocation} />
           <p className={styles.kicker} data-reveal="up">
             Counting down
           </p>
@@ -347,13 +520,15 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
                 RSVP
               </a>
             ) : null}
-            <a className={styles.ghost} href={`/api/v1/cards/${ctx.slug}/calendar`}>
+            <a className={styles.ghost} {...ctx.calendarLink()}>
               Add to calendar
             </a>
           </div>
         </section>
 
-        <TemplePath ctx={ctx} />
+        <Celebrations ctx={ctx} />
+
+        <PhotoBand src={MANDIR_ART.photoHands} focus="45% 50%" />
 
         {invitation.dressCode ? (
           <p className={styles.dress} data-reveal="up">
@@ -361,11 +536,10 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
           </p>
         ) : null}
 
-        <div className={baseStyles.wrap}>
-          <VenueBlock ctx={ctx} />
-        </div>
-        <MomentsBlock ctx={ctx} />
+        <Venue ctx={ctx} />
+        <Invocation blessing={invitation.blessing} className={styles.closingInvocation} />
         <ReplyBlock ctx={ctx} />
+        <Farewell ctx={ctx} />
         <FooterBlock ctx={ctx} />
       </main>
 
@@ -380,6 +554,6 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
           RSVP
         </a>
       ) : null}
-    </>
+    </div>
   );
 }

@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { formatDay, type Invitation } from '@/lib/invitation';
 import { playTempleBell } from '@/lib/experience/sfx';
+import { Invocation } from '../../Invocation';
 import { haptic, prefersReducedMotion } from '../../scroll';
+import { MANDIR_ART } from './art';
 import { knotProgress } from './temple';
 import styles from './mandir.module.css';
 
@@ -15,7 +17,7 @@ const TIES_AT = 0.6;
  * Save the date, as the gathbandhan: at a Hindu wedding the end of the bride's chunri is knotted to
  * the groom's uparna, and they walk the seven steps tied together. Here the guest ties it. Drag either
  * end towards the other (both come, as if pulled by the cloth), or tap "Tie the knot"; when they
- * meet the knot draws itself, akshata is thrown, and the date unfolds beneath.
+ * meet, the two silks become one knot, akshata is thrown, and the date unfolds beneath.
  *
  * With reduced motion it is tied from the start. The date is also in the hero, so nothing is lost by
  * leaving it untied.
@@ -30,8 +32,9 @@ export function Gathbandhan({
 }) {
   const [tied, setTied] = useState(false);
   const [pull, setPull] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const knot = useRef<HTMLDivElement>(null);
+  const knot = useRef<HTMLImageElement>(null);
   const drag = useRef<{ x: number; side: 1 | -1; width: number } | null>(null);
 
   useEffect(() => {
@@ -47,14 +50,15 @@ export function Gathbandhan({
     setPull(1);
     haptic(24);
     playTempleBell(0.55, 1.5);
-    // The knot is drawn over a moment; the rice flies as it closes.
-    window.setTimeout(() => onTie(knot.current), 380);
+    // The silks settle into the knot over a moment; the rice flies as it closes.
+    window.setTimeout(() => onTie(knot.current), 420);
   };
 
   const start = (side: 1 | -1) => (event: PointerEvent<HTMLButtonElement>) => {
     if (tied) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     drag.current = { x: event.clientX, side, width: box.current?.getBoundingClientRect().width ?? 320 };
+    setDragging(true);
   };
 
   const move = (event: PointerEvent<HTMLButtonElement>) => {
@@ -69,15 +73,18 @@ export function Gathbandhan({
   const end = () => {
     if (!drag.current) return;
     drag.current = null;
+    setDragging(false);
     if (pull >= TIES_AT) tie();
     else setPull(0);
   };
 
   const dayNumber = formatDay(invitation.date, 'dayNumber');
   const city = invitation.venueAddress.split(',').map((part) => part.trim()).filter(Boolean).slice(-2).join(', ');
+  const tap = tied ? undefined : () => (pull === 0 ? tie() : undefined);
 
   return (
     <section className={styles.knotSection} aria-labelledby="knot-title">
+      <Invocation blessing={invitation.blessing} className={styles.sectionInvocation} />
       <p className={styles.kicker} data-reveal="up">
         Save the date
       </p>
@@ -85,14 +92,14 @@ export function Gathbandhan({
         Tie the knot with us
       </h2>
       <p className={styles.knotIntro} data-reveal="up">
-        {tied ? 'Tied, the way it is done at the mandap.' : 'Bring the two ends together'}
+        {tied ? 'Tied, the way it is done at the mandap' : 'Bring the two silks together'}
       </p>
 
       <div
         ref={box}
         className={styles.knot}
         data-tied={tied ? '' : undefined}
-        data-dragging={drag.current ? '' : undefined}
+        data-dragging={dragging ? '' : undefined}
         style={{ '--pull': pull } as CSSProperties}
       >
         <button
@@ -102,11 +109,12 @@ export function Gathbandhan({
           onPointerMove={move}
           onPointerUp={end}
           onPointerCancel={end}
-          onClick={tied ? undefined : () => (pull === 0 ? tie() : undefined)}
-          aria-label={`Tie ${invitation.nameOne}'s chunri to ${invitation.nameTwo}'s uparna`}
+          onClick={tap}
+          aria-label="Tie the chunri to the uparna"
           disabled={tied}
         >
-          <span className={styles.clothName}>{invitation.nameOne}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.clothImg} src={MANDIR_ART.chunri} alt="" draggable={false} loading="lazy" />
         </button>
         <button
           type="button"
@@ -115,17 +123,20 @@ export function Gathbandhan({
           onPointerMove={move}
           onPointerUp={end}
           onPointerCancel={end}
-          onClick={tied ? undefined : () => (pull === 0 ? tie() : undefined)}
-          aria-label={`Tie ${invitation.nameTwo}'s uparna to ${invitation.nameOne}'s chunri`}
+          onClick={tap}
+          aria-label="Tie the uparna to the chunri"
           disabled={tied}
         >
-          <span className={styles.clothName}>{invitation.nameTwo}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.clothImg} src={MANDIR_ART.uparna} alt="" draggable={false} loading="lazy" />
         </button>
-        <div ref={knot} className={styles.knotMark} aria-hidden>
-          <svg viewBox="0 0 80 60">
-            <path d="M6 30 C20 30 26 12 40 12 C54 12 58 30 40 34 C22 38 26 50 40 50 C54 50 60 30 74 30" />
-            <circle cx="40" cy="31" r="5" />
-          </svg>
+        {/* Centred by the layout, not by shifting it, so it stays in frame in every browser. */}
+        <div className={styles.knotStage} aria-hidden>
+          <div className={styles.knotFrame}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={knot} className={styles.knotImg} src={MANDIR_ART.knot} alt="" draggable={false} loading="lazy" />
+            <span className={styles.knotShine} />
+          </div>
         </div>
       </div>
 

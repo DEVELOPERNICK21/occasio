@@ -694,3 +694,25 @@
     animation: none;
   }
 }
+
+/* The invocation (Invocation.tsx) at the head of the sheet, and the parents under the names, arriving with it. */
+.invocation {
+  margin-bottom: 10px;
+  opacity: 0;
+}
+.parents {
+  opacity: 0;
+}
+[data-opened] .invocation {
+  animation: rise 0.9s ease 0.1s both;
+}
+[data-opened] .parents {
+  animation: rise 0.9s ease 2.1s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .invocation,
+  .parents {
+    opacity: 1;
+    animation: none !important;
+  }
+}

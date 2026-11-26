@@ -2,26 +2,19 @@
  * The rules of the temple invitation, kept apart from the drawing so they can be tested.
  *
  * In a temple a bell is rung on the way in, to announce that you have come. Here the guest rings it
- * three times: the doors open a crack, then wider, then swing open. Three short rings make the
- * entrance a small ceremony without making it a chore, and a button opens them at once for anyone
- * who would rather not (or who uses a screen reader, or prefers less motion).
+ * once and the doors swing open: guests found three rings a chore (Nov 2026). A button opens them
+ * too, for anyone who would rather not ring (or who uses a screen reader, or prefers less motion).
  */
 
-export const RINGS_TO_OPEN = 3;
+export const RINGS_TO_OPEN = 1;
 
-/** How far the doors stand open after a number of rings, 0 to 1. */
-export function doorsAfter(rings: number): number {
-  if (!Number.isFinite(rings) || rings <= 0) return 0;
-  if (rings >= RINGS_TO_OPEN) return 1;
-  return rings === 1 ? 0.07 : 0.16;
-}
 
-/** What the hint under the bell says after each ring. */
+/** What the hint under the bell says after each ring: how many are left, so nobody wonders. */
 export function ringHint(rings: number, firstHint: string): string {
   if (rings <= 0) return firstHint;
-  if (rings === 1) return 'Once more';
-  if (rings === 2) return 'And once more';
-  return 'Welcome';
+  const left = RINGS_TO_OPEN - rings;
+  if (left <= 0) return 'Welcome';
+  return left === 1 ? 'One more ring' : 'Two more rings';
 }
 
 /** How hard each ring sounds: the last one, which opens the doors, is the fullest. */

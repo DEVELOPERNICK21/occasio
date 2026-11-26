@@ -881,3 +881,14 @@
     animation-delay: 0.3s;
   }
 }
+
+/* The invocation (Invocation.tsx) above the welcome, and who each of the couple is, after the garden. */
+.invocation {
+  margin-bottom: calc(var(--u) * 8);
+}
+.invocation img {
+  height: calc(var(--u) * 34);
+}
+.parents {
+  padding: 40px 22px 32px;
+}

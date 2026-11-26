@@ -12,7 +12,9 @@ import {
   formatDay,
   formatTime,
   hostLineOf,
+  invocationOf,
   invitationFromStored,
+  googleCalendarUrl,
   invitationIcs,
   invitationInitials,
   invitationTitle,
@@ -80,6 +82,23 @@ describe('parseInvitation', () => {
     expect(invitation.rsvpWhatsapp).toBe('919876543210');
     expect(invitation.blessing).toBe('ganesh');
     expect(invitation.events.map((e) => e.title)).toEqual(['Mehendi', 'Sangeet']);
+  });
+
+  it('keeps a line under each name of a couple, tidied and capped, and none for one name', () => {
+    const couple = ok({ ...valid, parentsOne: '  Son of  Dr. Mohan ', parentsTwo: 'p'.repeat(120) });
+    expect(couple.parentsOne).toBe('Son of Dr. Mohan');
+    expect(couple.parentsTwo).toHaveLength(80);
+    expect(ok(valid).parentsOne).toBe('');
+    expect(ok({ ...valid, occasion: 'birthday', parentsOne: 'Daughter of someone' }).parentsOne).toBe('');
+  });
+
+  it('keeps the invocation the host chose, and opens without one for anything else', () => {
+    expect(ok({ ...valid, blessing: 'mahaganapati' }).blessing).toBe('mahaganapati');
+    expect(ok({ ...valid, blessing: 'toString' }).blessing).toBe('none');
+    expect(ok({ ...valid, blessing: undefined }).blessing).toBe('none');
+    expect(invocationOf('mahaganapati')).toBe('ॐ श्री महागणपतये नमः');
+    expect(invocationOf('ganesh')).toBe('॥ श्री गणेशाय नमः ॥');
+    expect(invocationOf('none')).toBeNull();
   });
 
   it('needs an occasion, the names, a real date and a venue, and says which is missing', () => {
@@ -276,6 +295,25 @@ describe('the RSVP', () => {
     expect(phoneDigits('12')).toBe('');
     expect(phoneDigits('1'.repeat(16))).toBe('');
     expect(phoneDigits(undefined)).toBe('');
+  });
+});
+
+describe('the Google Calendar link, for Android', () => {
+  const invitation = ok(valid);
+
+  it('adds the event at the same local time and place as the file', () => {
+    const url = new URL(googleCalendarUrl(invitation, invitation.events[1]!));
+    expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render');
+    expect(url.searchParams.get('action')).toBe('TEMPLATE');
+    expect(url.searchParams.get('text')).toBe('Sangeet: Aarav & Priya');
+    expect(url.searchParams.get('dates')).toBe('20270222T193000/20270222T223000');
+    expect(url.searchParams.get('location')).toBe('Courtyard');
+  });
+
+  it('takes the first event when none is named, and a whole day when there is no time', () => {
+    expect(new URL(googleCalendarUrl(invitation)).searchParams.get('text')).toBe('Mehendi: Aarav & Priya');
+    const allDay = ok({ ...valid, events: [{ title: 'Haldi', date: '2027-02-22' }] });
+    expect(new URL(googleCalendarUrl(allDay)).searchParams.get('dates')).toBe('20270222/20270223');
   });
 });
 

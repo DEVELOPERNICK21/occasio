@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, MouseEvent, RefObject } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
 import { formatDay, type Invitation } from '@/lib/invitation';
 import { Bunting, Sunburst } from './ornaments';
 import styles from './invitation.module.css';
@@ -12,6 +12,8 @@ type Props = {
   initials: string;
   title: string;
   hostLine: string;
+  /** The small Ganesha and the host's invocation, when the invitation opens with one. */
+  invocation?: ReactNode;
   /** The line between the host line and the names: "to celebrate". */
   lead: string;
   /** What the portrait does when tapped, for people who cannot see it. */
@@ -27,7 +29,7 @@ const rise = (order: number) => ({ '--r': order }) as CSSProperties;
  * The party hero: one screen that stays put while the scroll assembles it. The portrait grows, the
  * names arrive and the day settles, over a sunburst, under a string of bunting.
  */
-export function Hero({ stageRef, invitation, photo, initials, title, hostLine, lead, tapLabel, note, onTap }: Props) {
+export function Hero({ stageRef, invitation, photo, initials, title, hostLine, invocation, lead, tapLabel, note, onTap }: Props) {
   return (
     <div ref={stageRef} className={styles.stage}>
       <div className={styles.stageInner}>
@@ -38,6 +40,11 @@ export function Hero({ stageRef, invitation, photo, initials, title, hostLine, l
 
         <div className={styles.wrap}>
           <div className={styles.lead}>
+            {invocation ? (
+              <div className={styles.rise} style={rise(1)}>
+                {invocation}
+              </div>
+            ) : null}
             {hostLine ? (
               <p className={`${styles.rise} ${styles.eyebrow}`} style={rise(2)}>
                 {hostLine}

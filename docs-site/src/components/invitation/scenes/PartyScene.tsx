@@ -7,6 +7,7 @@ import { Celebrations } from '../Celebrations';
 import { Countdown } from '../Countdown';
 import { PartyGate } from '../PartyGate';
 import { Hero } from '../Hero';
+import { Invocation } from '../Invocation';
 import { useScene } from '../scroll';
 import styles from '../invitation.module.css';
 import { FooterBlock, MomentsBlock, ReplyBlock, VenueBlock } from './Closing';
@@ -109,6 +110,7 @@ export function PartyScene({ ctx }: { ctx: SceneContext }) {
           initials={ctx.initials}
           title={ctx.title}
           hostLine={ctx.hostLine}
+          invocation={<Invocation blessing={invitation.blessing} />}
           lead={info.lead}
           tapLabel="Throw confetti"
           note={showers === 0 ? copy.showerHint : `${showers} ${showers === 1 ? 'pop' : 'pops'}`}
@@ -130,7 +132,7 @@ export function PartyScene({ ctx }: { ctx: SceneContext }) {
                   RSVP
                 </a>
               ) : null}
-              <a className={styles.ghost} href={`/api/v1/cards/${ctx.slug}/calendar`}>
+              <a className={styles.ghost} {...ctx.calendarLink()}>
                 Save the date
               </a>
             </div>

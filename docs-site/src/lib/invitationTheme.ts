@@ -257,7 +257,7 @@ const PALACE_COPY: Copy = {
 
 const MANDIR_COPY: Copy = {
   gateEyebrow: 'You are invited',
-  gateHint: 'Ring the bell to open the doors',
+  gateHint: 'Tap the bell to open the doors',
   token: 'lamp',
   tokens: 'lamps',
   tokenDo: 'Light',

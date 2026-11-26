@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from 'react';
 import { OCCASION_INFO, formatDay, formatTime } from '@/lib/invitation';
 import { eventKind } from '@/lib/invitationTheme';
 import { useCountdown } from '../../Countdown';
+import { CoupleParents, Invocation } from '../../Invocation';
 import { EventIcon } from '../../ornaments';
 import { useScene } from '../../scroll';
 import { FooterBlock, MomentsBlock, ReplyBlock, VenueBlock } from '../Closing';
@@ -106,6 +107,7 @@ export function BaraatScene({ ctx }: { ctx: SceneContext }) {
       <main className={styles.main} aria-hidden={!opened} inert={!opened}>
         <div className={styles.strip}>
           <section className={styles.hero}>
+            <Invocation blessing={invitation.blessing} className={styles.invocation} />
             <p className={styles.saveTitle}>
               Save
               <br />
@@ -147,6 +149,7 @@ export function BaraatScene({ ctx }: { ctx: SceneContext }) {
               </h1>
             </div>
             {invitation.tagline ? <p className={styles.tagline}>{invitation.tagline}</p> : null}
+            <CoupleParents invitation={invitation} className={styles.parents} />
             <p className={styles.host}>{hostLine}</p>
             <p className={styles.cue}>Scroll to start the baraat</p>
           </section>
@@ -164,7 +167,7 @@ export function BaraatScene({ ctx }: { ctx: SceneContext }) {
                   RSVP
                 </a>
               ) : null}
-              <a className={styles.ghost} href={`/api/v1/cards/${ctx.slug}/calendar`}>
+              <a className={styles.ghost} {...ctx.calendarLink()}>
                 Save the date
               </a>
             </div>

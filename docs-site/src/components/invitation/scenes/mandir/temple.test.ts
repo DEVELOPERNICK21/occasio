@@ -1,31 +1,19 @@
 import { eventMapsUrl, mapsUrl } from '../../../../lib/invitation';
-import { RINGS_TO_OPEN, doorsAfter, knotProgress, lampLightsAt, ringHint, ringStrength, sealLetters } from './temple';
+import { RINGS_TO_OPEN, knotProgress, lampLightsAt, ringHint, ringStrength, sealLetters } from './temple';
 
 describe('ringing the temple bell', () => {
-  it('opens the doors a little with each ring and all the way on the third', () => {
-    expect(RINGS_TO_OPEN).toBe(3);
-    const steps = [0, 1, 2, 3].map(doorsAfter);
-    expect(steps[0]).toBe(0);
-    expect(steps[3]).toBe(1);
-    // always further open, never back
-    for (let i = 1; i < steps.length; i += 1) expect(steps[i]!).toBeGreaterThan(steps[i - 1]!);
-    // before the last ring the doors are only ajar, so the opening is still a surprise
-    expect(steps[2]!).toBeLessThan(0.25);
-    expect(doorsAfter(7)).toBe(1);
-    expect(doorsAfter(Number.NaN)).toBe(0);
+  it('opens the doors on the first ring', () => {
+    expect(RINGS_TO_OPEN).toBe(1);
   });
 
   it('says what to do next in plain words, and welcomes the guest in', () => {
-    expect(ringHint(0, 'Ring the bell to open the doors')).toBe('Ring the bell to open the doors');
-    expect(ringHint(1, 'x')).toBe('Once more');
-    expect(ringHint(2, 'x')).toBe('And once more');
-    expect(ringHint(3, 'x')).toBe('Welcome');
+    expect(ringHint(0, 'Tap the bell to open the doors')).toBe('Tap the bell to open the doors');
+    expect(ringHint(1, 'x')).toBe('Welcome');
   });
 
   it('rings fullest on the ring that opens the doors', () => {
-    expect(ringStrength(3)).toBe(1);
-    expect(ringStrength(1)).toBeLessThan(ringStrength(2));
-    expect(ringStrength(2)).toBeLessThan(1);
+    expect(ringStrength(RINGS_TO_OPEN)).toBe(1);
+    expect(ringStrength(0)).toBeLessThan(1);
   });
 });
 

@@ -271,8 +271,43 @@
   will-change: transform, opacity;
 }
 
+/* A petal: lit on one side, shaded at the tip, turning over in the air as it falls. */
 .bitPetal {
   border-radius: 60% 40% 60% 40% / 70% 70% 30% 30%;
+  background-image:
+    radial-gradient(ellipse at 32% 26%, rgba(255, 255, 255, 0.5), transparent 58%),
+    radial-gradient(ellipse at 70% 90%, rgba(60, 10, 10, 0.32), transparent 62%);
+  box-shadow: 0 1px 2px rgba(40, 10, 0, 0.2);
+  animation-name: flyPetal;
+  animation-duration: 2.4s;
+  animation-timing-function: cubic-bezier(0.22, 0.62, 0.36, 1);
+}
+
+/* An ember off a diya: a hot core with a glow round it, rising and burning out. */
+.bitEmber {
+  border-radius: 50%;
+  background-image: radial-gradient(circle, #fffbea 0%, rgba(255, 251, 234, 0) 72%);
+  box-shadow:
+    0 0 6px 2px rgba(255, 196, 96, 0.85),
+    0 0 16px 6px rgba(255, 140, 40, 0.32);
+  animation-name: rise;
+  animation-duration: 1.9s;
+  animation-timing-function: cubic-bezier(0.15, 0.6, 0.35, 1);
+}
+
+/* The light of the flame catching, under the embers. */
+.bloom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 238, 176, 0.9), rgba(255, 172, 72, 0.35) 46%, transparent);
+  mix-blend-mode: screen;
+  animation: bloom 1.2s ease-out forwards;
+  pointer-events: none;
 }
 
 .bitDot {
@@ -1828,6 +1863,78 @@
   }
 }
 
+@keyframes flyPetal {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg) scale(0.5);
+    opacity: 1;
+  }
+  38% {
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(calc(var(--turn) * 0.35)) rotateX(150deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(var(--dx) * 1.3), calc(var(--dy) + 280px), 0) rotate(var(--turn)) rotateX(460deg) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(calc(var(--dx) * 0.55), calc(var(--dy) * 0.65), 0) scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes bloom {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes invocationGlow {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  70% {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invocation::before {
+    animation: none;
+  }
+}
+
 @keyframes glowPulse {
   0% {
     opacity: 0;
@@ -2052,4 +2159,89 @@
   box-shadow:
     0 10px 24px rgba(40, 20, 10, 0.28),
     0 1px 3px rgba(40, 20, 10, 0.3);
+}
+
+/* ------------------------------------------------------------------ the invocation (Invocation.tsx) */
+
+/* A small Ganesha over the host's chosen line, at the head of the page and of each part of it. */
+.invocation {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0 auto;
+  text-align: center;
+}
+/* The glow of a lamp lit before the Ganesha, breathing as a flame does. */
+.invocation::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 17px;
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 210, 130, 0.5), rgba(255, 178, 88, 0.16) 55%, transparent);
+  animation: invocationGlow 3.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.invocation[data-size='large']::before {
+  top: 25px;
+  width: 100px;
+  height: 100px;
+  margin: -50px 0 0 -50px;
+}
+.invocationGanesh {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 34px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+  user-select: none;
+}
+.invocation[data-size='large'] .invocationGanesh {
+  height: 50px;
+}
+.invocationLine {
+  margin: 0;
+  font-family: 'Kohinoor Devanagari', 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Mangal', var(--head);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: var(--primary-deep);
+}
+.invocation[data-size='large'] .invocationLine {
+  font-size: 16px;
+}
+.invocation[data-tone='light'] .invocationLine {
+  color: color-mix(in srgb, var(--accent-soft) 70%, white);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+/* On a dark picture the copper would sink into it: lift it and give it the warm light of a lamp. */
+.invocation[data-tone='light'] .invocationGanesh {
+  filter: brightness(1.35) saturate(1.1) drop-shadow(0 0 7px rgba(255, 210, 130, 0.55));
+}
+
+/* Who each of the couple is, under the names: "Aarav, Son of Mr. and Mrs. Sharma". */
+.parents {
+  display: grid;
+  gap: 2px;
+  margin: 10px auto 0;
+  text-align: center;
+}
+.parentsRow {
+  margin: 0;
+  font-family: var(--head);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.parentsName {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--primary);
 }

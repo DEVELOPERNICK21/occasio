@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { OCCASION_INFO, formatDay } from '@/lib/invitation';
 import { useCountdown } from '../../Countdown';
+import { CoupleParents, Invocation } from '../../Invocation';
 import { useScene } from '../../scroll';
 import { FooterBlock, MomentsBlock, ReplyBlock, VenueBlock } from '../Closing';
 import type { SceneContext } from '../context';
@@ -85,6 +86,9 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
               <div className={styles.near} />
 
               <div className={styles.text}>
+                <div className={styles.rise} style={{ '--r': 0 } as CSSProperties}>
+                  <Invocation blessing={invitation.blessing} className={styles.invocation} />
+                </div>
                 <p className={`${styles.rise} ${styles.eyebrow}`} style={{ '--r': 0 } as CSSProperties}>
                   We are honoured to welcome you
                 </p>
@@ -124,6 +128,7 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
           </div>
         </div>
         <div ref={sentinel} className={baseStyles.sentinel} aria-hidden />
+        <CoupleParents invitation={invitation} className={styles.parents} />
 
         <section className={styles.scratchSection} aria-labelledby="scratch-title">
           <p className={styles.script} id="scratch-title" data-reveal="up">
@@ -150,7 +155,7 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
                   RSVP
                 </a>
               ) : null}
-              <a className={styles.ghost} href={`/api/v1/cards/${ctx.slug}/calendar`}>
+              <a className={styles.ghost} {...ctx.calendarLink()}>
                 Save the date
               </a>
             </div>

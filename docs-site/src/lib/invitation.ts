@@ -156,7 +156,25 @@ export type InvitationEvent = {
   venue: string;
 };
 
-export type Blessing = 'ganesh' | 'none';
+/**
+ * How the invitation opens: with an invocation to Ganesha (one of two lines the host picks), or
+ * without. With one, a small Ganesha heads the page and each part of it.
+ */
+export type Blessing = 'ganesh' | 'mahaganapati' | 'none';
+
+export const INVOCATIONS: Record<Exclude<Blessing, 'none'>, string> = {
+  ganesh: '॥ श्री गणेशाय नमः ॥',
+  mahaganapati: 'ॐ श्री महागणपतये नमः',
+};
+
+export function isBlessing(value: unknown): value is Blessing {
+  return value === 'none' || (typeof value === 'string' && Object.keys(INVOCATIONS).includes(value));
+}
+
+/** The line the invitation opens with, or null when it opens without one. */
+export function invocationOf(blessing: Blessing): string | null {
+  return blessing === 'none' ? null : INVOCATIONS[blessing];
+}
 
 export type Invitation = {
   occasion: Occasion;
@@ -166,6 +184,12 @@ export type Invitation = {
   nameOne: string;
   /** The second of a couple. Empty for every occasion that has one name. */
   nameTwo: string;
+  /**
+   * A line under each name of a couple, as the family writes it: "Son of Mr. and Mrs. Sharma". May be
+   * empty; always empty for an occasion with one name.
+   */
+  parentsOne: string;
+  parentsTwo: string;
   /** A short line under the names: "turning 30", "25 years together". May be empty. */
   tagline: string;
   /** The main day, `YYYY-MM-DD`. */
@@ -187,6 +211,7 @@ export type Invitation = {
 const LIMITS = {
   /** Two names and an ampersand must fit the 80-character recipient name: 36 + 3 + 36 = 75. */
   name: 36,
+  parents: 80,
   tagline: 40,
   eventTitle: 40,
   venue: 80,
@@ -305,6 +330,8 @@ export function parseInvitation(input: unknown): InvitationResult {
       design: couple && isDesign(raw.design) ? raw.design : DEFAULT_DESIGN,
       nameOne,
       nameTwo,
+      parentsOne: couple ? clean(raw.parentsOne, LIMITS.parents) : '',
+      parentsTwo: couple ? clean(raw.parentsTwo, LIMITS.parents) : '',
       tagline: clean(raw.tagline, LIMITS.tagline),
       date,
       venueName,
@@ -313,7 +340,7 @@ export function parseInvitation(input: unknown): InvitationResult {
       hostLine: clean(raw.hostLine, LIMITS.hostLine),
       rsvpWhatsapp,
       rsvpBy: rsvpByRaw,
-      blessing: raw.blessing === 'ganesh' ? 'ganesh' : 'none',
+      blessing: isBlessing(raw.blessing) ? raw.blessing : 'none',
       dressCode: clean(raw.dressCode, LIMITS.dressCode),
     },
   };
@@ -548,14 +575,19 @@ export function calendarEntries(invitation: Invitation): InvitationEvent[] {
   return [{ title: OCCASION_INFO[invitation.occasion].entry, date: invitation.date, time: '', venue: invitation.venueName }];
 }
 
+/** Where an event is, for a calendar: the main venue with its address, or an event's own place. */
+function eventPlace(invitation: Invitation, event: InvitationEvent): string {
+  // The address belongs to the main venue: an event held somewhere else gets only its own place.
+  const elsewhere = Boolean(event.venue) && event.venue !== invitation.venueName;
+  return elsewhere ? event.venue : [invitation.venueName, invitation.venueAddress].filter(Boolean).join(', ');
+}
+
 /** An `.ics` file with every event, ready for a phone to offer "Add to calendar". */
 export function invitationIcs(invitation: Invitation, uidBase: string, now: Date = new Date()): string {
   const title = invitationTitle(invitation);
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Occasio//Invitation//EN', 'CALSCALE:GREGORIAN'];
   calendarEntries(invitation).forEach((event, index) => {
-    // The address belongs to the main venue: an event held somewhere else gets only its own place.
-    const elsewhere = Boolean(event.venue) && event.venue !== invitation.venueName;
-    const place = elsewhere ? event.venue : [invitation.venueName, invitation.venueAddress].filter(Boolean).join(', ');
+    const place = eventPlace(invitation, event);
     lines.push('BEGIN:VEVENT', `UID:${uidBase}-${index}@occasio`, `DTSTAMP:${icsStamp(now)}`);
     if (event.time) {
       lines.push(`DTSTART:${icsLocal(event.date, event.time)}`, `DTEND:${icsLocal(event.date, event.time, 3)}`);
@@ -570,6 +602,21 @@ export function invitationIcs(invitation: Invitation, uidBase: string, now: Date
   return `${lines.map(icsFold).join('\r\n')}\r\n`;
 }
 
+/**
+ * One event (the first, by default) as Google Calendar's "add event" page. For Android: its calendar
+ * cannot open an `.ics` file, so a downloaded one leaves the guest stuck. Same times and place as the
+ * file, local to the venue.
+ */
+export function googleCalendarUrl(invitation: Invitation, event: InvitationEvent = calendarEntries(invitation)[0]!): string {
+  const dates = event.time
+    ? `${icsLocal(event.date, event.time)}/${icsLocal(event.date, event.time, 3)}`
+    : `${icsDate(event.date)}/${icsDate(event.date, 1)}`;
+  const params = new URLSearchParams({ action: 'TEMPLATE', text: `${event.title}: ${invitationTitle(invitation)}`, dates });
+  const place = eventPlace(invitation, event);
+  if (place) params.set('location', place);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 const pad2 = (value: number) => String(value).padStart(2, '0');
 
 /** `YYYY-MM-DD` for a day some days after `today`, so a demo is always about to happen. */
@@ -581,6 +628,8 @@ function dayAfter(today: Date, days: number): string {
 type DemoPlan = {
   nameOne: string;
   nameTwo?: string;
+  parentsOne?: string;
+  parentsTwo?: string;
   tagline?: string;
   venueName: string;
   venueAddress: string;
@@ -596,6 +645,8 @@ const DEMO_PLANS: Record<Occasion, DemoPlan> = {
   wedding: {
     nameOne: 'Aarav',
     nameTwo: 'Priya',
+    parentsOne: 'Son of Mrs. Kavita and Mr. Rajesh Sharma',
+    parentsTwo: 'Daughter of Mrs. Anjali and Mr. Vikram Mehta',
     venueName: 'The Grand Courtyard',
     venueAddress: 'Civil Lines, Jaipur, Rajasthan',
     inDays: 119,
@@ -606,7 +657,7 @@ const DEMO_PLANS: Record<Occasion, DemoPlan> = {
       ['Wedding', 0, '18:30', 'The Grand Courtyard'],
       ['Reception', 1, '20:00', 'The Grand Courtyard'],
     ],
-    blessing: 'ganesh',
+    blessing: 'mahaganapati',
     dressCode: 'Festive Indian',
   },
   engagement: {
@@ -704,6 +755,8 @@ export function demoInvitation(
     design: OCCASION_INFO[occasion].couple ? design : DEFAULT_DESIGN,
     nameOne: plan.nameOne,
     nameTwo: plan.nameTwo ?? '',
+    parentsOne: plan.parentsOne ?? '',
+    parentsTwo: plan.parentsTwo ?? '',
     tagline: plan.tagline ?? '',
     date: dayAfter(today, plan.inDays),
     venueName: plan.venueName,

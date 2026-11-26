@@ -1,13 +1,15 @@
 'use client';
 
-import { useCallback, useMemo, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { trackCardEvent } from '@/lib/cardEvents';
 import {
   calendarEntries,
+  googleCalendarUrl,
   hostLineOf,
   invitationInitials,
   invitationTitle,
   type Invitation,
+  type InvitationEvent,
 } from '@/lib/invitation';
 import type { InvitationTheme } from '@/lib/invitationTheme';
 import type { RecipientCard } from '@/lib/recipientCard';
@@ -54,15 +56,17 @@ export function useInvitationState(
         return next;
       });
       if (!turningOn) return;
-      fireFrom(element, 'sparks');
+      // A lamp lit in the temple throws embers off its flame; elsewhere a token gives a few sparks.
+      const temple = theme.look === 'mandir';
+      fireFrom(element, temple ? 'embers' : 'sparks');
       haptic(10);
       if (lit.size + 1 === total) {
-        // Everything is collected: a toss of petals or confetti and a warm wash across the page.
-        fireFrom(element, theme.family === 'regal' ? 'petals' : 'confetti', 1.5);
+        // Everything is collected: a toss of petals or confetti (embers in the temple) and a warm wash across the page.
+        fireFrom(element, temple ? 'embers' : theme.family === 'regal' ? 'petals' : 'confetti', temple ? 1.8 : 1.5);
         setGlow((count) => count + 1);
       }
     },
-    [fireFrom, lit, theme.family, total],
+    [fireFrom, lit, theme.family, theme.look, total],
   );
 
   const sendReply = useCallback(
@@ -72,11 +76,25 @@ export function useInvitationState(
       window.setTimeout(() => {
         const rect = pass.getBoundingClientRect();
         if (answer === 'yes') {
-          fire(rect.left + rect.width / 2, rect.top + Math.min(rect.height * 0.3, 220), 'confetti', 1.4);
+          const temple = theme.look === 'mandir';
+          fire(rect.left + rect.width / 2, rect.top + Math.min(rect.height * 0.3, 220), temple ? 'embers' : 'confetti', temple ? 1.8 : 1.4);
+          // In the temple a yes is a lamp lit for the couple: the page warms with it.
+          if (temple) setGlow((count) => count + 1);
         }
       }, 380);
     },
-    [fire],
+    [fire, theme.look],
+  );
+
+  // Known only in the browser, so the server's page always links the file and Android swaps it after.
+  const [android, setAndroid] = useState(false);
+  useEffect(() => setAndroid(/android/i.test(navigator.userAgent)), []);
+  const calendarLink = useCallback(
+    (event?: InvitationEvent) =>
+      android
+        ? { href: googleCalendarUrl(invitation, event), target: '_blank', rel: 'noopener noreferrer' }
+        : { href: `/api/v1/cards/${slug}/calendar` },
+    [android, invitation, slug],
   );
 
   const goToReply = useCallback((event: MouseEvent<HTMLAnchorElement>) => {
@@ -107,6 +125,7 @@ export function useInvitationState(
     fire,
     fireFrom,
     sendReply,
+    calendarLink,
     goToReply,
     flash,
   };

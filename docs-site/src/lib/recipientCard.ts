@@ -1,5 +1,6 @@
 import {
   INVITATION_TEMPLATE,
+  OCCASION_INFO,
   demoInvitation,
   invitationTitle,
   isDesign,
@@ -47,6 +48,9 @@ function isDemoMoment(variant: string): boolean {
 /** Self-hosted (see public/demo/README.md): demo cards must not contact third parties. */
 const DEMO_PHOTOS = ["/demo/photo-1.jpg", "/demo/photo-2.jpg"];
 
+/** A ceremony's sample shows a wedding (hands, mehendi, garlands, no faces), not friends on a day out. */
+const DEMO_CEREMONY_PHOTOS = ["/demo/wedding-1.jpg", "/demo/wedding-2.jpg"];
+
 const DEMO_REASONS = [
   "You laugh at my worst jokes",
   "You remember the small things",
@@ -82,7 +86,7 @@ function demoInvitationCard(occasion: Occasion, design: InvitationDesign): Recip
     isDemo: true,
     experienceMode: "classic",
     experienceVersion: 1,
-    mediaUrls: DEMO_PHOTOS,
+    mediaUrls: OCCASION_INFO[occasion].couple ? DEMO_CEREMONY_PHOTOS : DEMO_PHOTOS,
     reasons: [],
     invitation,
   };

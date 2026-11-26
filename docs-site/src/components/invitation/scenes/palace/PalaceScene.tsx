@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GANESH_BLESSING, OCCASION_INFO, formatDay, formatTime, type Invitation } from '@/lib/invitation';
 import { useCountdown } from '../../Countdown';
+import { CoupleParents, Invocation } from '../../Invocation';
 import { useScene } from '../../scroll';
 import { FooterBlock, MomentsBlock, ReplyBlock, VenueBlock } from '../Closing';
 import type { SceneContext } from '../context';
@@ -70,7 +71,7 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
   const [pill, setPill] = useState(false);
   const [showers, setShowers] = useState(0);
   const info = OCCASION_INFO[invitation.occasion];
-  const blessing = invitation.blessing === 'ganesh';
+  const blessing = invitation.blessing !== 'none';
   const size = fitNameSize(ctx.title, 330, 24, 46);
 
   useEffect(() => {
@@ -120,7 +121,7 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
               <div className={styles.blessing}>
                 {blessing ? (
                   <>
-                    <p className={styles.shlokaHead}>{GANESH_BLESSING.heading}</p>
+                    <Invocation blessing={invitation.blessing} className={styles.shlokaHead} />
                     <p className={styles.shloka}>{GANESH_BLESSING.verse}</p>
                     <p className={styles.shlokaMeaning}>{GANESH_BLESSING.meaning}</p>
                   </>
@@ -177,6 +178,7 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
           </div>
         </div>
         <div ref={sentinel} className={baseStyles.sentinel} aria-hidden />
+        <CoupleParents invitation={invitation} className={styles.parents} />
 
         <section className={styles.counting} aria-label="Countdown">
           <p className={styles.kicker} data-reveal="up">
@@ -191,7 +193,7 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
                 RSVP
               </a>
             ) : null}
-            <a className={styles.ghost} href={`/api/v1/cards/${ctx.slug}/calendar`}>
+            <a className={styles.ghost} {...ctx.calendarLink()}>
               Save the date
             </a>
           </div>

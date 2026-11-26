@@ -59,6 +59,8 @@ Create a shareable card. Requires `Authorization: Bearer <Firebase ID token>` (a
   "design": "sage",
   "nameOne": "Aarav",
   "nameTwo": "Priya",
+  "parentsOne": "Son of Mr. and Mrs. Sharma",
+  "parentsTwo": "Daughter of Mr. and Mrs. Mehta",
   "tagline": "Together forever",
   "date": "2027-02-23",
   "venueName": "The Grand Courtyard",
@@ -67,7 +69,7 @@ Create a shareable card. Requires `Authorization: Bearer <Firebase ID token>` (a
   "hostLine": "Together with their families",
   "rsvpWhatsapp": "919876543210",
   "rsvpBy": "2027-02-01",
-  "blessing": "ganesh",
+  "blessing": "mahaganapati",
   "dressCode": "Festive Indian"
 }
 ```
@@ -77,13 +79,14 @@ Create a shareable card. Requires `Authorization: Bearer <Firebase ID token>` (a
 | `occasion` | Required: `wedding`, `engagement`, `anniversary`, `birthday`, `baby_shower`, `housewarming`, `graduation` or `party`. Decides the look (the three ceremonies are regal, the rest are party) and the wording |
 | `design` | Optional: `regal` (default), `sage` or `palace`. Only the three couple occasions use it; every other occasion has one look and the server stores `regal` whatever was sent. Unknown values fall back to `regal` |
 | `nameOne`, `nameTwo` | `nameOne` is required, up to 36 characters. `nameTwo` is required for the three couple occasions (wedding, engagement, anniversary) and ignored for the rest, so a couple fits the 80-character recipient name |
+| `parentsOne`, `parentsTwo` | Optional, up to 80 characters each: a line under each name of a couple, as the family writes it ("Son of Mr. and Mrs. Sharma"). Ignored for an occasion with one name. Added Nov 2026; a server older than that drops them |
 | `tagline` | Optional, up to 40 characters, shown under the names ("turning 30", "25 years together") |
 | `date` | Required, `YYYY-MM-DD`, a real calendar day |
 | `venueName` | Required. `venueAddress` is optional and only feeds the map link |
 | `events` | Up to 6, each with a title and a date (`time` is `HH:MM`, optional; `venue` is optional). Stored sorted by date and time. With none, the page and the calendar file use the main day |
 | `rsvpWhatsapp` | Optional. Digits only (country code first, 8 to 15 digits). With none, the page shows a plain "let the family know" line instead of the reply pass |
 | `rsvpBy` | Optional date |
-| `blessing` | `ganesh` or `none` (default `none`) |
+| `blessing` | `ganesh` (॥ श्री गणेशाय नमः ॥), `mahaganapati` (ॐ श्री महागणपतये नमः) or `none` (default `none`; anything else is `none`). With either line, a small Ganesha and the line head the page, and in Temple bells each part of it. `mahaganapati` was added Nov 2026: a server older than that stores `none` for it |
 | `hostLine`, `dressCode` | Optional short text; `hostLine` defaults by occasion ("Together with their families" for a wedding or engagement, "You are invited" otherwise) |
 
 A bad value answers `400 VALIDATION_ERROR` with a plain message (for example "Choose the occasion" or "Add the date"), which the app shows as it is. The same object is stored on the creation document and returned by `GET /v1/creations/:creationId` for editing.

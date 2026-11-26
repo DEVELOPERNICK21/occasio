@@ -21,10 +21,8 @@ describe('cutDesignPhoto', () => {
     },
   );
 
-  it('has no photograph for the drawn temple, so its preview is the drawn one, and never loads sharp for it', async () => {
-    const loader = jest.fn(loadSharp);
-    expect(await cutDesignPhoto('mandir', { loadSharp: loader, folder })).toBeNull();
-    expect(loader).not.toHaveBeenCalled();
+  it('has a photograph for every ceremony design', () => {
+    expect(Object.keys(DESIGN_PHOTOS).sort()).toEqual(['mandir', 'palace', 'regal', 'sage']);
   });
 
   it('goes without a photograph rather than failing when the file or sharp is missing', async () => {
