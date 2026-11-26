@@ -9,6 +9,13 @@
     <!-- Android 13+ notification permission (requested at runtime when signed in). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!--
+      The main screen is locked to portrait, which Play reads as "this app needs a portrait screen" and then hides
+      the app from devices that do not report one. Optional: phones stay portrait, and the app can be installed on
+      the rest (Play Console "Required hardware feature declarations are restricting your app's availability").
+    -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
