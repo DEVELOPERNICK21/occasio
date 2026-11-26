@@ -70,6 +70,7 @@ export const AnalyticsEvents = {
   accountDeleted: 'account_deleted',
   vaultSaveRequested: 'vault_save_requested',
   vaultPersonAdded: 'vault_person_added',
+  vaultPersonSaveFailed: 'vault_person_save_failed',
   vaultSavePromptTapped: 'vault_save_prompt_tapped',
   historyRecorded: 'history_recorded',
   purchaseStarted: 'purchase_started',

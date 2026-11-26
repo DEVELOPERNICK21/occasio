@@ -1,7 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AnalyticsEvents, trackEvent } from '../../../shared/analytics/events';
-import { createVaultPerson } from '../data/relationshipRepository';
-import { VaultError } from '../data/vaultErrors';
+import { createVaultPerson, newVaultPersonId } from '../data/relationshipRepository';
+import { VaultError, vaultSaveError } from '../data/vaultErrors';
 import { validatePersonDraft } from '../domain/personRules';
 import { canAddPerson, canEnableAutoSend } from '../domain/tierLimits';
 import type { SubscriptionTier } from '../../billing/domain/types';
@@ -17,6 +17,35 @@ const initialState: State = {
   error: null,
 };
 
+/** A save that has not finished by now stops spinning and says so; Save can be tapped again. */
+export const SAVE_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () =>
+        reject(
+          new VaultError(
+            'NETWORK',
+            'Still saving. Check your connection, then tap Save again. They will not be added twice.',
+            'timeout',
+          ),
+        ),
+      ms,
+    );
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 type Options = {
   currentCount: number;
   tier?: SubscriptionTier;
@@ -25,6 +54,8 @@ type Options = {
 export function useSavePerson(options: Options) {
   const { currentCount, tier = 'free' } = options;
   const [state, setState] = useState<State>(initialState);
+  // One id per person being added, so tapping Save again after a slow connection writes the same document.
+  const personId = useRef<string | null>(null);
 
   const save = useCallback(
     async (
@@ -54,11 +85,19 @@ export function useSavePerson(options: Options) {
       setState({ isSaving: true, error: null });
 
       try {
-        const person = await createVaultPerson({
-          ...validation.input,
-          autoSendBirthday: wantsBirthday,
-          autoSendAnniversary: wantsAnniversary,
-        });
+        personId.current = personId.current ?? newVaultPersonId();
+        const person = await withTimeout(
+          createVaultPerson(
+            {
+              ...validation.input,
+              autoSendBirthday: wantsBirthday,
+              autoSendAnniversary: wantsAnniversary,
+            },
+            personId.current,
+          ),
+          SAVE_TIMEOUT_MS,
+        );
+        personId.current = null;
         trackEvent(AnalyticsEvents.vaultPersonAdded, {
           relationshipType: person.relationshipType,
           hasBirthday: Boolean(person.birthday),
@@ -66,11 +105,14 @@ export function useSavePerson(options: Options) {
         setState({ isSaving: false, error: null });
         return person;
       } catch (error) {
-        const message =
-          error instanceof VaultError
-            ? error.message
-            : 'Could not save person. Try again.';
-        setState({ isSaving: false, error: message });
+        const failure =
+          error instanceof VaultError ? error : vaultSaveError(error);
+        // So a save that fails for everyone shows up here, not first in a store review.
+        trackEvent(AnalyticsEvents.vaultPersonSaveFailed, {
+          code: failure.code,
+          detail: failure.detail ?? 'none',
+        });
+        setState({ isSaving: false, error: failure.message });
         return null;
       }
     },

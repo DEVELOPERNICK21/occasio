@@ -2,7 +2,8 @@ import auth from '@react-native-firebase/auth';
 import firestore, { type FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
 import { env } from '../../../shared/config/env';
 import type { AutoSendPack, CreatePersonInput, VaultPerson } from '../domain/types';
-import { VaultError } from './vaultErrors';
+import { deliveryConsentFor } from '../domain/personRules';
+import { VaultError, vaultSaveError } from './vaultErrors';
 
 type RelationshipDoc = {
   userId: string;
@@ -146,10 +147,7 @@ function toFirestorePayload(
     relationshipType: input.relationshipType,
     dates,
     contactChannel,
-    deliveryConsent: {
-      email: Boolean(input.email) && input.emailConsent,
-      whatsapp: Boolean(input.whatsapp) && input.whatsappConsent,
-    },
+    deliveryConsent: deliveryConsentFor(input),
     autoSendEnabled: {
       birthday: input.autoSendBirthday,
       anniversary: input.autoSendAnniversary,
@@ -215,30 +213,42 @@ export function subscribeVaultPeople(
     );
 }
 
-export async function createVaultPerson(input: CreatePersonInput): Promise<VaultPerson> {
+/**
+ * A new person's id, made on the device. A save that is retried after a slow connection writes the same document
+ * instead of adding the person a second time.
+ */
+export function newVaultPersonId(): string {
+  if (env.useMockAuth) return `mock-${Date.now()}`;
+  return firestore().collection('relationships').doc().id;
+}
+
+export async function createVaultPerson(
+  input: CreatePersonInput,
+  id: string = newVaultPersonId(),
+): Promise<VaultPerson> {
   const uid = requireUid();
   const now = new Date().toISOString();
 
   if (env.useMockAuth) {
-    const person = vaultPersonFromInput(`mock-${Date.now()}`, uid, input, now);
-    mockStore = [...mockStore, person];
+    const person = vaultPersonFromInput(id, uid, input, now);
+    mockStore = [...mockStore.filter((existing) => existing.id !== id), person];
     return person;
   }
 
   try {
     const payload = toFirestorePayload(uid, input);
-    const docRef = await firestore()
+    await firestore()
       .collection('relationships')
-      .add({
+      .doc(id)
+      .set({
         ...payload,
         createdAt: firestore.FieldValue.serverTimestamp(),
         updatedAt: firestore.FieldValue.serverTimestamp(),
       });
 
-    return vaultPersonFromInput(docRef.id, uid, input, now);
+    return vaultPersonFromInput(id, uid, input, now);
   } catch (error) {
-    if (error instanceof VaultError) throw error;
-    throw new VaultError('NETWORK', 'Could not save person. Check your connection.');
+    throw vaultSaveError(error);
   }
 }
 

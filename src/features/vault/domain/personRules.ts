@@ -61,6 +61,21 @@ export function parseBirthdayInput(
   return { month: String(month), day: String(day) };
 }
 
+/**
+ * The consent flags written with a person: `email` always, `whatsapp` only when there is a number. A `whatsapp: false`
+ * for everyone is what made every save fail on Firestore rules that still allowed `email` alone, so a person with no
+ * WhatsApp number now writes exactly what those rules accept.
+ */
+export function deliveryConsentFor(
+  input: Pick<CreatePersonInput, 'email' | 'emailConsent' | 'whatsapp' | 'whatsappConsent'>,
+): { email: boolean; whatsapp?: boolean } {
+  const consent: { email: boolean; whatsapp?: boolean } = {
+    email: Boolean(input.email) && input.emailConsent,
+  };
+  if (input.whatsapp) consent.whatsapp = input.whatsappConsent;
+  return consent;
+}
+
 export function formatBirthdayInput(monthRaw: string, dayRaw: string): string {
   const month = monthRaw.trim();
   const day = dayRaw.trim();

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../shared/ui/Text';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
@@ -6,9 +7,12 @@ import { AUTO_SEND_DELIVERY_COPY } from '../../domain/vaultOccasion';
 type Props = {
   title: string;
   enabled: boolean;
+  /** Not available right now. The switch still answers a tap, by saying why (see `blockedReason`). */
   disabled: boolean;
   onToggle: () => void;
   body?: string;
+  /** Why the switch is off, in plain words: shown when someone taps it while it is unavailable. */
+  blockedReason?: string | null;
 };
 
 export function AddPersonAutoSendCard({
@@ -17,19 +21,30 @@ export function AddPersonAutoSendCard({
   disabled,
   onToggle,
   body = AUTO_SEND_DELIVERY_COPY,
+  blockedReason = null,
 }: Props) {
+  const [asked, setAsked] = useState(false);
+  // A dimmed switch that does nothing looks broken. Tapping it says why it is off, right there.
+  const reason = disabled && asked ? blockedReason : null;
+
   return (
     <View style={styles.card}>
       <View style={styles.copy}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.body}>{body}</Text>
+        {reason ? (
+          <Text style={styles.reason} accessibilityLiveRegion="polite">
+            {reason}
+          </Text>
+        ) : null}
       </View>
       <Pressable
         accessibilityRole="switch"
         accessibilityLabel={title}
-        accessibilityState={{ checked: enabled, disabled }}
-        disabled={disabled}
-        onPress={onToggle}
+        accessibilityHint={disabled ? (blockedReason ?? undefined) : undefined}
+        accessibilityState={{ checked: enabled }}
+        onPress={() => (disabled ? setAsked(true) : onToggle())}
+        hitSlop={8}
         style={[styles.toggle, enabled && styles.toggleOn, disabled && styles.toggleDisabled]}
       >
         <View style={[styles.knob, enabled && styles.knobOn]} />
@@ -63,6 +78,12 @@ const styles = StyleSheet.create({
     fontSize: typography.sizeXs,
     lineHeight: typography.sizeXs * 1.5,
     color: colors.inkSoft,
+  },
+  reason: {
+    fontSize: typography.sizeXs,
+    lineHeight: typography.sizeXs * 1.5,
+    fontWeight: typography.weightMedium,
+    color: colors.accentHover,
   },
   toggle: {
     width: 48,

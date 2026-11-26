@@ -65,6 +65,10 @@ and keep no extra server.
    `OCCASIO_AUTOSEND_DISPATCH=true`.
 6. **Deploy** `firestore.rules` (the `deliveryConsent` rule now allows `whatsapp`, and the new collections are server-only)
    and `functions/`. Release the app build **after** this, because its copy says cards can go on WhatsApp.
+   This order matters beyond the copy: before the rules change, the app wrote `deliveryConsent.whatsapp` for everyone, so
+   against the older rules every Vault save was refused, which is the likely cause of the Play removal of 20 Nov 2026
+   (`docs/play-removal-2026-11.md`). The app now writes the `whatsapp` key only for a person who has a number, so people
+   without one save on either version of the rules, but a person **with** a WhatsApp number still needs the new rules.
 7. **Try it** with your own number: save yourself as a person with consent, arm a birthday for today, approve, and watch
    `scheduled_sends.<id>.deliveryChannelUsed`. Then reply STOP and check that `whatsapp_optouts` gains a document and the
    next send falls back to email.

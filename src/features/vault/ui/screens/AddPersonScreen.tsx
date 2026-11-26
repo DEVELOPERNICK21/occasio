@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnalyticsEvents, trackEvent } from '../../../../shared/analytics/events';
 import { triggerCardHaptic } from '../../../../shared/platform/haptics';
 import { DateField } from '../../../../shared/ui/DateField';
+import { NoticeCard } from '../../../../shared/ui/NoticeCard';
 import { Text } from '../../../../shared/ui/Text';
 import { colors, spacing, typography } from '../../../../shared/theme/tokens';
 import type { VaultStackParamList } from '../../../../shared/navigation/types';
@@ -111,6 +112,13 @@ export function AddPersonScreen({ navigation, route }: Props) {
   const freeTierBody = canEnableAutoSend
     ? undefined
     : 'Occasio Pro unlocks auto-send arming. Upgrade in Account.';
+  // What a tap on an unavailable switch says. Saving the person and sending cards yourself always works.
+  const armReason = (hasDate: boolean, dateName: string): string | null =>
+    !canEnableAutoSend
+      ? 'Auto-send is part of Occasio Pro. You can still save them and send cards yourself.'
+      : !hasDate
+        ? `Add ${dateName} first, then you can turn this on.`
+        : null;
 
   return (
     <KeyboardAvoidingView
@@ -127,23 +135,27 @@ export function AddPersonScreen({ navigation, route }: Props) {
         >
           <Text style={styles.backLabel}>←</Text>
         </Pressable>
+        {/* Always tappable: when something stops a save, tapping it says what, instead of doing nothing. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Save person"
-          disabled={isSaving || personCapReached}
+          accessibilityState={{ busy: isSaving }}
+          disabled={isSaving}
           onPress={() => void handleSave()}
           hitSlop={8}
         >
-          <Text
-            style={[
-              styles.saveLabel,
-              (isSaving || personCapReached) && styles.saveDisabled,
-            ]}
-          >
+          <Text style={[styles.saveLabel, isSaving && styles.saveDisabled]}>
             {isSaving ? 'Saving…' : 'Save'}
           </Text>
         </Pressable>
       </View>
+
+      {/* Above the form, not under it: an error at the bottom of a long form is never seen. */}
+      {error ? (
+        <View style={styles.banner}>
+          <NoticeCard tone="problem" title="Not saved yet" message={error} onDismiss={clearError} />
+        </View>
+      ) : null}
 
       <ScrollView
         contentContainerStyle={[
@@ -212,6 +224,7 @@ export function AddPersonScreen({ navigation, route }: Props) {
             title="They agreed to get cards on WhatsApp"
             enabled={hasWhatsApp && draft.whatsappConsent}
             disabled={!hasWhatsApp}
+            blockedReason="Add their WhatsApp number first, then you can turn this on."
             onToggle={() => updateDraft({ whatsappConsent: !draft.whatsappConsent })}
             body="Only with their number and their OK can we send a card on WhatsApp for you after you approve it, up to 100 a year. Otherwise you share the link yourself."
           />
@@ -232,6 +245,7 @@ export function AddPersonScreen({ navigation, route }: Props) {
             title="They agreed to get cards by email"
             enabled={hasEmail && draft.emailConsent}
             disabled={!hasEmail}
+            blockedReason="Add their email first, then you can turn this on."
             onToggle={() => updateDraft({ emailConsent: !draft.emailConsent })}
             body="Only with their email and their OK can we email a card for you after you approve it. Otherwise you share the link yourself."
           />
@@ -240,6 +254,7 @@ export function AddPersonScreen({ navigation, route }: Props) {
             title="Arm birthday auto-send"
             enabled={autoSendBirthday && canEnableAutoSend}
             disabled={!canEnableAutoSend || !hasBirthday}
+            blockedReason={armReason(hasBirthday, 'a birthday')}
             onToggle={() => setAutoSendBirthday((current) => !current)}
             body={freeTierBody}
           />
@@ -248,11 +263,11 @@ export function AddPersonScreen({ navigation, route }: Props) {
             title="Arm anniversary auto-send"
             enabled={autoSendAnniversary && canEnableAutoSend}
             disabled={!canEnableAutoSend || !hasAnniversary}
+            blockedReason={armReason(hasAnniversary, 'an anniversary')}
             onToggle={() => setAutoSendAnniversary((current) => !current)}
             body={freeTierBody}
           />
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -302,9 +317,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: spacing.sm,
   },
-  error: {
-    fontSize: typography.sizeSm,
-    color: colors.error,
-    textAlign: 'center',
+  banner: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
   },
 });
