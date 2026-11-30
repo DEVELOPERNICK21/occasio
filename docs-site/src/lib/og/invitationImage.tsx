@@ -94,8 +94,8 @@ type Props = {
 export function InvitationImage({ teaser, invitation }: Props) {
   const theme = themeFor(invitation.occasion, invitation.design);
   const { palette, look } = theme;
-  // The temple is drawn, not photographed: its preview is the ceremony's marigold garland.
-  const regal = look === 'regal' || look === 'mandir';
+  // The ceremony's marigold garland, also for a design whose photograph is not there or did not load.
+  const regal = look === 'regal' || look === 'mandir' || look === 'calendar';
   const party = look === 'party';
   const sage = look === 'sage';
   const palace = look === 'palace';

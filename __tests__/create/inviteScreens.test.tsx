@@ -134,10 +134,10 @@ describe('the design choice', () => {
     setContext(draftWith({ ...emptyInvitation('wedding'), design: 'sage' }));
     const tree = await render(<InviteDesignScreen navigation={navigation} route={route} />);
     const radios = tree.root.findAll((node) => node.props.accessibilityRole === 'radio' && typeof node.props.onPress === 'function');
-    expect(radios).toHaveLength(4);
+    expect(radios).toHaveLength(5);
     const text = textOf(tree.root);
-    for (const label of ['Baraat road', 'Garden doors', 'Pink City palace', 'Temple bells']) expect(text).toContain(label);
-    expect(radios.map((node) => Boolean(node.props.accessibilityState?.selected))).toEqual([false, true, false, false]);
+    for (const label of ['Baraat road', 'Garden doors', 'Pink City palace', 'Temple bells', 'Save the date']) expect(text).toContain(label);
+    expect(radios.map((node) => Boolean(node.props.accessibilityState?.selected))).toEqual([false, true, false, false, false]);
   });
 
   it('records the temple design when it is tapped', async () => {
@@ -164,7 +164,7 @@ describe('the design choice', () => {
     setContext(draftWith(emptyInvitation('wedding')));
     const tree = await render(<InviteDesignScreen navigation={navigation} route={route} />);
     const links = tree.root.findAll((node) => node.props.accessibilityRole === 'link' && typeof node.props.onPress === 'function');
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(5);
     await act(async () => tree.root.findAll((node) => node.props.label === 'Continue')[0]!.props.onPress());
     expect(navigate).toHaveBeenCalledWith('InviteDetails');
   });

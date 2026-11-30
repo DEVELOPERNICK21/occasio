@@ -68,8 +68,8 @@ describe('the occasions', () => {
 });
 
 describe('the designs', () => {
-  it('has four, each with a name, a line and what it does on opening', () => {
-    expect(INVITATION_DESIGNS).toEqual(['regal', 'sage', 'palace', 'mandir']);
+  it('has five, each with a name, a line and what it does on opening', () => {
+    expect(INVITATION_DESIGNS).toEqual(['regal', 'sage', 'palace', 'mandir', 'calendar']);
     for (const design of INVITATION_DESIGNS) {
       expect(DESIGN_INFO[design].label.length).toBeGreaterThan(3);
       expect(DESIGN_INFO[design].blurb.length).toBeGreaterThan(15);

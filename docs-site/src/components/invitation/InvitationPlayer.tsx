@@ -12,6 +12,7 @@ import { GardenScene } from './scenes/garden/GardenScene';
 import { MandirScene } from './scenes/mandir/MandirScene';
 import { PalaceScene } from './scenes/palace/PalaceScene';
 import { PartyScene } from './scenes/PartyScene';
+import { SaveTheDateScene } from './scenes/savedate/SaveTheDateScene';
 import type { SceneContext } from './scenes/context';
 import { useInvitationState } from './scenes/useInvitationState';
 import { ThemeContext } from './theme';
@@ -26,6 +27,7 @@ const SCENES: Record<Look, ComponentType<{ ctx: SceneContext }>> = {
   sage: GardenScene,
   palace: PalaceScene,
   mandir: MandirScene,
+  calendar: SaveTheDateScene,
 };
 
 /**

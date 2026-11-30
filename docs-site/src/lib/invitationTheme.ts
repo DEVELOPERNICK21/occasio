@@ -268,6 +268,19 @@ const MANDIR_COPY: Copy = {
   passTitle: 'Guest pass',
 };
 
+const CALENDAR_COPY: Copy = {
+  gateEyebrow: 'Save the Date',
+  gateHint: 'Tap the calendar to find our date again',
+  token: 'heart',
+  tokens: 'hearts',
+  tokenDo: 'Add',
+  tokenUndo: 'Take back',
+  tokenIntro: 'Watch the heart find our date',
+  tokenDone: 'See you there.',
+  showerHint: 'Tap the calendar to find our date again',
+  passTitle: 'Guest pass',
+};
+
 /** The other designs of a ceremony. They share their colours across wedding, engagement and anniversary. */
 export const DESIGN_THEMES: Record<Exclude<InvitationDesign, 'regal'>, InvitationTheme> = {
   sage: {
@@ -323,6 +336,25 @@ export const DESIGN_THEMES: Record<Exclude<InvitationDesign, 'regal'>, Invitatio
       ink: '#2b1a12',
       muted: '#6b5546',
       confetti: ['#E8891C', '#F6C445', '#C8102E', '#F1DFB0', '#FFFFFF'],
+    },
+  },
+  // A single floral card: peach paper, watercolour roses, a mint patch for the month, a red heart.
+  calendar: {
+    family: 'regal',
+    look: 'calendar',
+    copy: CALENDAR_COPY,
+    palette: {
+      bg: '#fbeee4',
+      paper: '#fff8f2',
+      primary: '#a8323f',
+      primaryDeep: '#74202c',
+      accent: '#c59a6d',
+      accentSoft: '#f2d8c5',
+      pop: '#e05a6b',
+      alert: '#b03a2e',
+      ink: '#2c3a2b',
+      muted: '#6b5d54',
+      confetti: ['#E8A0A8', '#F6C4B0', '#9FD3C1', '#C0392B', '#FFFFFF'],
     },
   },
 };

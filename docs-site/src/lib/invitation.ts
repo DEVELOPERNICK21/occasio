@@ -114,7 +114,7 @@ export const OCCASION_INFO: Record<Occasion, OccasionInfo> = {
  * How a ceremony looks: three designs to choose from. Only a wedding, engagement or anniversary uses
  * one; every other occasion has a single party look and ignores it.
  */
-export const DESIGNS = ['regal', 'sage', 'palace', 'mandir'] as const;
+export const DESIGNS = ['regal', 'sage', 'palace', 'mandir', 'calendar'] as const;
 
 export type InvitationDesign = (typeof DESIGNS)[number];
 
@@ -134,6 +134,10 @@ export const DESIGN_INFO: Record<InvitationDesign, { label: string; blurb: strin
   mandir: {
     label: 'Temple bells',
     blurb: 'Ring the temple bell and the carved doors open. Walk in as the lamps light, and tie the knot to see the date.',
+  },
+  calendar: {
+    label: 'Save the date',
+    blurb: 'One floral card: a heart hops across the month and lands on your day, and the two of you ride in on a scooter.',
   },
 };
 

@@ -39,7 +39,7 @@ export type InvitationOccasion = (typeof INVITATION_OCCASIONS)[number];
  * How a ceremony looks. A wedding, engagement or anniversary can be dressed in any of these designs;
  * every other occasion has the one look it was made with and never asks.
  */
-export const INVITATION_DESIGNS = ['regal', 'sage', 'palace', 'mandir'] as const;
+export const INVITATION_DESIGNS = ['regal', 'sage', 'palace', 'mandir', 'calendar'] as const;
 
 export type InvitationDesign = (typeof INVITATION_DESIGNS)[number];
 
@@ -65,6 +65,11 @@ export const DESIGN_INFO: Record<InvitationDesign, { label: string; blurb: strin
     label: 'Temple bells',
     blurb: 'Carved temple doors, lamps and a mandap at dusk.',
     entrance: 'Ring the temple bell to open the doors. Tie the knot for the date, light a lamp for each event.',
+  },
+  calendar: {
+    label: 'Save the date',
+    blurb: 'One floral card with your month on it, and the two of you on a scooter.',
+    entrance: 'A heart hops across the calendar and lands on your date. Just the names and the day, no plan or replies.',
   },
 };
 

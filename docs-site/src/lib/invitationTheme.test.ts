@@ -37,10 +37,10 @@ describe('invitation themes', () => {
 
   it('gives each design its own entrance, game and words', () => {
     const looks = DESIGNS.map((design) => themeFor('wedding', design).look);
-    expect(looks).toEqual(['regal', 'sage', 'palace', 'mandir']);
+    expect(looks).toEqual(['regal', 'sage', 'palace', 'mandir', 'calendar']);
     const tokens = DESIGNS.map((design) => themeFor('wedding', design).copy.token);
-    expect(new Set(tokens).size).toBe(4);
-    expect(tokens).toEqual(['garland', 'card', 'window', 'lamp']);
+    expect(new Set(tokens).size).toBe(5);
+    expect(tokens).toEqual(['garland', 'card', 'window', 'lamp', 'heart']);
     for (const design of DESIGNS) {
       const { copy } = themeFor('wedding', design);
       expect(copy.tokens).toBe(`${copy.token}s`);

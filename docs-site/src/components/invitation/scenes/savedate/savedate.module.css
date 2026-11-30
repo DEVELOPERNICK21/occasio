@@ -1,0 +1,425 @@
+/*
+ * Save the date: one floral card. It is laid out on a 9:16 stage the height of the screen (`--u` is a
+ * 1/800th of it); `--w` is the width a guest can actually see, so text and buttons stay on screen when a
+ * narrow phone crops the stage's sides. The order of arrival is in the animation delays:
+ * banner 0.2s, heading 0.9s, month 1.9s, calendar 2.2s, scooter 2.6s, heart 3s (SaveTheDateScene),
+ * names once the heart has landed.
+ */
+
+.card {
+  --u: calc(100svh / 800);
+  --w: min(56.25svh, 100vw);
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 56.25svh;
+  height: 100svh;
+  translate: -50% 0;
+}
+
+/* The frame of roses (std-frame); until it is there, a plain peach page with a blush in each corner. */
+.frame {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 0 0, rgba(226, 128, 140, 0.5), transparent 30%),
+    radial-gradient(circle at 100% 0, rgba(236, 150, 140, 0.45), transparent 28%),
+    radial-gradient(circle at 0 100%, rgba(226, 128, 140, 0.4), transparent 26%),
+    radial-gradient(circle at 100% 100%, rgba(236, 150, 140, 0.4), transparent 26%),
+    linear-gradient(#fdf1e7, #f8e2d2);
+}
+.card[data-frame] .frame {
+  background: url('/invitation/std-frame.webp') center / cover no-repeat;
+}
+
+/* "Save the Date", written into the ribbon at the top, left to right as a pen would. */
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  z-index: 2;
+  margin: 0;
+  translate: -50% 0;
+  font-family: var(--md-script), cursive;
+  font-size: calc(var(--u) * 40);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #7a2a35;
+  clip-path: inset(0 100% 0 0);
+  animation: sdWrite 1.1s ease 0.2s forwards;
+}
+/* A plain ribbon behind it, only while the frame picture is missing. */
+.card:not([data-frame]) .banner {
+  padding: 0 calc(var(--u) * 26);
+  border: 1px solid #d9a58e;
+  border-radius: calc(var(--u) * 8);
+  background: #fff7ef;
+}
+
+.arch {
+  position: absolute;
+  left: 50%;
+  top: 12.5%;
+  z-index: 2;
+  width: calc(var(--w) * 0.98);
+  translate: -50% 0;
+  overflow: visible;
+}
+.archText {
+  font-family: var(--font-display-serif), Georgia, serif;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 0.3px;
+  fill: #2c4a2e;
+}
+.archText tspan {
+  fill-opacity: 0;
+  animation: sdLetter 0.35s ease forwards;
+}
+
+.month {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22.5%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.monthName {
+  font-family: var(--md-script), cursive;
+  font-size: calc(var(--u) * 76);
+  line-height: 0.95;
+  color: #1f2a20;
+  opacity: 0;
+  animation: sdRise 0.8s ease 1.9s forwards;
+}
+.year {
+  margin-top: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 15);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #2c3a2b;
+  opacity: 0;
+  animation: sdRise 0.8s ease 2.05s forwards;
+}
+
+/* The month on its watercolour patch. The whole of it is a button: a tap sends the heart looking again. */
+.calendar {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  z-index: 2;
+  isolation: isolate;
+  display: block;
+  width: calc(var(--w) * 0.84);
+  padding: calc(var(--u) * 16) calc(var(--u) * 12) calc(var(--u) * 18);
+  translate: -50% 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  animation: sdRise 0.8s ease 2.2s forwards;
+  -webkit-tap-highlight-color: transparent;
+}
+.calendar:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 4px;
+  border-radius: 24px;
+}
+/* The patch (std-rose); until it is there, a soft mint wash. */
+.patch {
+  position: absolute;
+  inset: -8% -9%;
+  z-index: -1;
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  background: radial-gradient(ellipse 52% 50% at 50% 50%, rgba(140, 208, 186, 0.8), rgba(140, 208, 186, 0.5) 62%, transparent 74%);
+}
+.calendar[data-rose] .patch {
+  border-radius: 0;
+  background: url('/invitation/std-rose.webp') center / 100% 100% no-repeat;
+}
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 15);
+  font-weight: 800;
+  color: #1f2a20;
+}
+.days {
+  --rowH: calc(var(--u) * 33);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: var(--rowH);
+}
+.day {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display-serif), Georgia, serif;
+  font-size: calc(var(--u) * 17);
+  color: #26322a;
+  opacity: 0;
+  animation: sdFade 0.5s ease forwards;
+  animation-delay: calc(2.35s + var(--i) * 0.08s);
+  transition:
+    color 0.3s ease,
+    font-weight 0.3s ease;
+}
+.day[data-landed] {
+  font-weight: 700;
+  color: #b3243a;
+}
+
+/* The heart, drawn in red ink round a date; it hops to the next one, redrawing itself each time. */
+.heart {
+  position: absolute;
+  left: calc((var(--col) + 0.5) * 100% / 7);
+  top: calc((var(--row) + 0.5) * var(--rowH));
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 42);
+  translate: -50% -50%;
+  color: #c0293f;
+  pointer-events: none;
+  transition:
+    left 0.44s cubic-bezier(0.45, 0.05, 0.3, 1),
+    top 0.44s cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+.heartHop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: sdHop 0.44s ease-out;
+}
+.heart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.heart path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 170;
+  stroke-dashoffset: 170;
+  animation: sdDraw 0.34s ease-out forwards;
+}
+/* Found it: a bigger, slower stroke, a blush of colour, and then a heartbeat. */
+.heart[data-landed] {
+  filter: drop-shadow(0 0 6px rgba(224, 90, 107, 0.45));
+  animation: sdBeat 1.6s ease-in-out 1.3s infinite;
+}
+.heart[data-landed] .heartHop {
+  animation: sdLand 1s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.heart[data-landed] path {
+  stroke-width: 3;
+  animation-duration: 0.7s;
+}
+
+.names {
+  position: absolute;
+  left: 50%;
+  top: 61.5%;
+  z-index: 2;
+  width: calc(var(--w) * 0.92);
+  translate: -50% 0;
+  text-align: center;
+  opacity: 0;
+  animation: sdRise 0.9s ease 6.3s forwards;
+}
+.couple {
+  margin: 0;
+  font-family: var(--md-script), cursive;
+  font-weight: 400;
+  font-size: calc(var(--u) * 44);
+  line-height: 1.1;
+  color: #74202c;
+  text-wrap: balance;
+}
+.when {
+  margin: calc(var(--u) * 6) 0 0;
+  font-size: calc(var(--u) * 12.5);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #4a3a33;
+}
+
+/* The two of them, riding in from the right on the scooter and idling there. */
+.ride {
+  position: absolute;
+  right: calc((100% - var(--w)) / 2 - var(--w) * 0.04);
+  bottom: 1.5%;
+  z-index: 3;
+  width: calc(var(--w) * 0.6);
+  height: auto;
+  transform: translateX(115%);
+  filter: drop-shadow(0 8px 10px rgba(80, 30, 20, 0.22));
+  animation:
+    sdRide 1.5s cubic-bezier(0.2, 0.8, 0.25, 1) 2.6s forwards,
+    sdBob 0.9s ease-in-out 4.1s infinite alternate;
+  user-select: none;
+}
+
+.save {
+  position: absolute;
+  left: calc((100% - var(--w)) / 2 + 16px);
+  bottom: max(4.5%, calc(env(safe-area-inset-bottom) + 12px));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #d9a58e;
+  border-radius: 999px;
+  background: rgba(255, 250, 245, 0.94);
+  color: #74202c;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(120, 50, 40, 0.16);
+  opacity: 0;
+  animation: sdRise 0.8s ease 6.7s forwards;
+}
+.save:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 3px;
+}
+
+@keyframes sdWrite {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sdLetter {
+  to {
+    fill-opacity: 1;
+  }
+}
+@keyframes sdRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sdFade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sdDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sdHop {
+  0% {
+    transform: translateY(0) scale(0.85);
+  }
+  45% {
+    transform: translateY(calc(var(--u) * -9)) scale(1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes sdLand {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+@keyframes sdBeat {
+  0%,
+  100% {
+    scale: 1;
+  }
+  14% {
+    scale: 1.08;
+  }
+  28% {
+    scale: 1;
+  }
+  42% {
+    scale: 1.06;
+  }
+}
+@keyframes sdRide {
+  0% {
+    transform: translateX(115%);
+  }
+  80% {
+    transform: translateX(-3%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes sdBob {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -3px;
+  }
+}
+
+/* Less motion: the card is simply there, finished, with the heart on the date. */
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    clip-path: none;
+    animation: none;
+  }
+  .archText tspan {
+    fill-opacity: 1;
+    animation: none;
+  }
+  .monthName,
+  .year,
+  .calendar,
+  .day,
+  .names,
+  .save {
+    opacity: 1;
+    animation: none;
+  }
+  .ride {
+    transform: none;
+    animation: none;
+  }
+  .heart,
+  .heartHop,
+  .heart[data-landed],
+  .heart[data-landed] .heartHop {
+    animation: none;
+    transition: none;
+  }
+  .heart path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
