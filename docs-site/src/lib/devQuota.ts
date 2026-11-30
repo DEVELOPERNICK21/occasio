@@ -12,3 +12,16 @@ export function isDevRelaxedQuota(
   }
   return devModeRequested && env.OCCASIO_ALLOW_DEV_CREATE === 'true';
 }
+
+/**
+ * The team's own test accounts: make as many cards as they like, nothing counted, year-long links.
+ * Listed by Firebase user id in `OCCASIO_UNLIMITED_UIDS` (commas or spaces between them), a server
+ * setting only, so nobody can add themselves from the app. Unset means nobody.
+ */
+export function isUnlimitedTester(
+  uid: string,
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const listed = (env.OCCASIO_UNLIMITED_UIDS ?? '').split(/[\s,]+/).filter(Boolean);
+  return uid.trim() !== '' && listed.includes(uid);
+}

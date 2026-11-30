@@ -35,7 +35,7 @@ import {
 } from '@/lib/passcode';
 import { generateShareSlug } from '@/lib/shareSlug';
 import { MAX_MESSAGE_CHARS, MAX_PHOTOS, mediaViolation } from '@/lib/creationMedia';
-import { isDevRelaxedQuota } from '@/lib/devQuota';
+import { isDevRelaxedQuota, isUnlimitedTester } from '@/lib/devQuota';
 import { storageBucketName } from '@/lib/storagePaths';
 
 /** Dev-relaxed mode only — short links make expiry easy to test. */
@@ -304,6 +304,8 @@ export async function createCreation(
   const eligibility = freeEligibility(identity);
   const claimRefs = freeClaimIds(identity).map((id) => db.collection('free_claims').doc(id));
   const relaxed = isDevRelaxedQuota(input.devMode === true);
+  // One of the team's test accounts (lib/devQuota.ts): nothing is counted and the link lives a year.
+  const tester = isUnlimitedTester(uid);
   const shareSlug = await uniqueShareSlug(db);
   const shareBase =
     process.env.OCCASIO_SHARE_BASE ?? 'https://occasio-greetings.vercel.app';
@@ -354,11 +356,11 @@ export async function createCreation(
       const rules = applyFreeRules(doc, eligibility, claimedElsewhere);
       freeHeldBack = rules.freeHeldBack;
       const seen = rules.seen;
-      const decided = relaxed ? 'pro' : decideCreateAllowance(seen, nowMs, billing);
+      const decided = relaxed || tester ? 'pro' : decideCreateAllowance(seen, nowMs, billing);
       if (decided === 'needs_billing' || decided === 'none') {
         return decided;
       }
-      if (!relaxed) {
+      if (!relaxed && !tester) {
         if (decided === 'free') {
           tx.set(userRef, { freeCardsUsed: freeCardsUsed(doc) + 1 }, { merge: true });
           for (const claimRef of claimRefs) {
