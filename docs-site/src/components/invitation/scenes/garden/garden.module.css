@@ -165,7 +165,7 @@
   padding: 0 calc(var(--u) * 24);
   text-align: center;
   font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-weight: 700;
+  font-weight: 400;
   font-size: calc(var(--u) * 42);
   line-height: 1.05;
   color: #fff8de;
@@ -379,7 +379,7 @@
   gap: 0 calc(var(--u) * 10);
   margin: calc(var(--u) * 6) 0 0;
   font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-weight: 700;
+  font-weight: 400;
   font-size: calc(var(--u) * var(--ns, 52));
   line-height: 1;
   color: #2e5238;
@@ -440,7 +440,7 @@
 .script {
   margin: 0;
   font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-weight: 700;
+  font-weight: 400;
   font-size: 42px;
   line-height: 1.1;
   color: var(--primary);
@@ -479,7 +479,7 @@
 .heartNumber {
   margin: 0;
   font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-weight: 700;
+  font-weight: 400;
   font-size: 78px;
   line-height: 0.95;
   color: var(--primary);
@@ -558,9 +558,10 @@
 }
 .handCount {
   margin: 0 0 22px;
-  font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-weight: 600;
-  font-size: 28px;
+  font-family: var(--font-display-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 26px;
   color: var(--primary);
 }
 .actions {
@@ -621,8 +622,8 @@
   color: var(--muted);
 }
 .deckNumber {
-  font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-size: 26px;
+  font-family: var(--font-display-serif), Georgia, serif;
+  font-size: 24px;
   letter-spacing: 0;
   color: var(--primary);
 }
@@ -688,44 +689,52 @@
   box-shadow: 0 14px 24px rgba(50, 80, 40, 0.22);
   text-align: center;
 }
+/* The front of a card: thick handmade paper, a gold rule inside its edge. */
 .front {
-  background: linear-gradient(150deg, #8aa579, #6b8a5d);
-  color: #fffbea;
+  border-color: #d9bd7c;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 35%, #fffdf6, #f3ead3);
+  color: var(--primary);
+  box-shadow: 0 14px 24px rgba(50, 80, 40, 0.16);
 }
 .front::before {
   content: '';
   position: absolute;
   inset: 7px;
-  border: 1px dashed rgba(255, 255, 236, 0.55);
+  border: 1px solid rgba(185, 146, 63, 0.55);
   border-radius: 14px;
   pointer-events: none;
 }
 .cornerLeaf {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 30px;
-  height: 30px;
-  border-radius: 0 100% 0 100%;
-  background: rgba(255, 255, 236, 0.3);
+  display: none;
 }
-.faceIcon {
-  width: 40px;
-  height: 40px;
-  color: #fff3c4;
+.faceArt {
+  width: auto;
+  max-width: 88%;
+  height: 48%;
+  margin-bottom: 2px;
+}
+/* A flowered signpost over the heading: this way to the celebrations. */
+.signpost {
+  display: block;
+  width: auto;
+  height: 96px;
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 6px 8px rgba(50, 60, 30, 0.18));
 }
 .faceTitle {
   font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-weight: 700;
+  font-weight: 400;
   font-size: 30px;
   line-height: 1;
 }
 .faceHint {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: 10.5px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: var(--muted);
   animation: pulse 2.2s ease-in-out infinite;
 }
 .back {
@@ -739,9 +748,9 @@
   text-transform: uppercase;
 }
 .backDate {
-  font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-weight: 700;
-  font-size: 54px;
+  font-family: var(--font-display-serif), Georgia, serif;
+  font-weight: 500;
+  font-size: 52px;
   line-height: 0.9;
   color: var(--primary);
 }
@@ -785,7 +794,7 @@
 .dressText {
   margin: 4px 0 0;
   font-family: var(--font-hand), 'Segoe Script', cursive;
-  font-weight: 700;
+  font-weight: 400;
   font-size: 30px;
   line-height: 1.1;
   color: var(--primary);
@@ -891,4 +900,9 @@
 }
 .parents {
   padding: 40px 22px 32px;
+}
+
+/* The lettering wrapper (GardenScene): it adds no box of its own. */
+.fonts {
+  display: contents;
 }

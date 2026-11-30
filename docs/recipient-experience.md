@@ -157,10 +157,45 @@ light, the gold thread glows beside each event whose lamp is lit, a "Joyfully ac
 the page, and a tap anywhere on the temple page that is not a control lights a small glow with a few embers.
 
 **The Save the date card** lives in `scenes/savedate/` (rules in `calendar.ts`: the month grid, Sunday first, and the
-heart's fixed path, with tests). Its three pictures are `std-frame.webp` (rose frame with an empty ribbon), `std-couple.webp`
-(the couple on a scooter, transparent) and `std-rose.webp` (the mint patch, transparent); until each exists the card draws a
-plain stand-in, so nothing breaks. Its link preview is the marigold garland until the frame picture is added. The couple
-picture was made by the owner from our prompt (30 Nov 2026), trimmed and saved 720 px wide; the frame and rose are still to come.
+heart's fixed path, with tests). Its pictures: `std-frame.webp`, the owner's frame of flowers (30 Nov 2026; it came with
+a grey checkerboard painted in where it should have been see-through, removed by colour, with the soft glow smoothed so no
+square shows; 1080 by 1920); `std-couple.webp` (the couple on a scooter, the owner's, 720 px wide); `std-rose.webp`, the
+mint watercolour patch behind the calendar, painted by script with a ghost of a rose from the frame; and `std-petal-*.webp`,
+two petals, a blossom and a leaf cut from the frame, which drift down over the card. Until a picture is there the card
+draws a plain stand-in. Its link preview is still the marigold garland. The ribbon behind "Save the Date" is drawn (the
+frame has none). Its timings live in `timeline.ts` (the styles use the same numbers); the scooter now takes 3.6 seconds to
+ride in, with small bumps, and the couple rides in as slowly on the other designs.
+
+**Save as video.** A button on the card (`SaveVideo.tsx`) makes a 1080 by 1920 video of it on the phone, about ten
+seconds, no sound: `video.ts` draws the card again on a canvas frame by frame from the same layout, timings, pictures and
+fonts (read from the page), and the browser records the canvas (MediaRecorder: MP4 in Safari and recent Chrome, WebM
+otherwise; about 11 MB). It plays in real time, so the page has to stay open; leaving it stops the video with a message.
+Then "Share or save" opens the phone's share sheet (WhatsApp, Save to Photos) where it can share files, and "Download"
+always works. Browsers that cannot record show no button. Nothing is sent to the server.
+
+**The ceremony finish (30 Nov 2026).** The owner found Baraat road, Garden doors and Pink City palace cartoonish next to
+Temple bells, so all three now share its finish, from `scenes/ceremony/`: the temple's lettering (Cormorant Garamond and
+Pinyon Script, switched on by `ceremonyFonts` + `mandirFonts` on the design's outer element, which repoint the font names
+the designs' own styles already use); a venue card with the place in an arched window instead of the drawn map
+(`PictureVenue`); the host's photos across the page (`HostPhotos`, `PhotoBand`) instead of the stack to swipe; and a
+farewell over the design's own photograph (`Farewell`). The couple on the scooter (`CoupleRide`, `std-couple.webp`) rides
+in when reached: at "You have arrived" in the baraat and in the farewell of the other three, Temple bells included. Within
+the designs: the baraat's names are printed between gold rules (not on a green block), its countdown is ivory enamel
+plates, its stops are framed cards, and the "Pom pom" bubble is gone; the garden's scratch foil is painted gold leaf and
+its cards are handmade paper; the palace windows' shutters are the two halves of the gate photograph's own carved doors
+(`.shutter` in `palace.module.css`, measured in `cqw`). The venue cards use each design's own photographs until there is
+a venue picture for each. Party designs keep the drawn map and the stack (`Closing.tsx`).
+
+**The owner's sheet of pictures (30 Nov 2026).** A sheet in the scooter couple's style, transparent, cut into one file each
+(`couple-sitting`, `couple-dance`, `couple-cheer`, `couple-proposal`, `couple-toast`, `couple-standing`, `mandap`,
+`marigold-cluster`, `marigold-string`, `signpost`; 4 to 50 KB, about 200 to 300 px, so they are shown small). Each
+celebration's card in the four ceremony designs shows the two of them as they will be there (`EventArt`, chosen by
+`eventKind` in `ceremony/art.ts` `EVENT_ART`), in place of the line icons: in the baraat's stops, on the garden's cards,
+inside the palace windows once opened, and at the right of each temple card. The baraat's marigolds are these strings,
+hung over the car's print as the guest honks and as a toran at the end of the road (`Marigolds` in `BaraatArt.tsx`; the
+drawn strings are gone). The signpost stands over the garden's "The celebrations". Not used yet from the sheet: the taxi,
+the flower cart, the flower arch, the couple lifted and seen from behind; a second sheet in a lighter, sketchier style
+(white background) was left out so the pictures stay one style.
 
 **The temple's pictures** (`mandir-*.webp`) were generated for Occasio on 26 Nov 2026 with the owner's vidIQ account
 (GPT Image model), as one set in one style, then cut and compressed: the gate picture became `mandir-gate-wall` (the

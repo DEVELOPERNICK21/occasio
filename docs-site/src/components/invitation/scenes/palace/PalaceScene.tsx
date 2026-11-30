@@ -5,8 +5,11 @@ import { GANESH_BLESSING, OCCASION_INFO, formatDay, formatTime, type Invitation 
 import { useCountdown } from '../../Countdown';
 import { CoupleParents, Invocation } from '../../Invocation';
 import { useScene } from '../../scroll';
-import { FooterBlock, MomentsBlock, ReplyBlock, VenueBlock } from '../Closing';
+import { FooterBlock, ReplyBlock } from '../Closing';
+import { CEREMONY_ART } from '../ceremony/art';
+import { Farewell, HostPhotos, PictureVenue, ceremonyFonts } from '../ceremony/Ceremony';
 import type { SceneContext } from '../context';
+import { mandirFonts } from '../mandir/fonts';
 import { fitNameSize } from '../typography';
 import baseStyles from '../../invitation.module.css';
 import { ArchFrame } from './PalaceArt';
@@ -105,7 +108,7 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
       : formatDay(invitation.date);
 
   return (
-    <>
+    <div className={`${styles.fonts} ${ceremonyFonts} ${mandirFonts}`}>
       {ctx.gateGone ? null : <PalaceGate ctx={ctx} />}
 
       <main className={styles.page} aria-hidden={!opened} inert={!opened}>
@@ -206,11 +209,11 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
           </p>
         ) : null}
 
-        <div className={baseStyles.wrap} data-variant="arch">
-          <VenueBlock ctx={ctx} variant="arch" />
-        </div>
-        <MomentsBlock ctx={ctx} variant="arch" />
+        <PictureVenue ctx={ctx} picture={CEREMONY_ART.palaceGate} focus="50% 30%" />
+        {/* The first photo is already in the arch at the top. */}
+        <HostPhotos ctx={ctx} skip={1} />
         <ReplyBlock ctx={ctx} />
+        <Farewell ctx={ctx} picture={CEREMONY_ART.palaceGate} focus="50% 62%" />
         <FooterBlock ctx={ctx} />
       </main>
 
@@ -225,6 +228,6 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
           RSVP
         </a>
       ) : null}
-    </>
+    </div>
   );
 }

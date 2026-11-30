@@ -2,8 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { formatDay, formatTime, type InvitationEvent } from '@/lib/invitation';
-import { eventKind } from '@/lib/invitationTheme';
-import { EventIcon } from '../../ornaments';
+import { EventArt } from '../ceremony/Ceremony';
 import { useInvitationTheme } from '../../theme';
 import styles from './palace.module.css';
 
@@ -55,7 +54,7 @@ export function Windows({ entries, lit, onToggle }: Props) {
               >
                 <span className={styles.arch}>
                   <span className={styles.glass}>
-                    <EventIcon kind={eventKind(event.title)} className={styles.glassIcon} />
+                    <EventArt title={event.title} className={styles.glassArt} />
                     <span className={styles.glassDay}>{formatDay(event.date, 'weekday')}</span>
                     <span className={styles.glassDate}>{formatDay(event.date, 'short')}</span>
                     {event.time ? <span className={styles.glassTime}>{formatTime(event.time)}</span> : null}

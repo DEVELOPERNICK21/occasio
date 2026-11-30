@@ -5,34 +5,26 @@ import { OCCASION_INFO, formatDay, type Invitation } from '@/lib/invitation';
 import { haptic, prefersReducedMotion } from '../../scroll';
 import type { SceneContext } from '../context';
 import { mandirFonts } from '../mandir/fonts';
+import { ART, INK_HEART, WEEKDAYS } from './art';
 import { cellOf, daysIn, heartPath, monthGrid } from './calendar';
+import { SaveVideo } from './SaveVideo';
+import { PETALS, T } from './timeline';
 import styles from './savedate.module.css';
 
-/**
- * The card's pictures, made for Occasio in one style (see docs/recipient-experience.md). Until a file
- * is there the card draws a plain stand-in, so it never shows a broken picture.
- */
-const ART = {
-  frame: '/invitation/std-frame.webp',
-  couple: '/invitation/std-couple.webp',
-  rose: '/invitation/std-rose.webp',
-} as const;
-
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 /** When the heart first appears (after the heading and the month have arrived), and each hop. */
-const HEART_STARTS_MS = 3000;
-const HOP_MS = 540;
+const HEART_STARTS_MS = T.heart.start * 1000;
+const HOP_MS = T.heart.hop * 1000;
 
 /** "For Our Wedding Ceremony", "For Our Engagement Ceremony", "For Our Anniversary". */
-function headingFor(invitation: Invitation): string {
+export function headingFor(invitation: Invitation): string {
   if (invitation.occasion === 'anniversary') return 'For Our Anniversary';
   const noun = OCCASION_INFO[invitation.occasion].noun;
   return `For Our ${noun.charAt(0).toUpperCase()}${noun.slice(1)} Ceremony`;
 }
 
 /** The town, from the end of the address ("Dhayari, Pune" gives "Pune"). */
-function townOf(invitation: Invitation): string {
+export function townOf(invitation: Invitation): string {
   const parts = invitation.venueAddress.split(',').map((part) => part.trim()).filter(Boolean);
   return parts.length > 1 ? parts[parts.length - 2]! : (parts[0] ?? '');
 }
@@ -71,7 +63,7 @@ function ArchedHeading({ text }: { text: string }) {
 function InkHeart() {
   return (
     <svg viewBox="0 0 48 44" aria-hidden>
-      <path d="M24 40C14 33 4 25 5 14 6 6 14 3 19 7c3 2 4 5 5 7 2-5 6-10 12-10 7 1 10 8 7 16-3 8-12 15-21 21-2 1-4 0-3-2" />
+      <path d={INK_HEART} />
     </svg>
   );
 }
@@ -130,6 +122,25 @@ export function SaveTheDateScene({ ctx }: { ctx: SceneContext }) {
     <main className={`${styles.card} ${mandirFonts}`} data-frame={frame ? '' : undefined}>
       <div className={styles.stage}>
         <div className={styles.frame} aria-hidden />
+        <div className={styles.petals} aria-hidden>
+          {PETALS.map((petal, i) => (
+            <span
+              key={i}
+              className={styles.petal}
+              data-kind={petal.kind}
+              style={
+                {
+                  left: `${petal.left}%`,
+                  '--s': petal.size,
+                  '--d': `${petal.duration}s`,
+                  '--delay': `${petal.delay}s`,
+                  '--sway': `calc(var(--u) * ${petal.sway})`,
+                  '--spin': `${petal.spin}deg`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
 
         <p className={styles.banner}>{ctx.theme.copy.gateEyebrow}</p>
         <ArchedHeading text={headingFor(invitation)} />
@@ -188,9 +199,12 @@ export function SaveTheDateScene({ ctx }: { ctx: SceneContext }) {
           <img className={styles.ride} src={ART.couple} alt="" aria-hidden draggable={false} />
         ) : null}
 
-        <a className={styles.save} {...ctx.calendarLink()}>
-          Add to calendar
-        </a>
+        <div className={styles.saves}>
+          <SaveVideo invitation={invitation} title={ctx.title} banner={ctx.theme.copy.gateEyebrow} when={when} heading={headingFor(invitation)} />
+          <a className={styles.save} {...ctx.calendarLink()}>
+            Add to calendar
+          </a>
+        </div>
       </div>
     </main>
   );

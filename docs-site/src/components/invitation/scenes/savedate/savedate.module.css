@@ -36,7 +36,9 @@
     linear-gradient(#fdf1e7, #f8e2d2);
 }
 .card[data-frame] .frame {
-  background: url('/invitation/std-frame.webp') center / cover no-repeat;
+  background:
+    url('/invitation/std-frame.webp') center / cover no-repeat,
+    linear-gradient(#fdf1e7, #f8e2d2);
 }
 
 /* "Save the Date", written into the ribbon at the top, left to right as a pen would. */
@@ -55,8 +57,8 @@
   clip-path: inset(0 100% 0 0);
   animation: sdWrite 1.1s ease 0.2s forwards;
 }
-/* A plain ribbon behind it, only while the frame picture is missing. */
-.card:not([data-frame]) .banner {
+/* A plain ribbon behind it: the frame of flowers leaves the top open for it. */
+.banner {
   padding: 0 calc(var(--u) * 26);
   border: 1px solid #d9a58e;
   border-radius: calc(var(--u) * 8);
@@ -273,17 +275,58 @@
   height: auto;
   transform: translateX(115%);
   filter: drop-shadow(0 8px 10px rgba(80, 30, 20, 0.22));
+  /* A slow, unhurried ride in (timeline.ts RIDE), the road's small bumps on the way, then idling. */
   animation:
-    sdRide 1.5s cubic-bezier(0.2, 0.8, 0.25, 1) 2.6s forwards,
-    sdBob 0.9s ease-in-out 4.1s infinite alternate;
+    sdRide 3.6s cubic-bezier(0.3, 0.1, 0.25, 1) 2.4s forwards,
+    sdBump 0.32s ease-in-out 2.4s 11 alternate,
+    sdBob 1.4s ease-in-out 6s infinite alternate;
   user-select: none;
 }
 
-.save {
+/* Petals drifting down over the card, slowly, each its own way (timeline.ts PETALS). */
+.petals {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.petal {
+  position: absolute;
+  top: -6%;
+  width: calc(var(--u) * var(--s));
+  height: calc(var(--u) * var(--s));
+  background: center / contain no-repeat;
+  opacity: 0.85;
+  animation: sdFall var(--d) linear var(--delay) infinite;
+}
+.petal[data-kind='peach'] {
+  background-image: url('/invitation/std-petal-peach.webp');
+}
+.petal[data-kind='blush'] {
+  background-image: url('/invitation/std-petal-blush.webp');
+}
+.petal[data-kind='blossom'] {
+  background-image: url('/invitation/std-petal-blossom.webp');
+}
+.petal[data-kind='leaf'] {
+  background-image: url('/invitation/std-petal-leaf.webp');
+}
+
+/* Add to calendar, and Save as video above it, at the bottom left once the names are in. */
+.saves {
   position: absolute;
   left: calc((100% - var(--w)) / 2 + 16px);
   bottom: max(4.5%, calc(env(safe-area-inset-bottom) + 12px));
   z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  opacity: 0;
+  animation: sdRise 0.8s ease 6.7s forwards;
+}
+.save {
   display: inline-flex;
   align-items: center;
   min-height: 42px;
@@ -292,13 +335,13 @@
   border-radius: 999px;
   background: rgba(255, 250, 245, 0.94);
   color: #74202c;
+  font-family: inherit;
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-decoration: none;
   box-shadow: 0 8px 18px rgba(120, 50, 40, 0.16);
-  opacity: 0;
-  animation: sdRise 0.8s ease 6.7s forwards;
+  cursor: pointer;
 }
 .save:focus-visible {
   outline: 3px solid var(--pop);
@@ -376,11 +419,22 @@
   0% {
     transform: translateX(115%);
   }
-  80% {
-    transform: translateX(-3%);
+  72% {
+    transform: translateX(-2.5%);
+  }
+  88% {
+    transform: translateX(0.8%);
   }
   100% {
     transform: translateX(0);
+  }
+}
+@keyframes sdBump {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -2px;
   }
 }
 @keyframes sdBob {
@@ -390,6 +444,88 @@
   to {
     translate: 0 -3px;
   }
+}
+@keyframes sdFall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--sway), 56svh, 0) rotate(calc(var(--spin) / 2));
+  }
+  100% {
+    transform: translate3d(0, 112svh, 0) rotate(var(--spin));
+  }
+}
+
+/* ------------------------------------------------------------------ making the video (SaveVideo.tsx) */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(30, 14, 16, 0.72);
+  backdrop-filter: blur(6px);
+}
+.sheetBox {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(100%, 360px);
+  padding: 16px 16px 18px;
+  border-radius: 22px;
+  background: #fff8f1;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  color: #4a3a33;
+}
+/* The video as it is being drawn: the canvas is 1080 by 1920, shown small. */
+.preview {
+  display: block;
+  width: auto;
+  height: min(52svh, 440px);
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  background: #f8e2d2;
+  box-shadow: 0 6px 18px rgba(80, 30, 20, 0.2);
+}
+.sheetTitle {
+  margin: 0;
+  font-family: var(--md-serif), Georgia, serif;
+  font-weight: 600;
+  font-size: 22px;
+  color: #74202c;
+}
+.sheetNote {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.meter {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #f1dccd;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: #b3243a;
+  transition: width 0.2s linear;
+}
+.sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.primary {
+  background: #74202c;
+  border-color: #74202c;
+  color: #fff8f1;
 }
 
 /* Less motion: the card is simply there, finished, with the heart on the date. */
@@ -407,13 +543,16 @@
   .calendar,
   .day,
   .names,
-  .save {
+  .saves {
     opacity: 1;
     animation: none;
   }
   .ride {
     transform: none;
     animation: none;
+  }
+  .petals {
+    display: none;
   }
   .heart,
   .heartHop,

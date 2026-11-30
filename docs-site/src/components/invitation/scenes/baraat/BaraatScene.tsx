@@ -1,18 +1,18 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { OCCASION_INFO, formatDay, formatTime } from '@/lib/invitation';
-import { eventKind } from '@/lib/invitationTheme';
 import { useCountdown } from '../../Countdown';
 import { CoupleParents, Invocation } from '../../Invocation';
-import { EventIcon } from '../../ornaments';
 import { useScene } from '../../scroll';
-import { FooterBlock, MomentsBlock, ReplyBlock, VenueBlock } from '../Closing';
+import { FooterBlock, ReplyBlock } from '../Closing';
+import { CEREMONY_ART } from '../ceremony/art';
+import { CoupleRide, EventArt, Farewell, HostPhotos, PictureVenue, ceremonyFonts } from '../ceremony/Ceremony';
 import type { SceneContext } from '../context';
 import { dateSpan } from '../dates';
-import baseStyles from '../../invitation.module.css';
+import { mandirFonts } from '../mandir/fonts';
 import { BaraatGate } from './BaraatGate';
-import { Garland } from './BaraatArt';
+import { Marigolds } from './BaraatArt';
 import styles from './baraat.module.css';
 
 /** The days, hours, minutes and seconds as four number plates, like the ones on a wedding car. */
@@ -58,7 +58,7 @@ function Stop({ index, event, hung, onHonk, copy }: StopProps) {
     <li ref={ref} className={styles.stop} data-hung={hung ? '' : undefined}>
       <div className={styles.board}>
         <p className={styles.stopNumber}>Stop {index + 1}</p>
-        <EventIcon kind={eventKind(event.title)} className={styles.stopIcon} />
+        <EventArt title={event.title} className={styles.stopArt} />
         <h3 className={styles.stopTitle}>{event.title}</h3>
         <p className={styles.stopWhen}>
           {formatDay(event.date, 'weekday')}, {formatDay(event.date, 'short')}
@@ -83,23 +83,18 @@ function Stop({ index, event, hung, onHonk, copy }: StopProps) {
  * The baraat road. Tap to honk the horn on a photograph of the couple's car and the page arrives
  * over the same photograph, out of focus. Each celebration is a stop on the road you scroll down;
  * honk at a stop to hang a garland over the car, and the road ends at the venue under a marigold
- * toran.
+ * toran, where the two of them ride in on their scooter.
  */
 export function BaraatScene({ ctx }: { ctx: SceneContext }) {
   const { invitation, opened, gateGone, lit, hostLine } = ctx;
   const info = OCCASION_INFO[invitation.occasion];
-  const [honks, setHonks] = useState(0);
-
-  const honk = (index: number, element: HTMLElement) => {
-    if (!lit.has(index)) setHonks((count) => count + 1);
-    ctx.toggleToken(index, element);
-  };
+  const honk = (index: number, element: HTMLElement) => ctx.toggleToken(index, element);
 
   const first = ctx.entries[0];
   const last = ctx.entries[ctx.entries.length - 1];
 
   return (
-    <div className={styles.scene}>
+    <div className={`${styles.scene} ${ceremonyFonts} ${mandirFonts}`}>
       <div className={styles.backdrop} aria-hidden />
 
       {gateGone ? null : <BaraatGate ctx={ctx} />}
@@ -115,23 +110,7 @@ export function BaraatScene({ ctx }: { ctx: SceneContext }) {
             </p>
             <figure className={styles.print} aria-hidden>
               <div className={styles.printPhoto} />
-              <svg className={styles.strands} viewBox="0 0 300 120" preserveAspectRatio="none" focusable="false">
-                {Array.from({ length: Math.min(lit.size, 5) }, (_, strand) => (
-                  <Garland
-                    key={strand}
-                    className={styles.hung}
-                    from={[-4, 4 + strand * 9]}
-                    to={[304, 4 + strand * 9]}
-                    sag={20 + strand * 4}
-                    count={22}
-                  />
-                ))}
-              </svg>
-              {honks > 0 ? (
-                <span key={honks} className={styles.bubble}>
-                  Pom pom
-                </span>
-              ) : null}
+              <Marigolds strands={Math.min(lit.size, 5)} />
             </figure>
             <p className={styles.span}>{dateSpan(first?.date ?? invitation.date, last?.date ?? invitation.date)}</p>
             <p className={styles.forLine}>For the {info.noun} celebrations of</p>
@@ -201,17 +180,15 @@ export function BaraatScene({ ctx }: { ctx: SceneContext }) {
 
         <div className={styles.after}>
           <div className={styles.destination}>
-            <svg className={styles.toran} viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden focusable="false">
-              <Garland from={[0, 8]} to={[400, 8]} sag={70} count={26} />
-            </svg>
+            <Marigolds toran />
+            <CoupleRide className={styles.arrivedRide} />
             <p className={styles.arrived}>You have arrived</p>
             <p className={styles.venueTitle}>{invitation.venueName}</p>
           </div>
-          <div className={baseStyles.wrap}>
-            <VenueBlock ctx={ctx} variant="folk" />
-          </div>
-          <MomentsBlock ctx={ctx} variant="folk" />
+          <PictureVenue ctx={ctx} picture={CEREMONY_ART.baraatCar} focus="46% 50%" />
+          <HostPhotos ctx={ctx} />
           <ReplyBlock ctx={ctx} />
+          <Farewell ctx={ctx} picture={CEREMONY_ART.baraatCar} focus="46% 50%" couple={false} />
           <FooterBlock ctx={ctx} />
         </div>
       </main>

@@ -2,8 +2,8 @@
 
 import type { CSSProperties } from 'react';
 import { formatDay, formatTime, type InvitationEvent } from '@/lib/invitation';
-import { eventKind } from '@/lib/invitationTheme';
-import { EventIcon } from '../../ornaments';
+import { CEREMONY_ART } from '../ceremony/art';
+import { EventArt } from '../ceremony/Ceremony';
 import { useInvitationTheme } from '../../theme';
 import styles from './garden.module.css';
 
@@ -24,6 +24,8 @@ export function FlipCards({ entries, lit, onToggle }: Props) {
 
   return (
     <section className={styles.deckSection} aria-labelledby="cards-title">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={styles.signpost} src={CEREMONY_ART.signpost} alt="" aria-hidden draggable={false} loading="lazy" data-reveal="up" />
       <p className={styles.script} id="cards-title" data-reveal="up">
         {total > 1 ? 'The celebrations' : 'The day'}
       </p>
@@ -49,7 +51,7 @@ export function FlipCards({ entries, lit, onToggle }: Props) {
                 <span className={styles.flipInner}>
                   <span className={`${styles.face} ${styles.front}`}>
                     <span className={styles.cornerLeaf} aria-hidden />
-                    <EventIcon kind={eventKind(event.title)} className={styles.faceIcon} />
+                    <EventArt title={event.title} className={styles.faceArt} />
                     <span className={styles.faceTitle}>{event.title}</span>
                     <span className={styles.faceHint}>Tap to turn</span>
                   </span>

@@ -61,23 +61,37 @@ export function ScratchHeart({ children, onReveal, skipLabel }: Props) {
     }
     context.scale(ratio, ratio);
 
-    // The foil: a green gradient inside the heart, with glitter and a few sparkles.
+    // The foil: beaten gold leaf inside the heart. Bands of light and shade across it, as gold leaf
+    // catches the light unevenly, then a fine grain, a few creases and sparkles.
     context.save();
     context.clip(new Path2D(heartPath(width, height)));
     const foil = context.createLinearGradient(0, 0, width, height);
-    foil.addColorStop(0, '#b7cda9');
-    foil.addColorStop(0.45, '#85a577');
-    foil.addColorStop(1, '#5f8053');
+    foil.addColorStop(0, '#f3dc97');
+    foil.addColorStop(0.22, '#c99b3f');
+    foil.addColorStop(0.42, '#f7e6ad');
+    foil.addColorStop(0.6, '#b8862e');
+    foil.addColorStop(0.8, '#ecd08a');
+    foil.addColorStop(1, '#9d7024');
     context.fillStyle = foil;
     context.fillRect(0, 0, width, height);
-    for (let i = 0; i < 1600; i += 1) {
+    for (let i = 0; i < 2400; i += 1) {
       const light = Math.random() > 0.5;
-      context.fillStyle = light ? `rgba(255,255,240,${0.1 + Math.random() * 0.4})` : `rgba(30,60,30,${0.08 + Math.random() * 0.22})`;
-      context.fillRect(Math.random() * width, Math.random() * height, 1 + Math.random() * 2, 1 + Math.random() * 2);
+      context.fillStyle = light ? `rgba(255,248,214,${0.08 + Math.random() * 0.3})` : `rgba(90,60,10,${0.06 + Math.random() * 0.16})`;
+      context.fillRect(Math.random() * width, Math.random() * height, 1 + Math.random() * 1.5, 1 + Math.random() * 1.5);
     }
-    context.strokeStyle = 'rgba(255,255,255,0.8)';
+    context.lineWidth = 0.6;
+    for (let i = 0; i < 14; i += 1) {
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      context.strokeStyle = `rgba(110,72,12,${0.12 + Math.random() * 0.14})`;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + (Math.random() - 0.5) * width * 0.5, y + (Math.random() - 0.5) * height * 0.3);
+      context.stroke();
+    }
+    context.strokeStyle = 'rgba(255,252,236,0.85)';
     context.lineWidth = 1;
-    for (let i = 0; i < 70; i += 1) {
+    for (let i = 0; i < 40; i += 1) {
       const x = Math.random() * width;
       const y = Math.random() * height;
       const arm = 1.5 + Math.random() * 3;
@@ -90,7 +104,7 @@ export function ScratchHeart({ children, onReveal, skipLabel }: Props) {
     }
     const sheen = context.createLinearGradient(0, 0, width, 0);
     sheen.addColorStop(0, 'rgba(255,255,255,0)');
-    sheen.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+    sheen.addColorStop(0.5, 'rgba(255,250,225,0.3)');
     sheen.addColorStop(1, 'rgba(255,255,255,0)');
     context.fillStyle = sheen;
     context.fillRect(0, 0, width, height);

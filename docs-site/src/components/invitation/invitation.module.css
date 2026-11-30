@@ -2111,56 +2111,6 @@
   }
 }
 
-/* ------------------------------------------------------------------ frames for the three ceremony looks */
-
-/* An arched map and arched prints for the palace. */
-.venue[data-variant='arch'] .mapCard {
-  max-width: 300px;
-  margin-left: auto;
-  margin-right: auto;
-  border: 5px solid #fbf2dd;
-  border-radius: 999px 999px 22px 22px;
-  box-shadow:
-    0 0 0 2px #d4a840,
-    0 16px 30px rgba(70, 40, 60, 0.22);
-}
-[data-variant='arch'] .print {
-  padding: 12px;
-  border-radius: 999px 999px 8px 8px;
-}
-[data-variant='arch'] .print img {
-  border-radius: 999px 999px 4px 4px;
-}
-[data-variant='arch'] .print[data-top]::before {
-  display: none;
-}
-
-/* Rounded, leafy corners for the garden. */
-.venue[data-variant='garden'] .mapCard {
-  border: 3px solid #86a574;
-  border-radius: 34px 6px 34px 6px;
-}
-[data-variant='garden'] .print {
-  border-radius: 28px 6px 28px 6px;
-}
-[data-variant='garden'] .print img {
-  border-radius: 20px 3px 20px 3px;
-}
-
-/* Gold-edged paper for the baraat: a hairline rule round the map and a white border on the prints. */
-.venue[data-variant='folk'] .mapCard {
-  border: 1px solid rgba(185, 138, 47, 0.7);
-  border-radius: 4px;
-  box-shadow: 0 10px 22px rgba(40, 20, 10, 0.18);
-}
-[data-variant='folk'] .print {
-  border: 6px solid #fff;
-  border-radius: 2px;
-  box-shadow:
-    0 10px 24px rgba(40, 20, 10, 0.28),
-    0 1px 3px rgba(40, 20, 10, 0.3);
-}
-
 /* ------------------------------------------------------------------ the invocation (Invocation.tsx) */
 
 /* A small Ganesha over the host's chosen line, at the head of the page and of each part of it. */

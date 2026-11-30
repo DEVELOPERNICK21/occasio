@@ -12,11 +12,11 @@ import styles from '../invitation.module.css';
 import type { SceneContext } from './context';
 
 /** Where it is, with an illustrated map and a button to the real one. */
-export function VenueBlock({ ctx, variant }: { ctx: SceneContext; variant?: string }) {
+export function VenueBlock({ ctx }: { ctx: SceneContext }) {
   const { invitation } = ctx;
   const map = useScene<HTMLDivElement>('pass');
   return (
-    <section className={`${styles.section} ${styles.venue}`} aria-labelledby="venue-title" data-variant={variant}>
+    <section className={`${styles.section} ${styles.venue}`} aria-labelledby="venue-title">
       <Divider className={styles.divider} />
       <h2 className={styles.heading} id="venue-title" data-reveal="up">
         Venue
@@ -42,9 +42,9 @@ export function VenueBlock({ ctx, variant }: { ctx: SceneContext; variant?: stri
 }
 
 /** The photos as a stack to swipe, and the host's note. */
-export function MomentsBlock({ ctx, variant }: { ctx: SceneContext; variant?: string }) {
+export function MomentsBlock({ ctx }: { ctx: SceneContext }) {
   return (
-    <div className={styles.wrap} data-variant={variant}>
+    <div className={styles.wrap}>
       <MomentStack photos={ctx.stackPhotos} />
       {ctx.card.message ? (
         <section className={`${styles.section} ${styles.noteSection}`}>

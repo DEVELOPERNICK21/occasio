@@ -5,8 +5,11 @@ import { OCCASION_INFO, formatDay } from '@/lib/invitation';
 import { useCountdown } from '../../Countdown';
 import { CoupleParents, Invocation } from '../../Invocation';
 import { useScene } from '../../scroll';
-import { FooterBlock, MomentsBlock, ReplyBlock, VenueBlock } from '../Closing';
+import { FooterBlock, ReplyBlock } from '../Closing';
+import { CEREMONY_ART } from '../ceremony/art';
+import { Farewell, HostPhotos, PictureVenue, ceremonyFonts } from '../ceremony/Ceremony';
 import type { SceneContext } from '../context';
+import { mandirFonts } from '../mandir/fonts';
 import { fitNameSize } from '../typography';
 import baseStyles from '../../invitation.module.css';
 import { Hanger } from './GardenArt';
@@ -74,7 +77,7 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
   );
 
   return (
-    <>
+    <div className={`${styles.fonts} ${ceremonyFonts} ${mandirFonts}`}>
       {gateGone ? null : <GardenGate ctx={ctx} />}
 
       <main className={styles.page} aria-hidden={!opened} inert={!opened}>
@@ -172,11 +175,10 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
           </section>
         ) : null}
 
-        <div className={baseStyles.wrap}>
-          <VenueBlock ctx={ctx} variant="garden" />
-        </div>
-        <MomentsBlock ctx={ctx} variant="garden" />
+        <PictureVenue ctx={ctx} picture={CEREMONY_ART.gardenGate} focus="50% 40%" />
+        <HostPhotos ctx={ctx} />
         <ReplyBlock ctx={ctx} />
+        <Farewell ctx={ctx} picture={CEREMONY_ART.gardenFountain} focus="50% 60%" />
         <FooterBlock ctx={ctx} />
       </main>
 
@@ -191,7 +193,7 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
           RSVP
         </a>
       ) : null}
-    </>
+    </div>
   );
 }
 

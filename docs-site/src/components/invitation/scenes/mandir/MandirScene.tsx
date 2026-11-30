@@ -10,12 +10,11 @@ import {
   mapsUrl,
   type Invitation,
 } from '@/lib/invitation';
-import { eventKind } from '@/lib/invitationTheme';
 import { useCountdown } from '../../Countdown';
 import { Invocation } from '../../Invocation';
-import { EventIcon } from '../../ornaments';
 import { useScene } from '../../scroll';
 import { FooterBlock, ReplyBlock } from '../Closing';
+import { CoupleRide, EventArt } from '../ceremony/Ceremony';
 import type { SceneContext } from '../context';
 import { fitNameSize } from '../typography';
 import baseStyles from '../../invitation.module.css';
@@ -165,15 +164,13 @@ function Celebrations({ ctx }: { ctx: SceneContext }) {
               </span>
               <article className={styles.eventCard} data-reveal="up">
                 <div className={styles.eventHead}>
-                  <span className={styles.eventBadge} aria-hidden>
-                    <EventIcon kind={eventKind(title)} className={styles.eventIcon} />
-                  </span>
                   <div>
                     <p className={styles.eventWhen}>
                       {formatDay(event.date, 'weekday')} · {formatDay(event.date, 'short')}
                     </p>
                     <h3 className={styles.eventTitle}>{title}</h3>
                   </div>
+                  <EventArt title={title} className={styles.eventArt} />
                 </div>
                 {event.time ? <p className={styles.eventTime}>{formatTime(event.time)} onwards</p> : null}
                 {event.venue ? <p className={styles.eventVenue}>{event.venue}</p> : null}
@@ -243,7 +240,10 @@ function Venue({ ctx }: { ctx: SceneContext }) {
   );
 }
 
-/** The last thing a guest sees: the mandap at dusk again, and the names, as the page lets them go. */
+/**
+ * The last thing a guest sees: the mandap at dusk again, the two of them riding up on their scooter,
+ * and the names, as the page lets them go.
+ */
 function Farewell({ ctx }: { ctx: SceneContext }) {
   const { invitation } = ctx;
   return (
@@ -270,6 +270,7 @@ function Farewell({ ctx }: { ctx: SceneContext }) {
         ))}
       </div>
       <div className={styles.farewellText}>
+        <CoupleRide className={styles.farewellRide} />
         <p className={styles.farewellKicker} data-reveal="up">
           With your blessings
         </p>

@@ -1,0 +1,304 @@
+/*
+ * What the ceremony designs share (Ceremony.tsx): the Temple bells lettering, photographs across the
+ * page, the couple riding in, the venue card and the farewell. Colours come from the design's own
+ * theme (--primary, --primary-deep, --muted, --pop), with gold hairlines.
+ */
+
+/* The lettering. The designs' styles name the site's fonts; here those names point at the temple's. */
+.fonts {
+  --font-display-serif: var(--md-serif);
+  --font-hand: var(--md-script);
+  --head: var(--md-serif), 'Cormorant Garamond', Georgia, serif;
+  --hand: var(--md-script), cursive;
+  /* Its default figures are old-style, where a 1 reads as an I. */
+  font-variant-numeric: lining-nums;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #8a6420;
+}
+
+.solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 0 34px;
+  border: 1px solid #c9a24f;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff8ea;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--primary) 32%, transparent);
+  transition: transform 0.2s ease;
+}
+.solid:active {
+  transform: scale(0.97);
+}
+.solid:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ photographs across the page */
+
+.band {
+  --p: 0.5;
+  position: relative;
+  height: clamp(250px, 72vw, 480px);
+  margin: 36px 0 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+.bandPhoto {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate3d(0, calc((var(--p) - 0.5) * -12%), 0) scale(1.16);
+  will-change: transform;
+}
+
+.photos {
+  padding-bottom: 8px;
+}
+.note {
+  max-width: 340px;
+  margin: 28px auto 0;
+  padding: 0 24px;
+  font-family: var(--md-serif), Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--primary);
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ a celebration's picture */
+
+.eventArt {
+  display: block;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(60, 30, 10, 0.18));
+  user-select: none;
+}
+
+/* ------------------------------------------------------------------ the couple riding in */
+
+.rideSpot {
+  position: relative;
+  display: block;
+  /* The picture is about square. */
+  aspect-ratio: 1;
+}
+.ride {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgba(40, 16, 8, 0.28));
+  user-select: none;
+}
+.rideSpot[data-phase='waiting'] .ride {
+  transform: translate3d(110vw, 0, 0);
+}
+/* A slow, unhurried ride in, small bumps on the road on the way, then idling (as on Save the date). */
+.rideSpot[data-phase='arrived'] .ride {
+  animation:
+    cerRide 3.6s cubic-bezier(0.3, 0.1, 0.25, 1) both,
+    cerBump 0.32s ease-in-out 11 alternate,
+    cerBob 1.4s ease-in-out 3.6s infinite alternate;
+}
+
+/* ------------------------------------------------------------------ the venue */
+
+.venue {
+  padding: 56px 20px 8px;
+  text-align: center;
+}
+.venueCard {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 380px;
+  margin: 22px auto 0;
+  padding: 14px 14px 28px;
+  border: 1px solid #d9bd7c;
+  border-radius: 22px;
+  background: rgba(255, 252, 244, 0.96);
+  box-shadow:
+    0 0 0 6px #fbf3e4,
+    0 0 0 7px #e5cf9c,
+    0 20px 36px rgba(90, 50, 10, 0.12);
+}
+/* The place, seen through an arched window. */
+.venueWindow {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 999px 999px 12px 12px / 46% 46% 12px 12px;
+  background: #efe3c8;
+  box-shadow:
+    inset 0 0 0 1px rgba(150, 110, 40, 0.35),
+    0 8px 18px rgba(90, 50, 10, 0.16);
+}
+.venuePhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: cerFade 0.8s ease both;
+}
+.venueName {
+  margin: 0;
+  padding: 0 10px;
+  font-family: var(--md-serif), Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(28px, 8vw, 34px);
+  line-height: 1.12;
+  color: var(--primary);
+  text-wrap: balance;
+}
+.venueAddress {
+  margin: 0 0 10px;
+  padding: 0 10px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ the farewell */
+
+.farewell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-height: 86svh;
+  margin-top: -1px;
+  padding: 0 24px 56px;
+  overflow: hidden;
+  text-align: center;
+  color: #fff6e6;
+  background: var(--primary-deep);
+}
+.farewellPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.farewell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    var(--primary-deep) 0%,
+    rgba(26, 10, 20, 0.1) 18%,
+    rgba(26, 10, 20, 0.22) 46%,
+    color-mix(in srgb, var(--primary-deep) 90%, transparent) 80%,
+    var(--primary-deep) 100%
+  );
+}
+.farewellText {
+  display: grid;
+  justify-items: center;
+}
+.farewellRide {
+  width: min(66vw, 280px);
+  margin-bottom: 14px;
+}
+.farewellKicker {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #f0d398;
+}
+.farewellNames {
+  margin: 10px 0 0;
+  font-family: var(--md-serif), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(40px, 12vw, 56px);
+  line-height: 1.05;
+  text-shadow: 0 2px 20px rgba(20, 6, 10, 0.6);
+  text-wrap: balance;
+}
+.farewellJoin {
+  font-family: var(--md-script), cursive;
+  font-size: 0.7em;
+  color: #f2c879;
+}
+.farewellDate {
+  margin: 14px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #fbe7c4;
+}
+
+/* ------------------------------------------------------------------ motion */
+
+@keyframes cerRide {
+  0% {
+    transform: translate3d(110vw, 0, 0);
+  }
+  72% {
+    transform: translate3d(-2.5%, 0, 0);
+  }
+  88% {
+    transform: translate3d(0.8%, 0, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cerBump {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -2px;
+  }
+}
+@keyframes cerBob {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -3px;
+  }
+}
+@keyframes cerFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rideSpot .ride {
+    transform: none;
+    animation: none;
+  }
+  .bandPhoto {
+    transform: scale(1.06);
+  }
+}
