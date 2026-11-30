@@ -159,7 +159,8 @@ the page, and a tap anywhere on the temple page that is not a control lights a s
 **The Save the date card** lives in `scenes/savedate/` (rules in `calendar.ts`: the month grid, Sunday first, and the
 heart's fixed path, with tests). Its three pictures are `std-frame.webp` (rose frame with an empty ribbon), `std-couple.webp`
 (the couple on a scooter, transparent) and `std-rose.webp` (the mint patch, transparent); until each exists the card draws a
-plain stand-in, so nothing breaks. Its link preview is the marigold garland until the frame picture is added.
+plain stand-in, so nothing breaks. Its link preview is the marigold garland until the frame picture is added. The couple
+picture was made by the owner from our prompt (30 Nov 2026), trimmed and saved 720 px wide; the frame and rose are still to come.
 
 **The temple's pictures** (`mandir-*.webp`) were generated for Occasio on 26 Nov 2026 with the owner's vidIQ account
 (GPT Image model), as one set in one style, then cut and compressed: the gate picture became `mandir-gate-wall` (the

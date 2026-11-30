@@ -259,13 +259,17 @@
   color: #4a3a33;
 }
 
-/* The two of them, riding in from the right on the scooter and idling there. */
+/*
+ * The two of them, riding in from the right on the scooter and idling there: in the space between the
+ * date line (it ends near 71% down) and the page's own report links fixed to the bottom (globals.css),
+ * so neither hides a wheel. The picture is about square, so its width is also its height.
+ */
 .ride {
   position: absolute;
-  right: calc((100% - var(--w)) / 2 - var(--w) * 0.04);
-  bottom: 1.5%;
+  right: calc((100% - var(--w)) / 2);
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 42px);
   z-index: 3;
-  width: calc(var(--w) * 0.6);
+  width: min(var(--w) * 0.58, 28svh - 52px);
   height: auto;
   transform: translateX(115%);
   filter: drop-shadow(0 8px 10px rgba(80, 30, 20, 0.22));
