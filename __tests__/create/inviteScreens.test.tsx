@@ -203,29 +203,62 @@ describe('the first step', () => {
     expect(tree.root.findAll((node) => node.props.accessibilityRole === 'link')).not.toHaveLength(0);
   });
 
-  it('asks for both names for a wedding and one for a birthday', async () => {
+  const input = (root: ReactTestInstance, label: string) =>
+    root.findAll((node) => node.props.accessibilityLabel === label && typeof node.props.onChangeText === 'function')[0];
+
+  it('asks for both names for a wedding and one for a birthday, as its first question', async () => {
     setContext(draftWith(emptyInvitation('wedding')));
     let tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
-    expect(textOf(tree.root)).toContain('Second name');
+    expect(textOf(tree.root)).toContain('Who is getting married?');
+    expect(input(tree.root, 'Second name')).toBeDefined();
 
     setContext(draftWith(emptyInvitation('birthday')));
     tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
-    expect(textOf(tree.root)).not.toContain('Second name');
+    expect(textOf(tree.root)).toContain('Whose birthday is it?');
+    expect(input(tree.root, 'Second name')).toBeUndefined();
   });
 
-  it('offers a line under each name of a couple, and none for one name', async () => {
-    const actions = setContext(draftWith({ ...emptyInvitation('wedding'), nameOne: 'Aarav' }));
+  it('opens the next question only once the last is answered', async () => {
+    setContext(draftWith(emptyInvitation('wedding')));
     let tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
-    const under = (label: string) =>
-      tree.root.findAll((node) => node.props.accessibilityLabel === label && typeof node.props.onChangeText === 'function')[0];
-    await act(async () => under('Line under Aarav')!.props.onChangeText('Son of Mr. and Mrs. Sharma'));
+    expect(textOf(tree.root)).not.toContain('Which day?');
+
+    setContext(draftWith({ ...emptyInvitation('wedding'), nameOne: 'Aarav', nameTwo: 'Priya' }));
+    tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    expect(textOf(tree.root)).toContain('Which day?');
+    expect(textOf(tree.root)).toContain('Tap to pick the day');
+    expect(textOf(tree.root)).not.toContain('Where is it?');
+  });
+
+  it('fills in the card at the top as the host answers', async () => {
+    setContext(draftWith(emptyInvitation('wedding')));
+    let tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    expect(textOf(tree.root)).toContain('Your names');
+    expect(textOf(tree.root)).toContain('0 of 3 in place');
+
+    setContext(draftWith({ ...emptyInvitation('wedding'), nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23', venueName: 'Hall' }));
+    tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    const text = textOf(tree.root);
+    expect(text).toContain('Aarav & Priya');
+    expect(text).toContain('Tuesday, 23 February 2027');
+    expect(text).toContain('All in place');
+  });
+
+  it('offers a line under each name of a couple as an extra, and none for one name', async () => {
+    const ready = { nameOne: 'Aarav', nameTwo: '', date: '2027-02-23', venueName: 'Hall' };
+    const actions = setContext(draftWith({ ...emptyInvitation('wedding'), ...ready, nameTwo: 'Priya' }));
+    let tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    expect(input(tree.root, 'Line under Aarav')).toBeUndefined();
+    await act(async () => byLabel(tree.root, "Add parents' names")[0]!.props.onPress());
+    await act(async () => input(tree.root, 'Line under Aarav')!.props.onChangeText('Son of Mr. and Mrs. Sharma'));
     expect(actions.updateInvitation).toHaveBeenCalledWith({ parentsOne: 'Son of Mr. and Mrs. Sharma' });
-    await act(async () => under('Line under the second name')!.props.onChangeText('Daughter of Mrs. Mehta'));
+    await act(async () => input(tree.root, 'Line under Priya')!.props.onChangeText('Daughter of Mrs. Mehta'));
     expect(actions.updateInvitation).toHaveBeenCalledWith({ parentsTwo: 'Daughter of Mrs. Mehta' });
 
-    setContext(draftWith(emptyInvitation('birthday')));
+    setContext(draftWith({ ...emptyInvitation('birthday'), ...ready }));
     tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
-    expect(textOf(tree.root)).not.toContain('Line under this name');
+    expect(byLabel(tree.root, "Add parents' names")).toHaveLength(0);
+    expect(byLabel(tree.root, 'Add a line under the names')).toHaveLength(1);
   });
 
   it('keeps Next off until the names, day and venue are there, and says what is missing', async () => {
@@ -257,6 +290,47 @@ describe('the first step', () => {
     setContext(draftWith(null));
     const tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
     expect(textOf(tree.root)).toContain('This invitation was cleared');
+  });
+});
+
+describe('the Save the date form', () => {
+  const saveTheDate = (extra: Partial<InvitationDraft> = {}) => ({ ...emptyInvitation('wedding'), design: 'calendar' as const, ...extra });
+
+  it('asks for the names, the day and the town, and nothing else', async () => {
+    setContext(draftWith(saveTheDate({ nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23', venueName: 'Jaipur' })));
+    const tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    const text = textOf(tree.root);
+    for (const question of ['Who is getting married?', 'Which day?', 'Which town or city?']) expect(text).toContain(question);
+    expect(text).not.toContain('Add a touch');
+    for (const label of ['Venue', 'Address', 'Line under Aarav']) {
+      expect(tree.root.findAll((node) => node.props.accessibilityLabel === label && typeof node.props.onChangeText === 'function')).toHaveLength(0);
+    }
+    expect(text).toContain('1 of 2');
+  });
+
+  it('says the town is missing, then goes straight to the review', async () => {
+    setContext(draftWith(saveTheDate({ nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23' })));
+    let tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    expect(textOf(tree.root)).toContain('Add the town or city');
+
+    setContext(draftWith(saveTheDate({ nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23', venueName: 'Jaipur' })));
+    tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    await act(async () => nextAction(tree.root).props.onPress());
+    expect(navigate).toHaveBeenCalledWith('Preview');
+  });
+
+  it('reviews only the names, the day and the town', async () => {
+    const tree = await render(
+      <InvitationSummary
+        invitation={saveTheDate({ nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23', venueName: 'Jaipur', rsvpPhone: '9876543210', dressCode: 'Festive' })}
+        photoUri="file:///a.jpg"
+        note="See you there"
+      />,
+    );
+    const text = textOf(tree.root);
+    for (const part of ['Aarav & Priya', '23 Feb 2027', 'Jaipur']) expect(text).toContain(part);
+    for (const part of ['Dress code', 'See you there', 'WhatsApp']) expect(text).not.toContain(part);
+    expect(tree.root.findAll((node) => (node.type as unknown) === 'Image')).toHaveLength(0);
   });
 });
 

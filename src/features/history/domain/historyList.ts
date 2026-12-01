@@ -74,3 +74,35 @@ export function historyStatusHeadline(entry: HistoryEntry, now = new Date()): st
   if (daysLeft === 1) return 'Active for 1 more day';
   return `Active for ${daysLeft} more days`;
 }
+
+function waitLabel(ms: number): string {
+  const minutes = Math.round(ms / 60000);
+  if (minutes < 1) return 'within a minute';
+  if (minutes < 60) return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return hours === 1 ? '1 hour' : `${hours} hours`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? '1 day' : `${days} days`;
+}
+
+/**
+ * What the sender may know about how their card was received: when it was first opened (an
+ * invitation, how many times, since many guests open it) and the hearts. Null when the website has
+ * said nothing about this card yet, which is also the case for cards made before it kept count, so
+ * an old card is never called unopened.
+ */
+export function receiptLine(entry: HistoryEntry): string | null {
+  const opens = entry.opens ?? 0;
+  const hearts = entry.hearts ?? 0;
+  if (!entry.firstOpenedAt && opens === 0 && hearts === 0) return null;
+  const parts: string[] = [];
+  if (entry.templateType === 'invitation') {
+    if (opens > 0) parts.push(opens === 1 ? 'Opened once' : `Opened ${opens} times`);
+  } else if (entry.firstOpenedAt) {
+    const wait = new Date(entry.firstOpenedAt).getTime() - new Date(entry.createdAt).getTime();
+    const label = waitLabel(Math.max(0, wait));
+    parts.push(label === 'within a minute' ? 'Opened within a minute' : `Opened ${label} after you shared it`);
+  }
+  if (hearts > 0) parts.push(hearts === 1 ? '1 heart' : `${hearts} hearts`);
+  return parts.length > 0 ? parts.join(' · ') : null;
+}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { trackCardEvent } from '@/lib/cardEvents';
 import {
+  OCCASION_INFO,
   calendarEntries,
   googleCalendarUrl,
   hostLineOf,
@@ -16,6 +17,9 @@ import type { RecipientCard } from '@/lib/recipientCard';
 import { useBursts } from '../bursts';
 import { haptic, prefersReducedMotion } from '../scroll';
 import type { SceneContext } from './context';
+
+/** Our drawing of the bride and groom (public/invitation), shown when a couple sends no photo. */
+export const DEFAULT_COUPLE_PHOTO = '/invitation/couple-standing.webp';
 
 /** The state every scene shares: the entrance, the collected events and the effects. */
 export function useInvitationState(
@@ -38,6 +42,11 @@ export function useInvitationState(
     () => (photos.length > 1 ? [...photos.slice(1), photos[0]!] : []),
     [photos],
   );
+  // A couple's invitation sent without a photo still has a picture: ours, of the bride and groom.
+  const defaultPhoto =
+    photos.length === 0 && OCCASION_INFO[card.invitation.occasion].couple && card.invitation.design !== 'calendar'
+      ? DEFAULT_COUPLE_PHOTO
+      : null;
 
   const open = useCallback(() => {
     setOpened(true);
@@ -113,6 +122,7 @@ export function useInvitationState(
     initials: invitationInitials(invitation),
     hostLine: hostLineOf(invitation),
     photos,
+    defaultPhoto,
     stackPhotos,
     entries,
     hasReply: Boolean(invitation.rsvpWhatsapp),

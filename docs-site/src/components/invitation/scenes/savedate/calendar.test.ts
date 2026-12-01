@@ -1,4 +1,4 @@
-import { cellOf, daysIn, heartPath, monthGrid } from './calendar';
+import { cellOf, daysIn, heartPath, monthGrid, townOf } from './calendar';
 
 describe('the calendar page', () => {
   it('lays out the month Sunday first, with the wedding day in it', () => {
@@ -38,5 +38,16 @@ describe('the heart', () => {
   it('takes the same path for the same date, so the page never jumps when it loads', () => {
     expect(heartPath(11, 31)).toEqual(heartPath(11, 31));
     expect(heartPath(11, 31)).not.toEqual(heartPath(12, 31));
+  });
+});
+
+describe('the town under the date', () => {
+  it('takes the town from the end of an address', () => {
+    expect(townOf({ venueName: 'The Grand Courtyard', venueAddress: 'Dhayari, Pune, Maharashtra' })).toBe('Pune');
+    expect(townOf({ venueName: 'The Grand Courtyard', venueAddress: 'Jaipur' })).toBe('Jaipur');
+  });
+
+  it('uses the town the app sends as the venue when there is no address', () => {
+    expect(townOf({ venueName: ' Jaipur ', venueAddress: '' })).toBe('Jaipur');
   });
 });

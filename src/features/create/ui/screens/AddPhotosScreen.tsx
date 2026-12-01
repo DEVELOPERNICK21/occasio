@@ -19,7 +19,7 @@ import { Text } from '../../../../shared/ui/Text';
 import { usePhotoPicker } from '../../application/usePhotoPicker';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import { useTemplateCatalog } from '../../application/useTemplateCatalog';
-import { INVITATION_TEMPLATE } from '../../domain/invitation';
+import { INVITATION_TEMPLATE, noPhotoLine } from '../../domain/invitation';
 import { nextUnlock } from '../../domain/recommendTemplates';
 import { InviteProgress } from '../components/InviteProgress';
 import { validatePickedPhoto } from '../../domain/photoValidation';
@@ -153,8 +153,8 @@ export function AddPhotosScreen({ navigation, route }: Props) {
     <Screen
       title="Photos"
       subtitle={
-        isInvitation
-          ? 'The first photo is the portrait guests see first.'
+        isInvitation && draft.invitation
+          ? `${noPhotoLine(draft.invitation.occasion)} The first photo you add is the portrait.`
           : forFrame
           ? `${forFrame.title} uses ${forFrame.photoSlots} ${forFrame.photoSlots === 1 ? 'photo' : 'photos'}.`
           : isQuickCreate
@@ -166,7 +166,8 @@ export function AddPhotosScreen({ navigation, route }: Props) {
       headerAction={
         <ScreenHeaderAction
           label="Next"
-          disabled={draft.photoUris.length < 1 || picking}
+          // An invitation can go on without a photo; every other card needs one.
+          disabled={(draft.photoUris.length < 1 && !isInvitation) || picking}
           onPress={() => {
             if (isInvitation) {
               navigation.navigate('Preview');

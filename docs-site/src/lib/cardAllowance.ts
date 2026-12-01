@@ -4,7 +4,8 @@
  * counters here live on `users/{uid}`, which clients cannot write.
  *
  * Plan: one free card per person, ever. Pro includes 24 cards in any rolling
- * 365 days; beyond that, single-wish credits still work.
+ * 365 days; beyond that, single-wish credits still work. An invitation from an
+ * app that sells them per event is paid with an event pass or the free card only.
  */
 import { createHash } from 'node:crypto';
 
@@ -18,25 +19,58 @@ const WISH_CREDIT_PRODUCT_IDS = ['occasio_wish_single', 'single_wish'];
 export type BillingState = {
   proActive: boolean;
   creditsPurchased: number;
+  /** Invitations bought per event, by size. Missing means none. */
+  eventPasses?: EventPassCounts;
 };
+
+/**
+ * Invitations are sold once per event, by size, smallest first. A bigger pass also pays for a smaller
+ * event, so a host who bought a wedding can still invite people to the mehendi on its own link.
+ */
+export const EVENT_TIERS = ['gathering', 'ceremony', 'wedding'] as const;
+export type EventTier = (typeof EVENT_TIERS)[number];
+export type EventPassCounts = Record<EventTier, number>;
+export const NO_EVENT_PASSES: EventPassCounts = { gathering: 0, ceremony: 0, wedding: 0 };
+
+/** Store product ids of the event passes. Must match the app (`src/features/billing/domain/eventPasses.ts`). */
+export const EVENT_PASS_PRODUCT_IDS: Record<EventTier, string> = {
+  gathering: 'occasio_event_gathering',
+  ceremony: 'occasio_event_ceremony',
+  wedding: 'occasio_event_wedding',
+};
+
+/** A wedding is the biggest event; an engagement or anniversary next; every other gathering is the smallest. */
+export function eventTierFor(occasion: string): EventTier {
+  if (occasion === 'wedding') return 'wedding';
+  if (occasion === 'engagement' || occasion === 'anniversary') return 'ceremony';
+  return 'gathering';
+}
 
 export type AllowanceUserDoc = {
   freeCardsUsed?: unknown;
   wishCreditsUsed?: unknown;
   /** Epoch ms of each card made under the Pro allowance. */
   proCardTimes?: unknown;
+  /** Event passes spent, by size: `{ wedding: 1 }`. */
+  eventPassesUsed?: unknown;
 };
 
-/** `needs_billing`: the free card is used and RevenueCat has not been asked yet. */
-export type CreateAllowance = 'free' | 'pro' | 'credit' | 'none' | 'needs_billing';
+/**
+ * `needs_billing`: RevenueCat has not been asked yet (the free card is used, or this is an invitation
+ * sold per event, where a pass the host bought is spent before the free card).
+ */
+export type CreateAllowance = 'free' | 'pro' | 'credit' | 'event' | 'none' | 'needs_billing';
+
+/** What a new card was paid with. */
+export type SpentAllowance = 'free' | 'pro' | 'credit' | 'event';
 
 /** Free cards and single wishes stay live for 30 days; Pro cards for a full year. */
 export const FREE_LINK_TTL_DAYS = 30;
 export const PRO_LINK_TTL_DAYS = 365;
 
-/** Only a card made under the Pro allowance gets the year-long link. */
-export function linkTtlDaysFor(allowance: 'free' | 'pro' | 'credit'): number {
-  return allowance === 'pro' ? PRO_LINK_TTL_DAYS : FREE_LINK_TTL_DAYS;
+/** A card made under the Pro allowance, and a bought invitation, get the year-long link. */
+export function linkTtlDaysFor(allowance: SpentAllowance): number {
+  return allowance === 'pro' || allowance === 'event' ? PRO_LINK_TTL_DAYS : FREE_LINK_TTL_DAYS;
 }
 
 function count(value: unknown): number {
@@ -51,6 +85,24 @@ export function freeCardsUsed(doc: AllowanceUserDoc): number {
 
 export function wishCreditsUsed(doc: AllowanceUserDoc): number {
   return count(doc.wishCreditsUsed);
+}
+
+export function eventPassesUsed(doc: AllowanceUserDoc): EventPassCounts {
+  const raw = doc.eventPassesUsed;
+  const map = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return { gathering: count(map.gathering), ceremony: count(map.ceremony), wedding: count(map.wedding) };
+}
+
+/** The pass that pays for an event of this size: its own first, else the smallest bigger one left. */
+export function eventPassToSpend(
+  tier: EventTier,
+  purchased: EventPassCounts,
+  used: EventPassCounts,
+): EventTier | null {
+  for (const candidate of EVENT_TIERS.slice(EVENT_TIERS.indexOf(tier))) {
+    if (purchased[candidate] - used[candidate] > 0) return candidate;
+  }
+  return null;
 }
 
 /** Valid Pro card timestamps from the last 365 days (older ones free up a slot). */
@@ -68,7 +120,19 @@ export function decideCreateAllowance(
   doc: AllowanceUserDoc,
   nowMs: number,
   billing: BillingState | null,
+  /** Set for an invitation sold per event: only a pass of that size (or bigger) or the free card pays for it. */
+  event?: EventTier,
 ): CreateAllowance {
+  if (event) {
+    // A pass the host bought is spent first, so the free card is not used up on an event they paid for.
+    if (!billing) {
+      return 'needs_billing';
+    }
+    if (eventPassToSpend(event, billing.eventPasses ?? NO_EVENT_PASSES, eventPassesUsed(doc))) {
+      return 'event';
+    }
+    return freeCardsUsed(doc) < FREE_CARD_LIMIT ? 'free' : 'none';
+  }
   if (freeCardsUsed(doc) < FREE_CARD_LIMIT) {
     return 'free';
   }
@@ -122,14 +186,17 @@ export function billingStateFromSubscriber(
   const expires = pro?.expires_date ? new Date(pro.expires_date) : null;
   const proActive = Boolean(pro) && (expires === null || expires > now);
 
-  let creditsPurchased = 0;
-  for (const productId of WISH_CREDIT_PRODUCT_IDS) {
+  const bought = (productId: string): number => {
     const purchases = subscriber.non_subscriptions?.[productId];
-    if (Array.isArray(purchases)) {
-      creditsPurchased += purchases.length;
-    }
-  }
-  return { proActive, creditsPurchased };
+    return Array.isArray(purchases) ? purchases.length : 0;
+  };
+  const creditsPurchased = WISH_CREDIT_PRODUCT_IDS.reduce((sum, id) => sum + bought(id), 0);
+  const eventPasses: EventPassCounts = {
+    gathering: bought(EVENT_PASS_PRODUCT_IDS.gathering),
+    ceremony: bought(EVENT_PASS_PRODUCT_IDS.ceremony),
+    wedding: bought(EVENT_PASS_PRODUCT_IDS.wedding),
+  };
+  return { proActive, creditsPurchased, eventPasses };
 }
 
 /**
@@ -142,7 +209,7 @@ export function billingStateFromRevenueCatHttp(
   now: Date,
 ): BillingState {
   if (status === 404) {
-    return { proActive: false, creditsPurchased: 0 };
+    return { proActive: false, creditsPurchased: 0, eventPasses: NO_EVENT_PASSES };
   }
   if (status < 200 || status >= 300) {
     throw new Error(`revenuecat_${status}`);
@@ -161,7 +228,7 @@ export async function fetchBillingState(
   const secret = process.env.REVENUECAT_SECRET_KEY;
   if (!secret) {
     console.warn('[billing] REVENUECAT_SECRET_KEY is not set; paid wishes are refused');
-    return { proActive: false, creditsPurchased: 0 };
+    return { proActive: false, creditsPurchased: 0, eventPasses: NO_EVENT_PASSES };
   }
   const res = await fetch(
     `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(uid)}`,

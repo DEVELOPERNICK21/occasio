@@ -34,6 +34,21 @@ describe('parseWidgetLink', () => {
     expect(parseWidgetLink('')).toBeNull();
   });
 
+  it('opens an invitation from a guest page, checking both words', () => {
+    expect(parseWidgetLink('occasio://invite/new?occasion=engagement&design=sage')).toEqual({
+      kind: 'invite',
+      occasion: 'engagement',
+      design: 'sage',
+    });
+    expect(parseWidgetLink('occasio://invite/new?occasion=party&design=<b>')).toEqual({
+      kind: 'invite',
+      occasion: 'party',
+      design: null,
+    });
+    expect(parseWidgetLink('occasio://invite/new')).toBeNull();
+    expect(parseWidgetLink('occasio://invite/new?occasion=../x')).toBeNull();
+  });
+
   it('round-trips with widgetLinkUrl', () => {
     const links: WidgetLink[] = [
       { kind: 'quick_create' },
@@ -41,6 +56,8 @@ describe('parseWidgetLink', () => {
       { kind: 'add_person' },
       { kind: 'card', personId: 'Zk3-9_a', occasion: 'birthday' },
       { kind: 'card', personId: 'q', occasion: 'anniversary' },
+      { kind: 'invite', occasion: 'wedding', design: 'mandir' },
+      { kind: 'invite', occasion: 'birthday', design: null },
     ];
     for (const link of links) {
       expect(parseWidgetLink(widgetLinkUrl(link))).toEqual(link);

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Check, Copy, Ellipsis, Plus, Share2 } from '../../../../shared/ui/icons/lucide';
+import { Check, Copy, Ellipsis, Heart, Plus, Share2 } from '../../../../shared/ui/icons/lucide';
 import { Text } from '../../../../shared/ui/Text';
 import type { TemplateTheme } from '../../../create/domain/templateTheme';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
-import { recipientInitials } from '../../domain/historyList';
+import { receiptLine, recipientInitials } from '../../domain/historyList';
 import type { HistoryEntry } from '../../domain/types';
 import { formatHistoryDate } from '../../domain/historyRules';
 
@@ -46,6 +46,8 @@ export function HistoryWishCard({
     [],
   );
 
+  const receipt = receiptLine(entry);
+
   const handleCopy = () => {
     if (!onCopy()) return;
     setCopied(true);
@@ -82,6 +84,15 @@ export function HistoryWishCard({
             {statusHeadline}
           </Text>
         </View>
+
+        {receipt ? (
+          <View style={styles.receipt}>
+            <Heart size={14} color={colors.accentHover} strokeWidth={2.2} absoluteStrokeWidth />
+            <Text style={styles.receiptText} numberOfLines={1}>
+              {receipt}
+            </Text>
+          </View>
+        ) : null}
 
         {entry.message ? (
           <Text style={styles.messagePreview} numberOfLines={2}>
@@ -227,6 +238,17 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   statusTextExpired: {
+    color: colors.inkSoft,
+  },
+  receipt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: -spacing.sm,
+  },
+  receiptText: {
+    flexShrink: 1,
+    fontSize: typography.sizeSm,
     color: colors.inkSoft,
   },
   messagePreview: {

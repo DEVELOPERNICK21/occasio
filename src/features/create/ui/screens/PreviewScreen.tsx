@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { AnalyticsEvents, trackEvent } from '../../../../shared/analytics/events';
 import { appPlatform } from '../../../../shared/platform/runtime';
@@ -22,6 +22,7 @@ import {
   storyBeatHint,
 } from '../../domain/experienceMode';
 import { INVITATION_TEMPLATE } from '../../domain/invitation';
+import { invitationTier, invitePassCopy, type InvitePassCopy } from '../../domain/invitePass';
 import { freeQuotaNotice, PRO_YEARLY_CARD_LIMIT } from '../../domain/quota';
 import { PACKAGE_SINGLE_WISH } from '../../../billing/domain/entitlements';
 import { CardPreviewStage } from '../components/CardPreviewStage';
@@ -29,6 +30,7 @@ import { InvitationSummary } from '../components/InvitationSummary';
 import { InviteProgress } from '../components/InviteProgress';
 import { CreateProblemSheet } from '../components/CreateProblemSheet';
 import { FreeCardSheet } from '../components/FreeCardSheet';
+import { InvitePassSheet } from '../components/InvitePassSheet';
 import type { CreateStackParamList } from '../../../../shared/navigation/types';
 import { Button } from '../../../../shared/ui/Button';
 import { PipLoader } from '../../../../shared/ui/PipLoader';
@@ -57,6 +59,9 @@ export function PreviewScreen({ navigation }: Props) {
     plans,
     purchase,
     resolveExtraWish,
+    hasEventPass,
+    eventPassPrice,
+    buyEventPass,
   } = usePaywall();
   const billingNotice = useBillingNotice();
   // The server's count of free cards, not local History rows, which can lag or fail to sync.
@@ -67,22 +72,27 @@ export function PreviewScreen({ navigation }: Props) {
   const frame = draft.templateId ? getById(draft.templateId) : null;
   const photoSlots = frame?.photoSlots ?? null;
   const photosShort = framePhotosShort(draft.photoUris.length, photoSlots);
-  const { generate, isLoading, error, paywallRequired, freeCardBlocked, reset } =
+  const invitation = draft.templateType === INVITATION_TEMPLATE ? draft.invitation : null;
+  const { generate, isLoading, error, paywallRequired, eventPassRequired, freeCardBlocked, reset } =
     useCreateShareLink({
       cardsCreated,
       tier,
       resolveExtraWish,
       resolveFreeCardsUsed,
       photoSlots,
+      // An invitation is sold once per event, not with Pro or a single wish.
+      perEvent: invitation !== null,
     });
-  const invitation = draft.templateType === INVITATION_TEMPLATE ? draft.invitation : null;
   const { balance } = useWishBalance(isSignedIn ? (user?.uid ?? null) : null);
   // Say which of their wishes this card will use, from the server's own count; fall back to the plain
-  // free-card line for a guest or when the count could not be read.
-  const quotaNotice = isEditing
-    ? null
-    : (balance ? nextWishNotice(balance) : null) ??
-      freeQuotaNotice(cardsCreated, tier, user ? user.viaGoogleOrApple === true : true);
+  // free-card line for a guest or when the count could not be read. An invitation asks in its own sheet.
+  const quotaNotice =
+    isEditing || invitation
+      ? null
+      : (balance ? nextWishNotice(balance) : null) ??
+        freeQuotaNotice(cardsCreated, tier, user ? user.viaGoogleOrApple === true : true);
+  /** The pay-once-or-free-card ask for an invitation; null while it is not showing. */
+  const [passAsk, setPassAsk] = useState<InvitePassCopy | null>(null);
 
   useEffect(() => {
     trackEvent(AnalyticsEvents.previewOpened, {
@@ -167,6 +177,14 @@ export function PreviewScreen({ navigation }: Props) {
     navigation,
   ]);
 
+  useEffect(() => {
+    if (!eventPassRequired || isEditing) return;
+    reset();
+    void askForPass(false);
+    // askForPass reads the current invitation; running again for each render is not wanted.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eventPassRequired, isEditing, reset]);
+
   const goShareSuccess = (
     created: {
       shareUrl: string;
@@ -203,12 +221,45 @@ export function PreviewScreen({ navigation }: Props) {
     await openPaywall();
   };
 
+  /** Asks to pay once for the event, offering the free card too while it is there. */
+  const askForPass = async (freeLeft: boolean) => {
+    if (!invitation) return;
+    const eventTier = invitationTier(invitation);
+    const price = await eventPassPrice(eventTier);
+    trackEvent(AnalyticsEvents.eventPassOffered, { tier: eventTier, freeLeft });
+    setPassAsk(invitePassCopy({ invitation, price, freeLeft, today: new Date() }));
+  };
+
   const createLink = async () => {
     if (paywallRequired && !isEditing) {
       await showPlans();
       return;
     }
+    // A new invitation: a pass already bought for it is used without asking; otherwise ask once.
+    // Without the store (billing not set up) the server decides, which means the free card or a refusal.
+    if (invitation && !isEditing && isConfigured && !(await hasEventPass(invitationTier(invitation)))) {
+      const freeLeft = balance ? balance.free.left > 0 : cardsCreated < 1;
+      await askForPass(freeLeft);
+      return;
+    }
+    await finishLink();
+  };
 
+  const buyPass = async () => {
+    if (!invitation) return;
+    setPassAsk(null);
+    if (await buyEventPass(invitationTier(invitation))) {
+      await finishLink();
+    }
+  };
+
+  const chooseFreeCard = () => {
+    setPassAsk(null);
+    if (invitation) trackEvent(AnalyticsEvents.eventPassFreeChosen, { tier: invitationTier(invitation) });
+    void finishLink();
+  };
+
+  const finishLink = async () => {
     const result = await generate(draft);
     if (result) {
       const updated = Boolean(draft.editingCreationId);
@@ -239,7 +290,7 @@ export function PreviewScreen({ navigation }: Props) {
             ? 'This is what your guests will open'
             : 'This is what they’ll open'
       }
-      progress={invitation ? <InviteProgress stage="review" /> : <CreateProgress stage="preview" />}
+      progress={invitation ? <InviteProgress stage="review" invitation={invitation} /> : <CreateProgress stage="preview" />}
       onBack={() => navigation.goBack()}
     >
       {invitation ? null : <CreateNudge stage="preview" />}
@@ -299,13 +350,21 @@ export function PreviewScreen({ navigation }: Props) {
         signInApple={signInApple}
         onSeePlans={() => {
           reset();
-          void showPlans();
+          // An invitation is bought for its event, not with the plans.
+          void (invitation ? askForPass(false) : showPlans());
         }}
         onSignedIn={() => {
           reset();
-          void createLink();
+          // An invitation had already chosen the free card before the sign-in was asked for.
+          void (invitation ? finishLink() : createLink());
         }}
         onClose={reset}
+      />
+      <InvitePassSheet
+        copy={passAsk}
+        onBuy={buyPass}
+        onUseFree={chooseFreeCard}
+        onClose={() => setPassAsk(null)}
       />
     </Screen>
   );

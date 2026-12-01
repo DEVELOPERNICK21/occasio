@@ -23,6 +23,7 @@ import {
   trustLine,
 } from '../../src/features/onboarding/domain/onboardingFlow';
 import { canEnableAutoSend, personCapForTier } from '../../src/features/vault/domain/tierLimits';
+import { AUTO_SEND_LIVE } from '../../src/features/vault/domain/autoSendStatus';
 
 const AUDIENCES: Audience[] = ['mom', 'dad', 'partner', 'friend', 'family', 'someone_special'];
 const OCCASIONS: Occasion[] = ['birthday', 'anniversary'];
@@ -152,7 +153,13 @@ describe('onboarding funnel — claims match what the app enforces', () => {
     expect(canEnableAutoSend('free')).toBe(false);
     expect(canEnableAutoSend('personal')).toBe(true);
     expect(row('auto').free).toMatch(/not included/i);
-    expect(row('auto').pro).toMatch(/included/i);
+    // Until the Cloud Functions are deployed, the plan says it is coming rather than included.
+    expect(row('auto').pro).toBe(AUTO_SEND_LIVE ? 'Included' : 'Coming soon');
+    expect(trustLine('ready')).toBe(
+      AUTO_SEND_LIVE
+        ? 'Saving dates is free. Auto-send is part of Occasio Pro.'
+        : 'Saving dates is free. Auto-send is coming soon to Occasio Pro.',
+    );
   });
 
   it('does not repeat claims the product cannot keep', () => {

@@ -19,6 +19,11 @@ export type SceneContext = {
   hostLine: string;
   /** Every photo, the first being the portrait. */
   photos: string[];
+  /**
+   * Our drawing of the bride and groom, for a couple's invitation sent without a photo, so the page
+   * still has its picture where the portrait would be. Null when there are photos, or no couple.
+   */
+  defaultPhoto: string | null;
   /** The photos for the swipeable stack: the portrait comes last. */
   stackPhotos: string[];
   /** The events, or the day itself when none were listed. */

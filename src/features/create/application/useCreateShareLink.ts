@@ -10,8 +10,10 @@ import { CreationApiError } from '../data/types';
 import { shouldShowPaywall } from '../domain/quota';
 import {
   canGenerateShareLink,
+  draftToSend,
   framePhotosMessage,
   framePhotosShort,
+  needsPhotos,
 } from '../domain/creationRules';
 import type { SubscriptionTier } from '../../billing/domain/types';
 import type { ExtraWishAccess } from '../../billing/domain/types';
@@ -25,6 +27,8 @@ type State = {
   isLoading: boolean;
   error: string | null;
   paywallRequired: boolean;
+  /** An invitation sold per event: the server wants a pass for it (the free card is used or held back). */
+  eventPassRequired: boolean;
   /** Set when the server says the free card needs a Google or Apple account, instead of a payment. */
   freeCardBlocked: FreeCardBlock | null;
   result: CreateCreationResponse | null;
@@ -36,6 +40,7 @@ const initialState: State = {
   isLoading: false,
   error: null,
   paywallRequired: false,
+  eventPassRequired: false,
   freeCardBlocked: null,
   result: null,
   wasUpdated: false,
@@ -58,6 +63,11 @@ type Options = {
   resolveFreeCardsUsed?: () => Promise<number | null>;
   /** Photo slots of the chosen frame; the card cannot be shared with fewer photos. */
   photoSlots?: number | null;
+  /**
+   * An invitation, sold per event: no early paywall (Pro and single wishes do not pay for it), and a
+   * refusal from the server asks for an event pass instead of showing the plans.
+   */
+  perEvent?: boolean;
 };
 
 function freeCardBlockFor(error: unknown): FreeCardBlock | null {
@@ -74,6 +84,7 @@ export function useCreateShareLink(options: Options = {}) {
     resolveExtraWish,
     resolveFreeCardsUsed,
     photoSlots = null,
+    perEvent = false,
   } = options;
   const [state, setState] = useState<State>(initialState);
 
@@ -110,6 +121,7 @@ export function useCreateShareLink(options: Options = {}) {
 
       if (
         !isEdit &&
+        !perEvent &&
         shouldShowPaywall(used, tier, {
           bypassQuota: env.devRelaxedQuota,
         })
@@ -130,6 +142,7 @@ export function useCreateShareLink(options: Options = {}) {
         isLoading: true,
         error: null,
         paywallRequired: false,
+        eventPassRequired: false,
         freeCardBlocked: null,
         result: null,
         wasUpdated: false,
@@ -137,17 +150,20 @@ export function useCreateShareLink(options: Options = {}) {
 
       let uploadedPaths: string[] = [];
       try {
+        const sending = draftToSend(draft);
         const { photoRefs, mediaUrls } = await resolveCreationMedia(
-          draft.photoUris,
+          sending.photoUris,
+          needsPhotos(sending) ? 1 : 0,
         );
         uploadedPaths = photoRefs;
         const result = isEdit
-          ? await updateShareLink(editingId!, draft, photoRefs, mediaUrls)
-          : await createShareLink(draft, photoRefs, mediaUrls);
+          ? await updateShareLink(editingId!, sending, photoRefs, mediaUrls)
+          : await createShareLink(sending, photoRefs, mediaUrls);
         setState({
           isLoading: false,
           error: null,
           paywallRequired: false,
+          eventPassRequired: false,
           freeCardBlocked: null,
           result,
           wasUpdated: isEdit,
@@ -160,7 +176,8 @@ export function useCreateShareLink(options: Options = {}) {
           setState({
             isLoading: false,
             error: null,
-            paywallRequired: true,
+            paywallRequired: !perEvent,
+            eventPassRequired: perEvent,
             freeCardBlocked: null,
             result: null,
             wasUpdated: false,
@@ -174,6 +191,7 @@ export function useCreateShareLink(options: Options = {}) {
             isLoading: false,
             error: null,
             paywallRequired: false,
+            eventPassRequired: false,
             freeCardBlocked: blocked,
             result: null,
             wasUpdated: false,
@@ -186,6 +204,7 @@ export function useCreateShareLink(options: Options = {}) {
           isLoading: false,
           error: message,
           paywallRequired: false,
+          eventPassRequired: false,
           freeCardBlocked: null,
           result: null,
           wasUpdated: false,
@@ -193,7 +212,7 @@ export function useCreateShareLink(options: Options = {}) {
         return null;
       }
     },
-    [cardsCreated, tier, resolveExtraWish, resolveFreeCardsUsed, photoSlots],
+    [cardsCreated, tier, resolveExtraWish, resolveFreeCardsUsed, photoSlots, perEvent],
   );
 
   const reset = useCallback(() => {

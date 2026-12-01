@@ -25,6 +25,34 @@ uploaded and shared by exactly the same code.
 
 Every step after the first only needs what is required (names, day, venue); everything else is optional.
 
+**Answering, not filling in (1 Dec 2026).** The steps read as a short conversation with a reward for each answer:
+
+- **The card at the top** (`InviteLiveCard`) is the invitation in small, in the design's colours (`inviteArt` in
+  `tokens.ts`). Empty pieces are dashed slots ("Your names", "The day", "The venue") that fill in as the host types: the
+  names in the invitation's serif, the day with "In 84 days", the venue, a small picture for each event, the blessing
+  line at the top. Three flowers bloom as the names, day and venue go in ("2 of 3 in place", then "All in place"), and
+  each optional extra counts as a touch. Once the couple is named they ride in on the scooter (`std-couple`); a one-name
+  occasion gets Pip instead. A light tap of the phone marks each new piece, a firmer one the last of the three.
+- **One question at a time** (`InviteQuestion`, rules in `domain/inviteJourney.ts`): "Who is getting married?" (worded
+  for each occasion), then "Which day?", then "Where is it?" ("Which town or city?" for Save the date). The next opens
+  when the last is answered; Pip asks the waiting one and a tick replaces each number. A draft opened for editing shows
+  them all.
+- **The day is a calendar page** (`InviteDayTile`) and is picked on a month view on iPhone (`DateField` `calendar`).
+- **Extras are one tap** (`InviteTouch`): parents' names and the line under the names after the three questions, the
+  dress code on the plan.
+- **The plan is picked by picture:** each suggestion is a tile with the couple picture its page uses (Sangeet: dancing,
+  Haldi: cheering, Wedding: the mandap) or an icon for the other occasions; added events join a timeline with their
+  picture. Event day and time are compact chips ("Tue 23 Feb", "6:30 PM").
+- **Replies** keep their four optional questions in the same cards, each ticked when answered.
+- The pictures load from the website (`invitationArtUrl`), so the app carries none of them.
+- The three steps use `Screen keyboardAware`, so on iPhone the field being typed in can be scrolled above the keyboard.
+
+**Save the date is shorter (1 Dec 2026).** Its card shows only the names, the month with the day circled and the town, so
+the first step asks for the two names, the day and a "Town or city" (sent as `venueName`, with no address), and Next goes
+straight to Review: no plan, replies, blessing, parents' lines or photos, and the progress bar counts two steps. What was
+typed for another design before switching is not sent (`toInvitationPayload` blanks it; `draftToSend` drops photos and the
+note). The rules are `isSaveTheDate`, `inviteStages` and `needsPhotos` in the create domain.
+
 ## Where the code is
 
 Invitations live in the **create** feature, not a new one, because publishing is the same job as for a card and a second
@@ -53,7 +81,18 @@ match.
   same.
 - **The number is optional.** Without one, the invitation page shows no reply pass.
 - **Nothing a guest types is stored.** A reply is a WhatsApp message from the guest's phone to the host's number.
-- **Photos are required** (at least one), as for every card.
+- **Photos are optional (1 Dec 2026).** Without one, a couple's page shows our drawing of the bride and groom where the
+  first photo would be (the review shows it too), and any other occasion shows the initials. Save the date shows none and
+  is sent with none. The server accepts no photo for an invitation from 1 Dec 2026; an older server answers
+  "Add 1–5 photos", so the website goes out before an app build with this.
+- **Paid once per event (1 Dec 2026).** At "Create the link" a pass already bought is used without asking. Otherwise one
+  sheet offers the event (₹499 wedding, ₹299 engagement or anniversary, ₹99 anything else; the store's own price is
+  shown) and, while it is there, the free card, saying when a free link would stop working and whether that is before the
+  day. A paid invitation lasts a year and ends without "Make an invitation like this". Pro and single wishes do not pay
+  for invitations. Details in `docs-site/content/api-contracts.md`.
+- **Guests become hosts.** "Make an invitation like this" opens `/make` on the website with the same occasion and design,
+  and from there the app on that invitation (`occasio://invite/new?occasion=…&design=…`). An invitation already under way
+  is never replaced from a link.
 
 ## The three designs
 

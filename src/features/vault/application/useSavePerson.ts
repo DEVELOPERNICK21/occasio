@@ -3,6 +3,7 @@ import { AnalyticsEvents, trackEvent } from '../../../shared/analytics/events';
 import { createVaultPerson, newVaultPersonId } from '../data/relationshipRepository';
 import { VaultError, vaultSaveError } from '../data/vaultErrors';
 import { validatePersonDraft } from '../domain/personRules';
+import { AUTO_SEND_LIVE } from '../domain/autoSendStatus';
 import { canAddPerson, canEnableAutoSend } from '../domain/tierLimits';
 import type { SubscriptionTier } from '../../billing/domain/types';
 import type { PersonDraft, VaultPerson } from '../domain/types';
@@ -70,8 +71,9 @@ export function useSavePerson(options: Options) {
         return null;
       }
 
-      const wantsBirthday = arms.birthday && canEnableAutoSend(tier);
-      const wantsAnniversary = arms.anniversary && canEnableAutoSend(tier);
+      // Nothing is armed while auto-send is coming soon: it would promise a card that never goes.
+      const wantsBirthday = AUTO_SEND_LIVE && arms.birthday && canEnableAutoSend(tier);
+      const wantsAnniversary = AUTO_SEND_LIVE && arms.anniversary && canEnableAutoSend(tier);
       const validation = validatePersonDraft(draft, {
         autoSendBirthday: wantsBirthday,
         autoSendAnniversary: wantsAnniversary,
@@ -127,7 +129,7 @@ export function useSavePerson(options: Options) {
     ...state,
     save,
     clearError,
-    canEnableAutoSend: canEnableAutoSend(tier),
+    canEnableAutoSend: AUTO_SEND_LIVE && canEnableAutoSend(tier),
     personCapReached: !canAddPerson(currentCount, tier),
   };
 }

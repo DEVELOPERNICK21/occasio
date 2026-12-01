@@ -1,7 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { DateField } from '../../../../shared/ui/DateField';
-import { Field } from '../../../../shared/ui/Field';
 import { Screen } from '../../../../shared/ui/Screen';
 import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
 import { Text } from '../../../../shared/ui/Text';
@@ -21,13 +20,18 @@ import {
   shortDay,
 } from '../../domain/invitation';
 import { InviteInput } from '../components/InviteInput';
+import { InviteLiveCard } from '../components/InviteLiveCard';
 import { InviteProgress } from '../components/InviteProgress';
+import { InviteQuestion } from '../components/InviteQuestion';
 
 type Props = NativeStackScreenProps<InviteStackParamList, 'InviteReply'>;
 
 const NOTE_MAX = 280;
 
-/** Step three: where replies go, a line to open with, and a note for the guests. All of it is optional. */
+/**
+ * Step three: where replies go, a line to open with, and a note for the guests. All of it is optional,
+ * so every question is open at once; each gets a tick when answered and adds a touch to the card.
+ */
 export function InviteReplyScreen({ navigation }: Props) {
   const { draft, updateInvitation, setMessage } = useCreateDraftContext();
   const invitation = draft.invitation;
@@ -44,26 +48,42 @@ export function InviteReplyScreen({ navigation }: Props) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const lastDay = invitation.date ? new Date(`${invitation.date}T00:00:00`) : undefined;
+  const answered = {
+    phone: invitation.rsvpPhone.trim() !== '' && problem === null,
+    by: invitation.rsvpBy !== '',
+    opening: invitation.hostLine.trim() !== '' || invitation.blessing !== 'none',
+    note: draft.message.trim() !== '',
+  };
+  const asking = (Object.keys(answered) as Array<keyof typeof answered>).find((key) => !answered[key]) ?? null;
 
   return (
     <Screen
       title="Replies"
-      subtitle="How guests answer, and a word from you."
-      progress={<InviteProgress stage="reply" />}
+      subtitle="How guests answer, and a word from you. All optional."
+      progress={<InviteProgress stage="reply" invitation={invitation} />}
       onBack={() => navigation.goBack()}
+      keyboardAware
       headerAction={<ScreenHeaderAction label="Next" disabled={problem !== null} onPress={() => navigation.navigate('AddPhotos')} />}
     >
+      <InviteLiveCard invitation={invitation} note={draft.message} />
       <View style={styles.form}>
-        <Field
-          label="WhatsApp number for replies"
-          hint="Guests tap once to send you their answer. Leave it empty and the page shows no reply button."
+        <InviteQuestion
+          number={1}
+          question="Where should replies come?"
+          hint="Guests tap once to send you their answer on WhatsApp. Leave it empty and the page shows no reply button."
+          answered={answered.phone}
+          asking={asking === 'phone'}
         >
           <View style={styles.phoneRow}>
             <View style={styles.country}>
               <Text style={styles.plus}>+</Text>
               <InviteInput
                 value={invitation.rsvpCountry}
-                onChangeText={(text) => updateInvitation({ rsvpCountry: text.replace(/\D/g, '').slice(0, 4) })}
+                onChangeText={(text) =>
+                  updateInvitation({
+                    rsvpCountry: text.replace(/\D/g, '').slice(0, 4),
+                  })
+                }
                 keyboardType="number-pad"
                 maxLength={4}
                 accessibilityLabel="Country code"
@@ -72,16 +92,26 @@ export function InviteReplyScreen({ navigation }: Props) {
             </View>
             <InviteInput
               value={invitation.rsvpPhone}
-              onChangeText={(rsvpPhone) => updateInvitation({ rsvpPhone: rsvpPhone.replace(/[^\d\s]/g, '').slice(0, 16) })}
+              onChangeText={(rsvpPhone) =>
+                updateInvitation({
+                  rsvpPhone: rsvpPhone.replace(/[^\d\s]/g, '').slice(0, 16),
+                })
+              }
               keyboardType="phone-pad"
               placeholder="98765 43210"
               accessibilityLabel="WhatsApp number"
               style={styles.phoneInput}
             />
           </View>
-        </Field>
+        </InviteQuestion>
 
-        <Field label="Please reply by" hint="Optional. Guests see it above the reply.">
+        <InviteQuestion
+          number={2}
+          question="Reply by when?"
+          hint="Guests see it above the reply."
+          answered={answered.by}
+          asking={asking === 'by'}
+        >
           <DateField
             value={isoToFieldDate(invitation.rsvpBy)}
             display={shortDay(invitation.rsvpBy)}
@@ -91,62 +121,74 @@ export function InviteReplyScreen({ navigation }: Props) {
             minimumDate={today}
             maximumDate={lastDay && lastDay >= today ? lastDay : undefined}
           />
-        </Field>
+        </InviteQuestion>
 
-        <Field label="Line above the names" hint={`Optional. Without one the page says “${defaultHostLine(invitation.occasion)}”.`}>
+        <InviteQuestion
+          number={3}
+          question="How should it open?"
+          hint={`The line above the names, where family names go. Without one the page says “${defaultHostLine(invitation.occasion)}”.`}
+          answered={answered.opening}
+          asking={asking === 'opening'}
+        >
           <InviteInput
             value={invitation.hostLine}
             onChangeText={(hostLine) => updateInvitation({ hostLine })}
             placeholder={defaultHostLine(invitation.occasion)}
+            accessibilityLabel="Line above the names"
             maxLength={INVITATION_LIMITS.hostLine}
           />
-        </Field>
 
-        {info.offersBlessing ? (
-          <View style={styles.toggleRow}>
-            <View style={styles.toggleCopy}>
-              <Text style={styles.toggleTitle}>Begin with a blessing</Text>
-              <Text style={styles.toggleHint}>
-                A small Ganesha and the line you choose head the page and each part of it, with the Ganesh verse.
-              </Text>
+          {info.offersBlessing ? (
+            <View style={styles.toggleRow}>
+              <View style={styles.toggleCopy}>
+                <Text style={styles.toggleTitle}>Begin with a blessing</Text>
+                <Text style={styles.toggleHint}>
+                  A small Ganesha and the line you choose head the page and each part of it, with the Ganesh verse.
+                </Text>
+              </View>
+              <Toggle
+                value={invitation.blessing !== 'none'}
+                onValueChange={(on) => updateInvitation({ blessing: on ? 'ganesh' : 'none' })}
+              />
             </View>
-            <Toggle
-              value={invitation.blessing !== 'none'}
-              onValueChange={(on) => updateInvitation({ blessing: on ? 'ganesh' : 'none' })}
-            />
-          </View>
-        ) : null}
-        {info.offersBlessing && invitation.blessing !== 'none' ? (
-          <View style={styles.lines} accessibilityRole="radiogroup" accessibilityLabel="The line to open with">
-            {INVOCATION_CHOICES.map((choice) => {
-              const selected = invitation.blessing === choice;
-              return (
-                <Pressable
-                  key={choice}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  onPress={() => updateInvitation({ blessing: choice })}
-                  style={({ pressed }) => [styles.line, selected && styles.lineOn, pressed && styles.pressed]}
-                >
-                  <Text style={styles.lineText}>{INVOCATION_LINES[choice]}</Text>
-                  <View style={[styles.radio, selected && styles.radioOn]}>
-                    {selected ? <View style={styles.radioDot} /> : null}
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
+          ) : null}
+          {info.offersBlessing && invitation.blessing !== 'none' ? (
+            <View style={styles.lines} accessibilityRole="radiogroup" accessibilityLabel="The line to open with">
+              {INVOCATION_CHOICES.map((choice) => {
+                const selected = invitation.blessing === choice;
+                return (
+                  <Pressable
+                    key={choice}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    onPress={() => updateInvitation({ blessing: choice })}
+                    style={({ pressed }) => [styles.line, selected && styles.lineOn, pressed && styles.pressed]}
+                  >
+                    <Text style={styles.lineText}>{INVOCATION_LINES[choice]}</Text>
+                    <View style={[styles.radio, selected && styles.radioOn]}>{selected ? <View style={styles.radioDot} /> : null}</View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+        </InviteQuestion>
 
-        <Field label="A note for your guests" hint={`${draft.message.length}/${NOTE_MAX} characters. Optional.`}>
+        <InviteQuestion
+          number={4}
+          question="A word for your guests"
+          hint={`${draft.message.length}/${NOTE_MAX} characters.`}
+          answered={answered.note}
+          asking={asking === 'note'}
+        >
           <InviteInput
             value={draft.message}
             onChangeText={(text) => setMessage(text.slice(0, NOTE_MAX))}
             placeholder="We would be honoured to have you with us."
+            accessibilityLabel="A note for your guests"
             multiline
             style={styles.note}
           />
-        </Field>
+        </InviteQuestion>
       </View>
       {problem ? <Text style={styles.problem}>{problem}</Text> : null}
     </Screen>

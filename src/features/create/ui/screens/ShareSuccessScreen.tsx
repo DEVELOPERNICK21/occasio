@@ -11,6 +11,7 @@ import { useWishBalance } from '../../../billing/application/useWishBalance';
 import { useHistory, useQueueGuestHistory, useRecordHistory } from '../../../history/application/useHistory';
 import { useLinkCreationToPerson } from '../../../vault/application/useLinkCreationToPerson';
 import { useVaultPeople } from '../../../vault/application/useVaultPeople';
+import { AUTO_SEND_LIVE } from '../../../vault/domain/autoSendStatus';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import { useTemplateCatalog } from '../../application/useTemplateCatalog';
 import { shareMessage, storyCaption } from '../../domain/shareLink';
@@ -285,12 +286,15 @@ export function ShareSuccessScreen({ navigation, route }: Props) {
           Keep {draft.recipientName.trim() || 'their'} date and send again next year.
         </Text>
         <Button label="Save to Vault" variant="secondary" onPress={handleSaveToVault} />
-        <Button
-          label="Save for auto-send"
-          variant="secondary"
-          loading={isLinking}
-          onPress={handleSaveForAutoSend}
-        />
+        {/* Hidden while auto-send is coming soon: the card would be saved for something that never goes. */}
+        {AUTO_SEND_LIVE ? (
+          <Button
+            label="Save for auto-send"
+            variant="secondary"
+            loading={isLinking}
+            onPress={handleSaveForAutoSend}
+          />
+        ) : null}
         {linkError ? <Text style={styles.nudgeError}>{linkError}</Text> : null}
       </View>
 

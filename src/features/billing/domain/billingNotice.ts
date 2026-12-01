@@ -22,7 +22,7 @@ export type BillingErrorCode =
   | 'NOTHING_TO_RESTORE';
 
 /** What was being bought, so the words can say what will happen. */
-export type BillingSubject = 'pro' | 'wish' | 'other';
+export type BillingSubject = 'pro' | 'wish' | 'event' | 'other';
 
 /** `pending` is not a failure: the store is still working. `info` needs nothing from the person. */
 export type BillingNoticeTone = 'pending' | 'problem' | 'info';
@@ -78,7 +78,9 @@ function pending({ platform, subject = 'other', rechecked }: Context): BillingNo
       ? 'Occasio Pro switches on by itself once it goes through, so you can close this and keep using Occasio.'
       : subject === 'wish'
         ? 'Your extra wish is ready as soon as it goes through. Then come back and tap Create the link.'
-        : 'It switches on by itself once it goes through.';
+        : subject === 'event'
+          ? 'Your invitation is paid for as soon as it goes through. Then come back and tap Create the link.'
+          : 'It switches on by itself once it goes through.';
   return {
     code: 'PENDING',
     tone: 'pending',

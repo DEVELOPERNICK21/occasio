@@ -104,6 +104,22 @@ export const frameArt = {
 } as const;
 
 /**
+ * The little invitation card that fills in while a host answers the steps, one palette per design
+ * (and `party` for the occasions with one look). They echo the web pages' colours: artwork, so they
+ * are not part of design-tokens.json.
+ */
+export const inviteArt = {
+  regal: { paper: '#FBF3E4', ink: '#7A1E2C', accent: '#C99B3F', soft: '#F6E3C2' },
+  sage: { paper: '#F2F6EF', ink: '#2F4F43', accent: '#B8963E', soft: '#DCEBE4' },
+  palace: { paper: '#FBF0F3', ink: '#5E2A4C', accent: '#C8A15A', soft: '#F3D6E0' },
+  mandir: { paper: '#FFF5E8', ink: '#6B1F1F', accent: '#D98A2B', soft: '#F8DDB8' },
+  calendar: { paper: '#FDF1E7', ink: '#8E3B46', accent: '#C76F6A', soft: '#DCEADF' },
+  party: { paper: '#FFF8EF', ink: '#2A2220', accent: '#E8615D', soft: '#FDEBD0' },
+} as const;
+
+export type InviteArtPalette = (typeof inviteArt)[keyof typeof inviteArt];
+
+/**
  * Pip, the Occasio mascot. These are artwork colours (the same orange body the
  * recipient web page uses for the birthday moment), not UI colours, so they
  * live here and are not part of design-tokens.json.

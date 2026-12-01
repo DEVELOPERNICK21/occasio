@@ -4,6 +4,8 @@
  * is, and what to do next, so earning one leads to making the next card.
  */
 
+import { AUTO_SEND_LIVE } from '../../vault/domain/autoSendStatus';
+
 export type WishLevel = {
   level: number;
   title: string;
@@ -206,7 +208,7 @@ const SPECS: readonly BadgeSpec[] = [
     need: 1,
     have: (t) => t.armedAutoSend,
     description: 'Auto-send is armed. Their day is covered.',
-    hint: () => 'Arm auto-send for someone in your Vault.',
+    hint: () => (AUTO_SEND_LIVE ? 'Arm auto-send for someone in your Vault.' : 'Coming soon, with auto-send.'),
     pip: { mood: 'hopeful', line: () => 'I will have their card ready on the day. You just say yes.' },
     next: 'create',
   },

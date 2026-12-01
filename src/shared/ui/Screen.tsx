@@ -24,6 +24,11 @@ type Props = {
   scroll?: boolean;
   /** Progress through a multi-screen flow, shown above the title. */
   progress?: ReactNode;
+  /**
+   * A form further down the page: on iPhone the scroll area makes room for the keyboard, so the field
+   * being typed in can be scrolled into view, and dragging the page down puts the keyboard away.
+   */
+  keyboardAware?: boolean;
 };
 
 /** Room for sticky footer CTA above the floating tab bar. */
@@ -41,6 +46,7 @@ export function Screen({
   scrollRef,
   scroll = true,
   progress,
+  keyboardAware = false,
 }: Props) {
   const insets = useSafeAreaInsets();
   const scrollBottomPadding = spacing.xl + (footer ? FOOTER_SCROLL_RESERVE : 0);
@@ -82,6 +88,8 @@ export function Screen({
           contentContainerStyle={scrollContentStyle}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={keyboardAware}
+          keyboardDismissMode={keyboardAware ? 'interactive' : 'none'}
         >
           {children}
         </ScrollView>

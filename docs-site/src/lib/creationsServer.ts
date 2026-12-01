@@ -4,7 +4,12 @@ import { normalizeBalloonLine } from '@/lib/experience/splitRevealLine';
 import {
   type AllowanceUserDoc,
   type BillingState,
+  type SpentAllowance,
+  NO_EVENT_PASSES,
   decideCreateAllowance,
+  eventPassToSpend,
+  eventPassesUsed,
+  eventTierFor,
   fetchBillingState,
   freeCardsUsed,
   linkTtlDaysFor,
@@ -63,6 +68,11 @@ export type CreateCreationInput = {
   passcodeHint?: string;
   /** An invitation's details. Required for `invitation`, ignored for every other type. */
   invitation?: Invitation;
+  /**
+   * Sent by app builds that sell invitations per event: the invitation is paid with an event pass or
+   * the free card, never with Pro or a single wish. Older builds leave it out and keep the old rule.
+   */
+  payPerEvent?: boolean;
 };
 
 const MAX_REASONS = 5;
@@ -109,7 +119,7 @@ async function uniqueShareSlug(db: Firestore): Promise<string> {
 
 function computeExpiresAt(
   createdAt: Date,
-  allowance: 'free' | 'pro' | 'credit',
+  allowance: SpentAllowance,
   relaxed: boolean,
 ): Date {
   const days = relaxed ? LINK_TTL_DAYS_DEV : linkTtlDaysFor(allowance);
@@ -175,15 +185,18 @@ export function validateCreateInput(body: unknown): CreateCreationInput {
   if (message.length > MAX_MESSAGE_CHARS) {
     throw new ApiRouteError(400, 'VALIDATION_ERROR', 'Message is too long');
   }
+  // An invitation may come with no photo: the page shows our drawing of the couple, or the initials,
+  // instead (Save the date shows none at all). Every other card needs at least one.
+  const fewestPhotos = invitation ? 0 : 1;
   if (
     !Array.isArray(photoRefs) ||
-    photoRefs.length < 1 ||
+    photoRefs.length < fewestPhotos ||
     photoRefs.length > MAX_PHOTOS
   ) {
     throw new ApiRouteError(
       400,
       'VALIDATION_ERROR',
-      `Add 1–${MAX_PHOTOS} photos`,
+      fewestPhotos === 0 ? `Add up to ${MAX_PHOTOS} photos` : `Add 1–${MAX_PHOTOS} photos`,
     );
   }
   if (!Array.isArray(mediaUrls)) {
@@ -247,6 +260,7 @@ export function validateCreateInput(body: unknown): CreateCreationInput {
     ...(passcode !== undefined ? { passcode } : {}),
     ...(passcodeHint ? { passcodeHint } : {}),
     ...(invitation ? { invitation } : {}),
+    ...(invitation && input.payPerEvent === true ? { payPerEvent: true } : {}),
     devMode,
   };
 }
@@ -310,6 +324,10 @@ export async function createCreation(
   const shareBase =
     process.env.OCCASIO_SHARE_BASE ?? 'https://occasio-greetings.vercel.app';
 
+  // An invitation sold per event is paid with a pass of its size, or the free card.
+  const eventTier =
+    input.payPerEvent === true && input.invitation ? eventTierFor(input.invitation.occasion) : undefined;
+
   const userRef = db.collection('users').doc(uid);
   const ref = db.collection('creations').doc();
   const cardFields = {
@@ -340,8 +358,10 @@ export async function createCreation(
   };
 
   let billing: BillingState | null = null;
+  // RevenueCat could not be asked; an invitation then falls back to the free card if it is there.
+  let billingFailed = false;
   let expiresAt = createdAt;
-  let spent: 'free' | 'pro' | 'credit' = 'free';
+  let spent: SpentAllowance = 'free';
   // True when this person still has a free card but may not spend it yet (not verified).
   let freeHeldBack = false;
   for (;;) {
@@ -356,7 +376,7 @@ export async function createCreation(
       const rules = applyFreeRules(doc, eligibility, claimedElsewhere);
       freeHeldBack = rules.freeHeldBack;
       const seen = rules.seen;
-      const decided = relaxed || tester ? 'pro' : decideCreateAllowance(seen, nowMs, billing);
+      const decided = relaxed || tester ? 'pro' : decideCreateAllowance(seen, nowMs, billing, eventTier);
       if (decided === 'needs_billing' || decided === 'none') {
         return decided;
       }
@@ -374,12 +394,21 @@ export async function createCreation(
           );
         } else if (decided === 'credit') {
           tx.set(userRef, { wishCreditsUsed: wishCreditsUsed(doc) + 1 }, { merge: true });
+        } else if (decided === 'event' && eventTier) {
+          const used = eventPassesUsed(doc);
+          const pass = eventPassToSpend(eventTier, billing?.eventPasses ?? NO_EVENT_PASSES, used) ?? eventTier;
+          tx.set(userRef, { eventPassesUsed: { [pass]: used[pass] + 1 } }, { merge: true });
         }
       }
       // The plan decides how long the link lives: Pro 365 days, everything else 30.
       spent = decided;
       expiresAt = computeExpiresAt(createdAt, decided, relaxed);
-      tx.set(ref, { ...cardFields, expiresAt: Timestamp.fromDate(expiresAt) });
+      // A bought invitation ends without the "Make an invitation like this" line.
+      tx.set(ref, {
+        ...cardFields,
+        watermarked: decided !== 'event',
+        expiresAt: Timestamp.fromDate(expiresAt),
+      });
       // The owner's History row is written with the card, so History is right even
       // when the app's own save fails. The app may still write it; same id, same data.
       tx.set(db.collection('user_creations').doc(ref.id), {
@@ -403,10 +432,15 @@ export async function createCreation(
       if (refusal) {
         throw new ApiRouteError(refusal.status, refusal.code, refusal.message);
       }
+      if (billingFailed) {
+        throw new ApiRouteError(503, 'INTERNAL', 'Could not check your plan. Try again.');
+      }
       throw new ApiRouteError(
         402,
         'QUOTA_EXCEEDED',
-        'No cards left on your plan. Buy one more wish to continue.',
+        eventTier
+          ? 'This invitation is paid once for the event. Buy it to create the link.'
+          : 'No cards left on your plan. Buy one more wish to continue.',
       );
     }
     if (allowance !== 'needs_billing') {
@@ -416,6 +450,12 @@ export async function createCreation(
       billing = await fetchBillingState(uid);
     } catch (error) {
       console.error('[createCreation] billing check failed', error);
+      if (eventTier && !billingFailed) {
+        // Asked before the free card for an invitation: carry on as if nothing was bought.
+        billingFailed = true;
+        billing = { proActive: false, creditsPurchased: 0, eventPasses: NO_EVENT_PASSES };
+        continue;
+      }
       const refusal = heldBackRefusal(freeHeldBack, eligibility);
       if (refusal) {
         throw new ApiRouteError(refusal.status, refusal.code, refusal.message);
@@ -447,7 +487,8 @@ export async function createCreation(
     shareSlug,
     shareUrl: `${shareBase}/c/${shareSlug}`,
     expiresAt: expiresAt.toISOString(),
-    watermarked: true,
+    // Set inside the transaction above, which TypeScript does not follow.
+    watermarked: (spent as SpentAllowance) !== 'event',
   };
 }
 
@@ -518,6 +559,7 @@ function cardFromDoc(
           )
         : [],
       invitation: doc.templateType === INVITATION_TEMPLATE ? invitationFromStored(doc.invitation) : null,
+      watermarked: doc.watermarked !== false,
   };
 }
 
@@ -585,7 +627,7 @@ export async function unlockCardBySlug(
   return { status: 'wrong', attemptsLeft: UNLOCK_MAX_FAILS - fails };
 }
 
-export const CARD_EVENT_TYPES = ['opened', 'finished', 'replayed', 'cta', 'story_share'] as const;
+export const CARD_EVENT_TYPES = ['opened', 'finished', 'replayed', 'cta', 'story_share', 'store'] as const;
 export type CardEventType = (typeof CARD_EVENT_TYPES)[number];
 
 /** Anonymous funnel counters (opened → finished → replayed → story_share / cta) for growth metrics. */
@@ -603,10 +645,37 @@ export async function recordCardEvent(
     .get();
   if (snapshot.empty) return false;
 
-  await snapshot.docs[0]!.ref.update({
+  const card = snapshot.docs[0]!;
+  const firstOpen = type === 'opened' && !card.data().firstOpenedAt;
+  const now = Timestamp.now();
+  await card.ref.update({
     [`stats.${type}`]: FieldValue.increment(1),
+    ...(firstOpen ? { firstOpenedAt: now } : {}),
   });
+  if (type === 'opened') {
+    // The sender's History row (same id as the card) shows when it was first opened and how often.
+    await tellSender(db, card.id, {
+      opens: FieldValue.increment(1),
+      ...(firstOpen ? { firstOpenedAt: now } : {}),
+    });
+  }
   return true;
+}
+
+/**
+ * Writes what the sender may know (opened, hearts) onto their History row, which only they can read.
+ * Never recreates a row the sender deleted: `update` fails on a missing document, and that is fine.
+ */
+async function tellSender(
+  db: Firestore,
+  creationId: string,
+  fields: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await db.collection('user_creations').doc(creationId).update(fields);
+  } catch {
+    // No History row (deleted, or never written): nothing to tell.
+  }
 }
 
 export async function getCardBySlug(slug: string): Promise<RecipientCard | null> {
@@ -939,5 +1008,6 @@ export async function recordCardReaction(slug: string): Promise<number | null> {
   }
 
   await doc.ref.update({ reactionCount: FieldValue.increment(1) });
+  await tellSender(db, doc.id, { hearts: FieldValue.increment(1), lastHeartAt: Timestamp.now() });
   return ((doc.data().reactionCount as number | undefined) ?? 0) + 1;
 }

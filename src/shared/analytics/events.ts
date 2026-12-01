@@ -79,6 +79,9 @@ export const AnalyticsEvents = {
   subscribeFailed: 'subscribe_failed',
   restoreSuccess: 'restore_success',
   wishCreditUsed: 'wish_credit_used',
+  eventPassOffered: 'event_pass_offered',
+  eventPassBought: 'event_pass_bought',
+  eventPassFreeChosen: 'event_pass_free_chosen',
   appleSignInStarted: 'apple_sign_in_started',
   appleSignInFailed: 'apple_sign_in_failed',
 } as const;

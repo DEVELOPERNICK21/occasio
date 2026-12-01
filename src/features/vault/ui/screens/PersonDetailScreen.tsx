@@ -18,6 +18,7 @@ import {
   daysUntilPersonDate,
   formatPersonDate,
 } from '../../domain/personRules';
+import { AUTO_SEND_LIVE, AUTO_SEND_SOON_NOTE } from '../../domain/autoSendStatus';
 import { relationshipLabel } from '../../domain/relationshipTypes';
 import type { AutoSendPack, OccasionType } from '../../domain/types';
 import { AddPersonAutoSendCard } from '../components/AddPersonAutoSendCard';
@@ -167,7 +168,7 @@ export function PersonDetailScreen({ navigation, route }: Props) {
           label="WhatsApp"
           value={
             person.whatsapp
-              ? person.whatsappConsent
+              ? person.whatsappConsent || !AUTO_SEND_LIVE
                 ? person.whatsapp
                 : `${person.whatsapp} (not confirmed, we will not send to it)`
               : 'Not set'
@@ -177,7 +178,7 @@ export function PersonDetailScreen({ navigation, route }: Props) {
           label="Email"
           value={
             person.email
-              ? person.emailConsent
+              ? person.emailConsent || !AUTO_SEND_LIVE
                 ? person.email
                 : `${person.email} (not confirmed, we will not email it)`
               : 'Not set'
@@ -194,10 +195,13 @@ export function PersonDetailScreen({ navigation, route }: Props) {
           }
           onToggle={() => handleArmToggle('birthday', person.autoSendBirthday)}
           body={
-            autoSendAllowed
-              ? undefined
-              : 'Occasio Pro unlocks auto-send arming. Upgrade in Account.'
+            !AUTO_SEND_LIVE
+              ? AUTO_SEND_SOON_NOTE
+              : autoSendAllowed
+                ? undefined
+                : 'Occasio Pro unlocks auto-send arming. Upgrade in Account.'
           }
+          soon={!AUTO_SEND_LIVE}
         />
         <AddPersonAutoSendCard
           title="Arm anniversary auto-send"
@@ -207,25 +211,31 @@ export function PersonDetailScreen({ navigation, route }: Props) {
           }
           onToggle={() => handleArmToggle('anniversary', person.autoSendAnniversary)}
           body={
-            autoSendAllowed
-              ? undefined
-              : 'Occasio Pro unlocks auto-send arming. Upgrade in Account.'
+            !AUTO_SEND_LIVE
+              ? AUTO_SEND_SOON_NOTE
+              : autoSendAllowed
+                ? undefined
+                : 'Occasio Pro unlocks auto-send arming. Upgrade in Account.'
           }
+          soon={!AUTO_SEND_LIVE}
         />
       </View>
 
-      <AutoSendPackCard
-        pack={person.pack}
-        lastCreationId={person.lastCreationId}
-        editing={editingPack}
-        message={packMessage}
-        onChangeMessage={setPackMessage}
-      />
+      {/* The card and message auto-send will use: there is nothing to set up until it is live. */}
+      {AUTO_SEND_LIVE ? (
+        <AutoSendPackCard
+          pack={person.pack}
+          lastCreationId={person.lastCreationId}
+          editing={editingPack}
+          message={packMessage}
+          onChangeMessage={setPackMessage}
+        />
+      ) : null}
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <ScreenActions>
-        {editingPack ? (
+        {!AUTO_SEND_LIVE ? null : editingPack ? (
           <Button
             label="Save pack"
             onPress={() => void handleSavePack()}

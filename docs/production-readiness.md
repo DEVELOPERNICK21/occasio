@@ -46,6 +46,12 @@ RNDateTimePicker (recently added) against New Architecture codegen.
 
 ### Copy that is currently untrue until #1 is done
 
+**Update 1 Dec 2026:** the app now shows auto-send and delivery on WhatsApp or by email as **coming soon**, from one switch,
+`AUTO_SEND_LIVE` in `src/features/vault/domain/autoSendStatus.ts`. While it is `false`, nothing can be armed, the
+consent switches cannot be turned on, "Save for auto-send" is hidden, the onboarding plan table says "Coming soon", and the
+website's description no longer says wishes are sent automatically. Set it to `true` in the release that deploys the
+Functions. Still to check by hand: the RevenueCat paywall template (dashboard) and the live store listings.
+
 * Onboarding step 4/5 and the Pro compare table: "Auto-send, with your approval — Included".
 * Store listing drafts (`store-assets/listing/*`): the "Never miss a date" section.
 * Privacy policy: "Deletion starts immediately" (in-app), "card media … deleted after expiry", "Firebase … crash

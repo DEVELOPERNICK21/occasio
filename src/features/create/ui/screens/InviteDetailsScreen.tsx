@@ -1,10 +1,13 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { DateField } from '../../../../shared/ui/DateField';
 import { Field } from '../../../../shared/ui/Field';
 import { Screen } from '../../../../shared/ui/Screen';
 import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
 import { Text } from '../../../../shared/ui/Text';
+import type { TextInputHandle } from '../../../../shared/ui/TextInput';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import type { InviteStackParamList } from '../../../../shared/navigation/types';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
@@ -14,20 +17,31 @@ import {
   OCCASION_INFO,
   detailsProblem,
   fieldDateToIso,
+  isSaveTheDate,
   isoToFieldDate,
   offersDesigns,
   shortDay,
+  type InvitationDraft,
 } from '../../domain/invitation';
+import { isAnswered, openQuestions, placeQuestion, whoQuestion } from '../../domain/inviteJourney';
+import { InviteDayTile } from '../components/InviteDayTile';
 import { InviteExampleLink } from '../components/InviteExampleLink';
 import { InviteInput } from '../components/InviteInput';
+import { InviteLiveCard } from '../components/InviteLiveCard';
 import { InviteProgress } from '../components/InviteProgress';
+import { InviteQuestion } from '../components/InviteQuestion';
+import { InviteTouchChip, InviteTouchRow, InviteTouches } from '../components/InviteTouch';
 
 type Props = NativeStackScreenProps<InviteStackParamList, 'InviteDetails'>;
 
 /** Either way round: the page never assumes which of the couple is named first. */
 const PARENTS_PLACEHOLDER = 'Son of / Daughter of …';
 
-/** Step one: who it is for, which day and where. Everything else is optional. */
+/**
+ * Step one, as three questions that open one after another: who it is for, which day, and where.
+ * The invitation at the top fills in as they are answered. The optional extras come after, one tap
+ * each. Save the date asks for the names, the day and the town only, and goes straight to the review.
+ */
 export function InviteDetailsScreen({ navigation }: Props) {
   const { draft, updateInvitation } = useCreateDraftContext();
   const invitation = draft.invitation;
@@ -35,25 +49,62 @@ export function InviteDetailsScreen({ navigation }: Props) {
     // Nothing started (for example the draft was cleared): back to the choice of occasion.
     return <MissingInvitation onBack={() => navigation.navigate('InviteHome')} />;
   }
+  return (
+    <DetailsQuestions
+      invitation={invitation}
+      note={draft.message}
+      update={updateInvitation}
+      onBack={() => navigation.goBack()}
+      onDesign={() => navigation.navigate('InviteDesign')}
+      onNext={() => navigation.navigate(isSaveTheDate(invitation) ? 'Preview' : 'InvitePlan')}
+    />
+  );
+}
 
+type QuestionsProps = {
+  invitation: InvitationDraft;
+  note: string;
+  update: (patch: Partial<InvitationDraft>) => void;
+  onBack: () => void;
+  onDesign: () => void;
+  onNext: () => void;
+};
+
+function DetailsQuestions({ invitation, note, update, onBack, onDesign, onNext }: QuestionsProps) {
   const info = OCCASION_INFO[invitation.occasion];
   const problem = detailsProblem(invitation);
+  // Save the date shows only the names, the day and the town, so it asks for nothing else.
+  const brief = isSaveTheDate(invitation);
+  const open = openQuestions(invitation);
+  const asking = open.find((question) => !isAnswered(invitation, question)) ?? null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const secondName = useRef<TextInputHandle>(null);
+
+  // The extras stay folded away until asked for, unless the host has already written one.
+  const [parents, setParents] = useState(Boolean(invitation.parentsOne || invitation.parentsTwo));
+  const [tagline, setTagline] = useState(Boolean(invitation.tagline));
+  const offerParents = info.couple && !brief && !parents;
+  const offerTagline = !brief && !tagline;
 
   return (
     <Screen
-      title={`${info.label} invitation`}
-      subtitle="Who it is for, which day and where."
-      progress={<InviteProgress stage="day" />}
-      onBack={() => navigation.goBack()}
-      headerAction={<ScreenHeaderAction label="Next" disabled={problem !== null} onPress={() => navigation.navigate('InvitePlan')} />}
+      title={brief ? `${info.label}: save the date` : `${info.label} invitation`}
+      subtitle={
+        brief
+          ? 'Just the names, the day and the town. The full invitation can follow nearer the time.'
+          : 'Three questions. Your invitation fills in as you answer.'
+      }
+      progress={<InviteProgress stage="day" invitation={invitation} />}
+      onBack={onBack}
+      keyboardAware
+      headerAction={<ScreenHeaderAction label="Next" disabled={problem !== null} onPress={onNext} />}
     >
       {offersDesigns(invitation.occasion) ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Design: ${DESIGN_INFO[invitation.design].label}. Change`}
-          onPress={() => navigation.navigate('InviteDesign')}
+          onPress={onDesign}
           style={({ pressed }) => [styles.design, pressed && styles.pressed]}
         >
           <Text style={styles.designLabel}>Design</Text>
@@ -61,87 +112,154 @@ export function InviteDetailsScreen({ navigation }: Props) {
           <Text style={styles.designChange}>Change</Text>
         </Pressable>
       ) : null}
+
+      <InviteLiveCard invitation={invitation} note={note} />
       <InviteExampleLink occasion={invitation.occasion} design={invitation.design} />
-      <View style={styles.form}>
-        <Field label={info.nameLabel}>
+
+      <View style={styles.questions}>
+        <InviteQuestion
+          number={1}
+          question={whoQuestion(invitation.occasion)}
+          answered={isAnswered(invitation, 'names')}
+          asking={asking === 'names'}
+        >
           <InviteInput
             value={invitation.nameOne}
-            onChangeText={(nameOne) => updateInvitation({ nameOne })}
+            onChangeText={(nameOne) => update({ nameOne })}
             placeholder={info.namePlaceholder}
+            accessibilityLabel={info.nameLabel}
             autoCapitalize="words"
             maxLength={INVITATION_LIMITS.name}
+            returnKeyType={info.couple ? 'next' : 'done'}
+            onSubmitEditing={() => secondName.current?.focus()}
+            submitBehavior={info.couple ? 'submit' : 'blurAndSubmit'}
           />
-        </Field>
-        {info.couple ? (
-          <Field label="Line under this name" hint="Optional. As the family writes it.">
-            <InviteInput
-              value={invitation.parentsOne}
-              onChangeText={(parentsOne) => updateInvitation({ parentsOne })}
-              placeholder={PARENTS_PLACEHOLDER}
-              accessibilityLabel={`Line under ${invitation.nameOne.trim() || 'the first name'}`}
-              maxLength={INVITATION_LIMITS.parents}
+          {info.couple ? (
+            <>
+              <Text style={styles.and}>&amp;</Text>
+              <InviteInput
+                ref={secondName}
+                value={invitation.nameTwo}
+                onChangeText={(nameTwo) => update({ nameTwo })}
+                placeholder={info.nameTwoPlaceholder}
+                accessibilityLabel={info.nameTwoLabel}
+                autoCapitalize="words"
+                maxLength={INVITATION_LIMITS.name}
+                returnKeyType="done"
+              />
+            </>
+          ) : null}
+        </InviteQuestion>
+
+        {open.includes('day') ? (
+          <InviteQuestion number={2} question="Which day?" answered={isAnswered(invitation, 'day')} asking={asking === 'day'}>
+            <DateField
+              value={isoToFieldDate(invitation.date)}
+              display={shortDay(invitation.date)}
+              onChangeText={(text) => update({ date: fieldDateToIso(text) })}
+              placeholder="Pick the day"
+              accessibilityLabel="Pick the day"
+              minimumDate={today}
+              calendar
+              trigger={<InviteDayTile iso={invitation.date} />}
             />
-          </Field>
+          </InviteQuestion>
         ) : null}
-        {info.couple ? (
-          <Field label={info.nameTwoLabel}>
-            <InviteInput
-              value={invitation.nameTwo}
-              onChangeText={(nameTwo) => updateInvitation({ nameTwo })}
-              placeholder={info.nameTwoPlaceholder}
-              autoCapitalize="words"
-              maxLength={INVITATION_LIMITS.name}
-            />
-          </Field>
+
+        {open.includes('place') ? (
+          <InviteQuestion
+            number={3}
+            question={placeQuestion(invitation)}
+            hint={brief ? 'Shown under the date.' : 'Guests get an Open in Maps button built from these.'}
+            answered={isAnswered(invitation, 'place')}
+            asking={asking === 'place'}
+          >
+            {brief ? (
+              // The town is kept as the venue, which is what the calendar entry and the server read.
+              <InviteInput
+                value={invitation.venueName}
+                onChangeText={(venueName) => update({ venueName })}
+                placeholder="Jaipur"
+                accessibilityLabel="Town or city"
+                autoCapitalize="words"
+                maxLength={INVITATION_LIMITS.venue}
+              />
+            ) : (
+              <>
+                <InviteInput
+                  value={invitation.venueName}
+                  onChangeText={(venueName) => update({ venueName })}
+                  placeholder="The Grand Courtyard"
+                  accessibilityLabel="Venue"
+                  autoCapitalize="words"
+                  maxLength={INVITATION_LIMITS.venue}
+                />
+                <InviteInput
+                  value={invitation.venueAddress}
+                  onChangeText={(venueAddress) => update({ venueAddress })}
+                  placeholder="Address, for example Civil Lines, Jaipur"
+                  accessibilityLabel="Address"
+                  maxLength={INVITATION_LIMITS.address}
+                />
+              </>
+            )}
+          </InviteQuestion>
         ) : null}
-        {info.couple ? (
-          <Field label="Line under this name" hint="Optional. As the family writes it.">
-            <InviteInput
-              value={invitation.parentsTwo}
-              onChangeText={(parentsTwo) => updateInvitation({ parentsTwo })}
-              placeholder={PARENTS_PLACEHOLDER}
-              accessibilityLabel={`Line under ${invitation.nameTwo.trim() || 'the second name'}`}
-              maxLength={INVITATION_LIMITS.parents}
-            />
-          </Field>
+
+        {problem === null && !brief ? (
+          <InviteTouches>
+            {parents ? (
+              <Animated.View entering={FadeIn.duration(300)} style={styles.extra}>
+                <Field label={`Line under ${invitation.nameOne.trim() || 'the first name'}`} hint="As the family writes it.">
+                  <InviteInput
+                    value={invitation.parentsOne}
+                    onChangeText={(parentsOne) => update({ parentsOne })}
+                    placeholder={PARENTS_PLACEHOLDER}
+                    accessibilityLabel={`Line under ${invitation.nameOne.trim() || 'the first name'}`}
+                    maxLength={INVITATION_LIMITS.parents}
+                  />
+                </Field>
+                <Field label={`Line under ${invitation.nameTwo.trim() || 'the second name'}`}>
+                  <InviteInput
+                    value={invitation.parentsTwo}
+                    onChangeText={(parentsTwo) => update({ parentsTwo })}
+                    placeholder={PARENTS_PLACEHOLDER}
+                    accessibilityLabel={`Line under ${invitation.nameTwo.trim() || 'the second name'}`}
+                    maxLength={INVITATION_LIMITS.parents}
+                  />
+                </Field>
+              </Animated.View>
+            ) : null}
+            {tagline ? (
+              <Animated.View entering={FadeIn.duration(300)} style={styles.extra}>
+                <Field label="A line under the names" hint={info.taglineHint}>
+                  <InviteInput
+                    value={invitation.tagline}
+                    onChangeText={(text) => update({ tagline: text })}
+                    placeholder={info.taglinePlaceholder}
+                    accessibilityLabel="A line under the names"
+                    maxLength={INVITATION_LIMITS.tagline}
+                  />
+                </Field>
+              </Animated.View>
+            ) : null}
+            {offerParents || offerTagline ? (
+              <InviteTouchRow>
+                {offerParents ? <InviteTouchChip label="Parents' names" onPress={() => setParents(true)} /> : null}
+                {offerTagline ? <InviteTouchChip label="A line under the names" onPress={() => setTagline(true)} /> : null}
+              </InviteTouchRow>
+            ) : null}
+          </InviteTouches>
         ) : null}
-        <Field label="A line under the name" hint={info.taglineHint}>
-          <InviteInput
-            value={invitation.tagline}
-            onChangeText={(tagline) => updateInvitation({ tagline })}
-            placeholder={info.taglinePlaceholder}
-            maxLength={INVITATION_LIMITS.tagline}
-          />
-        </Field>
-        <Field label="Which day">
-          <DateField
-            value={isoToFieldDate(invitation.date)}
-            display={shortDay(invitation.date)}
-            onChangeText={(text) => updateInvitation({ date: fieldDateToIso(text) })}
-            placeholder="Pick the day"
-            accessibilityLabel="Pick the day"
-            minimumDate={today}
-          />
-        </Field>
-        <Field label="Venue">
-          <InviteInput
-            value={invitation.venueName}
-            onChangeText={(venueName) => updateInvitation({ venueName })}
-            placeholder="The Grand Courtyard"
-            autoCapitalize="words"
-            maxLength={INVITATION_LIMITS.venue}
-          />
-        </Field>
-        <Field label="Address" hint="Guests get an Open in Maps button built from the venue and this address">
-          <InviteInput
-            value={invitation.venueAddress}
-            onChangeText={(venueAddress) => updateInvitation({ venueAddress })}
-            placeholder="Civil Lines, Jaipur"
-            maxLength={INVITATION_LIMITS.address}
-          />
-        </Field>
       </View>
-      {problem ? <Text style={styles.problem}>{problem}</Text> : null}
+
+      {problem ? (
+        <Text style={styles.problem}>{problem}</Text>
+      ) : (
+        <Animated.Text entering={FadeIn.duration(400)} style={styles.ready}>
+          {brief ? 'All in place. Tap Next to see your card.' : 'All in place. Tap Next for the plan of the day.'}
+        </Animated.Text>
+      )}
     </Screen>
   );
 }
@@ -185,13 +303,29 @@ const styles = StyleSheet.create({
     fontWeight: typography.weightSemibold,
     color: colors.accentHover,
   },
-  form: {
+  questions: {
     marginTop: spacing.md,
-    gap: spacing.lg,
+    gap: spacing.md,
+  },
+  and: {
+    alignSelf: 'center',
+    fontSize: typography.sizeLg,
+    fontStyle: 'italic',
+    color: colors.muted,
+  },
+  extra: {
+    gap: spacing.md,
   },
   problem: {
     marginTop: spacing.lg,
     fontSize: typography.sizeSm,
     color: colors.muted,
+  },
+  ready: {
+    marginTop: spacing.lg,
+    fontSize: typography.sizeSm,
+    fontWeight: typography.weightMedium,
+    color: colors.success,
+    textAlign: 'center',
   },
 });

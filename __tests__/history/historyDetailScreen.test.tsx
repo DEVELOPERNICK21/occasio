@@ -63,14 +63,14 @@ function renderDetail(): string {
 }
 
 describe('HistoryDetailScreen', () => {
-  it('offers share, copy, edit and auto-send for a live link, with a header back control', () => {
+  it('offers share, copy and edit for a live link, with a header back control, and no auto-send while it is coming soon', () => {
     mockEntries.current = [entry({})];
     const output = renderDetail();
 
     expect(output).toContain('Share again');
     expect(output).toContain('Copy link');
     expect(output).toContain('Edit card');
-    expect(output).toContain('Save for auto-send');
+    expect(output).not.toContain('Save for auto-send');
     expect(output).toContain('Delete from History');
     expect(output).toContain('Go back');
     expect(output).not.toContain('Make a new card');

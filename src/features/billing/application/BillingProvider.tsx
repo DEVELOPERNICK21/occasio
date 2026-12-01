@@ -18,16 +18,20 @@ import {
   type BillingSubject,
 } from '../domain/billingNotice';
 import { PACKAGE_SINGLE_WISH } from '../domain/entitlements';
+import { eventPassToSpend, type EventTier } from '../domain/eventPasses';
 import type { SubscriptionTier } from '../domain/types';
 import {
   addCustomerInfoListener,
   canUseRevenueCat,
   configureRevenueCat,
   fetchBillingPlans,
+  fetchEventPassPrice,
   fetchHasPro,
+  fetchPurchasedEventPasses,
   fetchPurchasedWishCredits,
   fetchSubscriptionTier,
   purchaseBillingPlan,
+  purchaseEventPass,
   refreshCustomerInfo,
   restoreBillingPurchases,
   syncRevenueCatUser,
@@ -39,7 +43,7 @@ import {
 } from '../data/revenueCatUi';
 import { billingErrorFromSdk, isPurchaseCancelled } from '../data/billingErrors';
 import { syncSubscriptionTier } from '../data/userTierMirror';
-import { readWishCreditsUsed } from '../data/wishCreditStore';
+import { readEventPassesUsed, readWishCreditsUsed } from '../data/wishCreditStore';
 import { availableWishCredits } from '../domain/wishCredits';
 import type { BillingPlan, ExtraWishAccess, PaywallPresentResult } from '../domain/types';
 
@@ -69,6 +73,12 @@ type BillingContextValue = {
   dismissTransient: () => void;
   /** Fresh check (not cached state) for a wish beyond the free monthly allowance. */
   resolveExtraWish: () => Promise<ExtraWishAccess>;
+  /** Fresh check: has this person bought a pass, not yet spent, that pays for an event of this size? */
+  hasEventPass: (tier: EventTier) => Promise<boolean>;
+  /** The store's price for a pass of this size ("₹499"), or null when it is not on sale. */
+  eventPassPrice: (tier: EventTier) => Promise<string | null>;
+  /** Buys one pass. True once it is paid for; otherwise `notice` says why not (nothing when cancelled). */
+  buyEventPass: (tier: EventTier) => Promise<boolean>;
 };
 
 const BillingContext = createContext<BillingContextValue | null>(null);
@@ -320,6 +330,52 @@ export function BillingProvider({ children }: { children: ReactNode }) {
     }
   }, [userId]);
 
+  const hasEventPass = useCallback(
+    async (size: EventTier): Promise<boolean> => {
+      if (!canUseRevenueCat() || !userId) {
+        return false;
+      }
+      try {
+        const [purchased, used] = await Promise.all([fetchPurchasedEventPasses(), readEventPassesUsed(userId)]);
+        return eventPassToSpend(size, purchased, used) !== null;
+      } catch (e) {
+        if (__DEV__) {
+          console.warn('[Occasio] Event pass check failed', e);
+        }
+        return false;
+      }
+    },
+    [userId],
+  );
+
+  const eventPassPrice = useCallback((size: EventTier) => fetchEventPassPrice(size), []);
+
+  const buyEventPass = useCallback(async (size: EventTier): Promise<boolean> => {
+    const planId = `event_${size}`;
+    setIsPurchasing(true);
+    setNotice(null);
+    trackEvent(AnalyticsEvents.purchaseStarted, { planId });
+    try {
+      await purchaseEventPass(size);
+      trackEvent(AnalyticsEvents.eventPassBought, { tier: size });
+      return true;
+    } catch (e) {
+      if (!isPurchaseCancelled(e)) {
+        const { code } = billingErrorFromSdk(e);
+        if (code === 'PENDING') {
+          pendingSubject.current = 'event';
+          trackEvent(AnalyticsEvents.purchasePending, { planId });
+        } else {
+          trackEvent(AnalyticsEvents.subscribeFailed, { planId, code });
+        }
+        setNotice(describeBillingNotice(code, { platform: appPlatform(), subject: 'event' }));
+      }
+      return false;
+    } finally {
+      setIsPurchasing(false);
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       tier,
@@ -338,6 +394,9 @@ export function BillingProvider({ children }: { children: ReactNode }) {
       clearError,
       dismissTransient,
       resolveExtraWish,
+      hasEventPass,
+      eventPassPrice,
+      buyEventPass,
     }),
     [
       tier,
@@ -356,6 +415,9 @@ export function BillingProvider({ children }: { children: ReactNode }) {
       clearError,
       dismissTransient,
       resolveExtraWish,
+      hasEventPass,
+      eventPassPrice,
+      buyEventPass,
     ],
   );
 

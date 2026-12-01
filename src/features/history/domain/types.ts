@@ -9,6 +9,13 @@ export type HistoryEntry = {
   message: string;
   createdAt: string;
   expiresAt: string;
+  /**
+   * Written by the website onto this row, which only the sender can read: when the card was first
+   * opened, how many times, and the hearts it got. Missing on cards from before the website kept them.
+   */
+  firstOpenedAt?: string | null;
+  opens?: number;
+  hearts?: number;
 };
 
 export type RecordHistoryInput = {

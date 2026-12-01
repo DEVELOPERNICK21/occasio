@@ -360,7 +360,8 @@
 .stage {
   --p: 0;
   position: relative;
-  height: 235svh;
+  /* Kept short so the page does not feel endless: the beats play over less than one screen of scroll. */
+  height: 185svh;
 }
 
 .stageInner {
@@ -891,10 +892,18 @@
   transform: scaleY(var(--t));
 }
 
+/* The tip rides down the thread by a slide, not by changing its position, so the page is not laid out again each frame. */
+.threadTrack {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, calc(var(--t) * 100%), 0);
+  will-change: transform;
+}
+
 .threadTip {
   position: absolute;
   left: 50%;
-  top: calc(var(--t) * 100%);
+  top: 0;
   width: 12px;
   height: 12px;
   margin: -6px 0 0 -6px;
@@ -1277,8 +1286,8 @@
 /* ------------------------------------------------------------------ the pass */
 .rsvp {
   position: relative;
-  margin-top: 76px;
-  padding: 76px 20px 84px;
+  margin-top: 48px;
+  padding: 52px 20px 60px;
   overflow: hidden;
   color: #fff;
   text-align: center;
@@ -1537,6 +1546,10 @@
 }
 
 .checks {
+  /* Two to a row, so a long day of celebrations does not make the reply a screen long. */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
   margin-bottom: 16px;
 }
 
@@ -2194,4 +2207,109 @@
   font-style: normal;
   font-weight: 600;
   color: var(--primary);
+}
+
+/* ------------------------------------------------------------------ the scroll guide (ScrollGuide.tsx) */
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.guideCue {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transform: translate3d(-50%, 0, 0);
+  animation: guideIn 0.6s ease 0.3s both;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.guideCue[data-gone] {
+  opacity: 0;
+  transform: translate3d(-50%, 12px, 0);
+}
+.guideCouple {
+  width: 25px;
+  max-width: none;
+  height: 34px;
+}
+.guideChevron {
+  width: 8px;
+  height: 8px;
+  margin: -3px 0 0 2px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(45deg);
+  animation: guideNudge 1.4s ease-in-out infinite;
+}
+
+/* The two of them on a thin line down the edge, travelling down it with the page. */
+.guideRail {
+  position: absolute;
+  top: 18svh;
+  bottom: 18svh;
+  right: 14px;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.guideRail[data-on] {
+  opacity: 0.9;
+}
+.guideRider {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  /* The drawing is 216 by 300; the rail itself is only 2px wide, so the size is given, not inherited. */
+  width: 25px;
+  max-width: none;
+  height: 34px;
+  transform: translate3d(-50%, calc(var(--page, 0) * (64svh - 34px)), 0);
+  will-change: transform;
+}
+
+@keyframes guideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 16px, 0);
+  }
+}
+@keyframes guideNudge {
+  50% {
+    transform: translate3d(0, 4px, 0) rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guideChevron,
+  .guideCue {
+    animation: none;
+  }
+  /* Nothing follows the scroll when motion is reduced, so the travelling couple would never move. */
+  .guideRail {
+    display: none;
+  }
+}
+
+/* The page's own "Scroll" hint gives way to the shared one (ScrollGuide.tsx), so there is never two. */
+:global([data-guide]) .cue {
+  display: none;
 }

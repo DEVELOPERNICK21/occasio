@@ -9,6 +9,7 @@ import Animated, {
 import { Text } from '../../../../shared/ui/Text';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import {
+  AUTO_SEND_TAG,
   AUTO_SEND_TIMELINE,
   REMEMBER_TRUST_LINE,
   type TimelineStep,
@@ -59,7 +60,7 @@ export function AutoSendTimeline() {
         <View style={styles.tagRow}>
           <Text style={styles.tag}>Auto-send</Text>
           <View style={styles.pro}>
-            <Text style={styles.proLabel}>Occasio Pro</Text>
+            <Text style={styles.proLabel}>{AUTO_SEND_TAG}</Text>
           </View>
         </View>
         <View style={styles.timeline}>

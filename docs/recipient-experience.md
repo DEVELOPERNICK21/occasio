@@ -116,6 +116,23 @@ and swing as arches. All are free for commercial use and need no credit; they ar
 
 None shows a person's face. The host's own photographs are used where people belong (the palace arch and the photo stack).
 
+**Lighter pages (1 Dec 2026).** The out-of-focus copies behind the pages (`baraat-car-soft`, `garden-fountain-soft`,
+`palace-gate-soft`, `mandir-aisle-soft`, 1.5 to 26 KB) are blurred and dimmed once by `node scripts/art/soft-backdrops.mjs`;
+the stylesheets no longer blur them live, which a phone had to redo on every frame of the scroll. Run the script again
+after changing one of those photographs. `garden-fountain` (2200 to 1320 wide, 575 to 250 KB), `baraat-car` (2000 to 1400,
+131 to 84 KB) and `mandir-photo-kalash` (1400 to 1200, 127 to 85 KB) were made smaller. The pinned scroll scenes are
+shorter (party 235 to 185svh, garden 300 to 210, palace 340 to 240, Temple bells walk 260 to 190), the reply form shows the
+celebrations two to a row, and the Temple bells dusk slides away instead of being masked. Report and Copyright are one small
+line in each invitation's footer (Save the date, which has no footer, keeps the small corner chip; cards keep it too, now
+without the frosted blur). A shared cue (`components/invitation/ScrollGuide.tsx`) waits at the bottom of the first screen
+("Scroll down", with the bride and groom for a couple) until the guest scrolls; then, for a couple, the two of them travel
+down a thin line at the edge with the page. Each design's own small "Scroll" hint is hidden while it shows.
+
+**No photo (1 Dec 2026).** An invitation may be sent without a photo. A couple's page then shows our drawing of the bride
+and groom (`couple-standing.webp`) where the first photo would be: in the Temple bells and palace arches, and on the paper in
+Baraat and garden. Any other occasion shows the initials, as before. `/c/demo-invite-<occasion>[-<design>]-nophoto-example`
+shows a sample without photos.
+
 **The Ganesha** (`ganesh.webp`, about 18 KB) that heads an invitation opening with a blessing (`components/invitation/Invocation.tsx`)
 is cut from a photograph of a seated copper Ganesha on a lotus base, Tamil Nadu, late 12th to 13th century, in the
 Metropolitan Museum of Art: [MET DT8682 on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:MET_DT8682.jpg),

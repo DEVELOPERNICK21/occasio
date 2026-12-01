@@ -22,6 +22,7 @@ import { useRequireAuth, useAuth } from '../../../auth/application/useAuth';
 import { useCreateDraftContext } from '../../../create/application/CreateDraftContext';
 import { useLinkCreationToPerson } from '../../../vault/application/useLinkCreationToPerson';
 import { useVaultPeople } from '../../../vault/application/useVaultPeople';
+import { AUTO_SEND_LIVE } from '../../../vault/domain/autoSendStatus';
 import { useHistory, useDeleteHistory } from '../../application/useHistory';
 import { LINK_STILL_ACTIVE_NOTICE } from '../../domain/deleteOutcome';
 import { INVITATION_TEMPLATE } from '../../../create/domain/invitation';
@@ -30,6 +31,7 @@ import {
   formatHistoryDate,
   isHistoryEntryExpired,
 } from '../../domain/historyRules';
+import { receiptLine } from '../../domain/historyList';
 
 type Props = CompositeScreenProps<
   NativeStackScreenProps<HistoryStackParamList, 'HistoryDetail'>,
@@ -248,6 +250,7 @@ export function HistoryDetailScreen({ navigation, route }: Props) {
         <Text style={styles.link} selectable>
           {entry.shareUrl}
         </Text>
+        {receiptLine(entry) ? <Text style={styles.receipt}>{receiptLine(entry)}</Text> : null}
       </View>
 
       <ScreenActions>
@@ -278,7 +281,8 @@ export function HistoryDetailScreen({ navigation, route }: Props) {
             </View>
           </>
         )}
-        {entry.creationId ? (
+        {/* Hidden while auto-send is coming soon: the card would be saved for something that never goes. */}
+        {entry.creationId && AUTO_SEND_LIVE ? (
           <Button
             label="Save for auto-send"
             variant="secondary"
@@ -357,6 +361,11 @@ const styles = StyleSheet.create({
     fontSize: typography.sizeSm,
     color: colors.accentHover,
     lineHeight: typography.sizeSm * 1.5,
+  },
+  receipt: {
+    fontSize: typography.sizeSm,
+    fontWeight: typography.weightMedium,
+    color: colors.ink,
   },
   pair: {
     flexDirection: 'row',

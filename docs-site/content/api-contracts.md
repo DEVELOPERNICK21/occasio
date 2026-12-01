@@ -40,6 +40,16 @@ Create a shareable card. Requires `Authorization: Bearer <Firebase ID token>` (a
 3. Otherwise one purchased single-wish credit is spent (`wishCreditsUsed + 1`) if `purchased − used > 0` — this also covers a Pro member past 24.
 4. Else `402 QUOTA_EXCEEDED`. Without the RevenueCat key, only the free card works.
 
+**Invitations sold per event (from 1 Dec 2026).** When the body has `"payPerEvent": true` (sent by app builds from 1 Dec 2026 for every invitation), Pro and single wishes do not pay for it. RevenueCat is asked first, and a pass the host bought is spent before the free card:
+
+| Occasion | Pass (store product id) | Price to test |
+|---|---|---|
+| `wedding` | `occasio_event_wedding` | ₹499 |
+| `engagement`, `anniversary` | `occasio_event_ceremony` | ₹299 |
+| every other occasion | `occasio_event_gathering` | ₹99 |
+
+A pass of the invitation's own size is spent first, then the smallest bigger one (a wedding pass can pay for a birthday party, never the other way round). Spent passes are counted in `users/{uid}.eventPassesUsed` (`{ wedding: 1 }`). An invitation paid with a pass gets the 365-day link and `watermarked: false`, so its page ends without "Make an invitation like this". With no pass, the free card pays (30 days, the line stays); with neither, `402 QUOTA_EXCEEDED` ("This invitation is paid once for the event"). If RevenueCat cannot be reached, the free card still works, and a refusal is `503` rather than `402`. Without `payPerEvent` (older app builds) an invitation is paid like any card, so those builds keep working.
+
 **Request**
 ```json
 {
@@ -51,7 +61,7 @@ Create a shareable card. Requires `Authorization: Bearer <Firebase ID token>` (a
 }
 ```
 
-**Invitation (`templateType: "invitation"`).** One link for many guests: a wedding, birthday or any other gathering. The body also carries an `invitation` object, checked by `parseInvitation` (`docs-site/src/lib/invitation.ts`, the one place the rules live; the app keeps a mirror in `src/features/create/domain/invitation.ts`). The server sets `recipientName` to the name or names (`"Aarav & Priya"`, `"Meera"`) whatever the client sent, and still needs at least one photo (the first is the portrait).
+**Invitation (`templateType: "invitation"`).** One link for many guests: a wedding, birthday or any other gathering. The body also carries an `invitation` object, checked by `parseInvitation` (`docs-site/src/lib/invitation.ts`, the one place the rules live; the app keeps a mirror in `src/features/create/domain/invitation.ts`). The server sets `recipientName` to the name or names (`"Aarav & Priya"`, `"Meera"`) whatever the client sent, and may come with no photo at all (from 1 Dec 2026; an older server answers `Add 1–N photos`): a couple's page then shows our drawing of the bride and groom where the first photo would be, any other the initials, and Save the date (`design: "calendar"`) shows none anyway. With photos, the first is the portrait.
 
 ```json
 "invitation": {
@@ -82,7 +92,7 @@ Create a shareable card. Requires `Authorization: Bearer <Firebase ID token>` (a
 | `parentsOne`, `parentsTwo` | Optional, up to 80 characters each: a line under each name of a couple, as the family writes it ("Son of Mr. and Mrs. Sharma"). Ignored for an occasion with one name. Added Nov 2026; a server older than that drops them |
 | `tagline` | Optional, up to 40 characters, shown under the names ("turning 30", "25 years together") |
 | `date` | Required, `YYYY-MM-DD`, a real calendar day |
-| `venueName` | Required. `venueAddress` is optional and only feeds the map link |
+| `venueName` | Required. `venueAddress` is optional and only feeds the map link. For Save the date the app sends the town here with no address, and the card shows it under the date |
 | `events` | Up to 6, each with a title and a date (`time` is `HH:MM`, optional; `venue` is optional). Stored sorted by date and time. With none, the page and the calendar file use the main day |
 | `rsvpWhatsapp` | Optional. Digits only (country code first, 8 to 15 digits). With none, the page shows a plain "let the family know" line instead of the reply pass |
 | `rsvpBy` | Optional date |
@@ -108,6 +118,10 @@ Server also persists on the creation document (not echoed in the response body t
 |---|---|---|
 | `experienceMode` | `'story' \| 'classic'` | Set server-side from `templateType` (`birthday` / `anniversary` → `story`) |
 | `experienceVersion` | number | `1` for Phase A packs |
+| `watermarked` | boolean | `false` only for an invitation paid with an event pass |
+| `stats.<event>`, `firstOpenedAt` | counters, timestamp | From `POST /v1/cards/:slug/events`; `firstOpenedAt` is set on the first `opened` |
+
+**What the sender may know.** The website also writes onto the sender's History row (`user_creations/{creationId}`, readable only by them): `opens` (one per `opened` event), `firstOpenedAt`, `hearts` and `lastHeartAt` (one per heart). It uses `update`, so a row the sender deleted is never brought back. The app shows them in History ("Opened 4 minutes after you shared it · 2 hearts"; an invitation, "Opened 38 times"). Cards from before 1 Dec 2026 have none of these and show nothing.
 
 **Errors**
 
@@ -115,7 +129,7 @@ Server also persists on the creation document (not echoed in the response body t
 |---|---|---|
 | `VALIDATION_ERROR` | 400 | Missing name/photos/template |
 | `UNAUTHORIZED` | 401 | No valid sign-in token |
-| `QUOTA_EXCEEDED` | 402 | Free card used, no Pro, no credits — paywall |
+| `QUOTA_EXCEEDED` | 402 | Free card used, no Pro, no credits — paywall. For an invitation with `payPerEvent`, no event pass and no free card — the app offers the pass |
 | `FREE_CARD_NEEDS_PROVIDER` | 403 | The free card needs a Google or Apple account — offer that sign-in or the plans, not the paywall |
 | `EMAIL_NOT_ALLOWED` | 403 | A throwaway email address cannot use the free card |
 | `APP_CHECK_FAILED` | 403 | Only when enforcing: no valid App Check token — the app asks the person to update it |
@@ -190,6 +204,14 @@ Recipient view metadata (no auth).
 `invitation` is the object above for an invitation, and `null` for every other kind.
 
 **Errors:** `NOT_FOUND` 404 · `EXPIRED` 410
+
+## `POST /v1/cards/:slug/events` (public)
+
+Anonymous funnel counters: `{ "type": "opened" | "finished" | "replayed" | "cta" | "story_share" | "store" }`. `cta` is a tap on "Make an invitation like this" (or the card's own call to action); `store` is a guest going on from the `/make` page to the app or a store (added 1 Dec 2026; an older server answers `400` for it). Demo cards send nothing.
+
+## `/make` (public page)
+
+Where "Make an invitation like this" at the end of a free invitation leads: `/make?occasion=wedding&design=mandir&ref=<slug>`. Every value is checked against the known lists. On Android one button opens the app on the same occasion and design (`intent://invite/new?…`, falling back to the Play listing tagged `utm_source=invitation&utm_medium=guest&utm_campaign=<occasion>`); on an iPhone the App Store and the app's own link `occasio://invite/new?occasion=…&design=…`; on a computer both stores. The app starts that invitation unless one is already under way, when it opens the Invites tab to carry on or start over.
 
 ## `GET /v1/cards/:slug/calendar` (public)
 

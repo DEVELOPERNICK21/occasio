@@ -6,7 +6,7 @@ import { haptic, prefersReducedMotion } from '../../scroll';
 import type { SceneContext } from '../context';
 import { mandirFonts } from '../mandir/fonts';
 import { ART, INK_HEART, WEEKDAYS } from './art';
-import { cellOf, daysIn, heartPath, monthGrid } from './calendar';
+import { cellOf, daysIn, heartPath, monthGrid, townOf } from './calendar';
 import { SaveVideo } from './SaveVideo';
 import { PETALS, T } from './timeline';
 import styles from './savedate.module.css';
@@ -21,12 +21,6 @@ export function headingFor(invitation: Invitation): string {
   if (invitation.occasion === 'anniversary') return 'For Our Anniversary';
   const noun = OCCASION_INFO[invitation.occasion].noun;
   return `For Our ${noun.charAt(0).toUpperCase()}${noun.slice(1)} Ceremony`;
-}
-
-/** The town, from the end of the address ("Dhayari, Pune" gives "Pune"). */
-export function townOf(invitation: Invitation): string {
-  const parts = invitation.venueAddress.split(',').map((part) => part.trim()).filter(Boolean);
-  return parts.length > 1 ? parts[parts.length - 2]! : (parts[0] ?? '');
 }
 
 /** True once a picture has loaded; false if it is not there (yet). */

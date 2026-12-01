@@ -492,7 +492,8 @@
 .walk {
   --p: 0;
   position: relative;
-  height: 260svh;
+  /* Short enough that the walk never feels like scrolling through nothing. */
+  height: 190svh;
 }
 .sticky {
   position: sticky;
@@ -504,8 +505,8 @@
 .aisleSides {
   position: absolute;
   inset: -6%;
-  background: url('/invitation/mandir-aisle.webp') center / cover;
-  filter: blur(28px) brightness(0.55);
+  /* Blurred and dimmed once (scripts/art/soft-backdrops.mjs), not by the phone on every frame. */
+  background: url('/invitation/mandir-aisle-soft.webp') center / cover;
 }
 .scene {
   position: absolute;
@@ -532,14 +533,16 @@
   height: 100%;
   user-select: none;
 }
-/* Dusk over the aisle, lifting from your feet towards the mandap as the lamps catch. */
+/*
+ * Dusk over the aisle, lifting from your feet towards the mandap as the lamps catch. It slides up and
+ * away instead of being masked: a moving mask is repainted on every frame, a slide is not.
+ */
 .dusk {
-  --front: calc(var(--p) * 125% - 8%);
   position: absolute;
   inset: 0;
   background: linear-gradient(rgba(16, 7, 28, 0) 38%, rgba(16, 7, 28, 0.6) 50%, rgba(16, 7, 28, 0.68) 100%);
-  -webkit-mask-image: linear-gradient(to top, transparent var(--front), #000 calc(var(--front) + 16%));
-  mask-image: linear-gradient(to top, transparent var(--front), #000 calc(var(--front) + 16%));
+  transform: translate3d(0, calc(var(--p) * -125%), 0);
+  will-change: transform;
 }
 .fireGlow {
   position: absolute;
@@ -950,6 +953,12 @@
   height: 100%;
   border-radius: 194px 194px 11px 11px;
   object-fit: cover;
+}
+/* Our drawing of the bride and groom, when no photo was sent: whole, standing at the foot of the arch. */
+.portrait[data-ours] img {
+  object-fit: contain;
+  object-position: 50% 100%;
+  padding-top: 14px;
 }
 
 /* The gathbandhan. */
@@ -2024,4 +2033,9 @@
   .leaf {
     transition-duration: 0.2s;
   }
+}
+
+/* The page's own "Scroll" hint gives way to the shared one (ScrollGuide.tsx), so there is never two. */
+:global([data-guide]) .cue {
+  display: none;
 }

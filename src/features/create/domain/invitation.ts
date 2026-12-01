@@ -222,11 +222,30 @@ export const INVITE_STAGES = [
 
 export type InviteStage = (typeof INVITE_STAGES)[number]['id'];
 
+/**
+ * Save the date is one card with the names, the month and the town on it. It has no plan, replies or
+ * photos, so it skips those steps and goes from the day straight to the review.
+ */
+export function isSaveTheDate(invitation: Pick<InvitationDraft, 'occasion' | 'design'>): boolean {
+  return offersDesigns(invitation.occasion) && invitation.design === 'calendar';
+}
+
+/** The steps this invitation goes through. */
+export function inviteStages(invitation?: Pick<InvitationDraft, 'occasion' | 'design'> | null) {
+  return invitation && isSaveTheDate(invitation)
+    ? INVITE_STAGES.filter((item) => item.id === 'day' || item.id === 'review')
+    : INVITE_STAGES;
+}
+
 /** Where the person is in the steps: the label, "2 of 5" and how full the bar is. */
-export function inviteProgress(stage: InviteStage): { label: string; current: number; total: number; fraction: number } {
-  const index = INVITE_STAGES.findIndex((item) => item.id === stage);
-  const total = INVITE_STAGES.length;
-  return { label: INVITE_STAGES[index]!.label, current: index + 1, total, fraction: (index + 1) / total };
+export function inviteProgress(
+  stage: InviteStage,
+  invitation?: Pick<InvitationDraft, 'occasion' | 'design'> | null,
+): { label: string; current: number; total: number; fraction: number } {
+  const stages = inviteStages(invitation);
+  const index = Math.max(0, stages.findIndex((item) => item.id === stage));
+  const total = stages.length;
+  return { label: stages[index]!.label, current: index + 1, total, fraction: (index + 1) / total };
 }
 
 export type InvitationEventDraft = {
@@ -309,12 +328,44 @@ export function offersDesigns(occasion: InvitationOccasion): boolean {
 }
 
 /**
+ * The occasion and design a link from a guest's invitation asks for, when the app knows both. A design
+ * is kept only for an occasion that offers a choice of design.
+ */
+export function inviteFromLink(
+  occasion: string,
+  design: string | null,
+): { occasion: InvitationOccasion; design: InvitationDesign | null } | null {
+  const known = INVITATION_OCCASIONS.find((item) => item === occasion);
+  if (!known) return null;
+  const look = INVITATION_DESIGNS.find((item) => item === design) ?? null;
+  return { occasion: known, design: look && offersDesigns(known) ? look : null };
+}
+
+/**
  * A live sample of the invitation in this occasion and design, for the host to look at before choosing.
  * The page builds it itself from the link, with dates always a little ahead of today.
  */
 export function invitationDemoUrl(baseUrl: string, occasion: InvitationOccasion, design: InvitationDesign): string {
   const named = offersDesigns(occasion) ? `-${design}` : '';
   return `${baseUrl.replace(/\/+$/, '')}/c/demo-invite-${occasion}${named}-example`;
+}
+
+/**
+ * One of the pictures the invitation pages ship with (`docs-site/public/invitation/`), so the steps
+ * show the same couple and celebrations guests will see without the app carrying them.
+ */
+/** The picture a couple's invitation shows when no photo is sent (the website's own copy of it). */
+export const DEFAULT_COUPLE_ART = 'couple-standing';
+
+/** What guests see in place of a photo when the host adds none. */
+export function noPhotoLine(occasion: InvitationOccasion): string {
+  return OCCASION_INFO[occasion].couple
+    ? 'Optional. Without a photo, guests see our picture of the bride and groom.'
+    : 'Optional. Without a photo, the invitation shows the initials.';
+}
+
+export function invitationArtUrl(baseUrl: string, file: string): string {
+  return `${baseUrl.replace(/\/+$/, '')}/invitation/${file}.webp`;
 }
 
 /** The line the page shows above the names when the host writes none: what the server falls back to. */
@@ -428,7 +479,9 @@ export function detailsProblem(draft: InvitationDraft): string | null {
   }
   if (info.couple && !collapse(draft.nameTwo, INVITATION_LIMITS.name)) return 'Add both names';
   if (!fieldDateToIso(isoToFieldDate(draft.date))) return 'Pick the day';
-  if (!collapse(draft.venueName, INVITATION_LIMITS.venue)) return 'Add the venue';
+  if (!collapse(draft.venueName, INVITATION_LIMITS.venue)) {
+    return isSaveTheDate(draft) ? 'Add the town or city' : 'Add the venue';
+  }
   return null;
 }
 
@@ -452,6 +505,8 @@ export function replyProblem(draft: InvitationDraft): string | null {
 
 /** The first thing that stops the invitation being sent, or null. */
 export function invitationProblem(draft: InvitationDraft): string | null {
+  // Save the date never sends a plan or a number, so nothing left in those steps can stop it.
+  if (isSaveTheDate(draft)) return detailsProblem(draft);
   return detailsProblem(draft) ?? planProblem(draft) ?? replyProblem(draft);
 }
 
@@ -465,7 +520,11 @@ function sortKey(event: { date: string; time: string }): string {
   return `${event.date}T${event.time || '99:99'}`;
 }
 
-/** What goes to the server: trimmed, capped, events sorted and defaulted to the main day. */
+/**
+ * What goes to the server: trimmed, capped, events sorted and defaulted to the main day. Save the date
+ * keeps only what its card shows (the names, the day and the town, which is the venue), so nothing
+ * typed for another design is stored with it unseen.
+ */
 export function toInvitationPayload(draft: InvitationDraft): InvitationPayload {
   const info = OCCASION_INFO[draft.occasion];
   const events = draft.events
@@ -479,7 +538,7 @@ export function toInvitationPayload(draft: InvitationDraft): InvitationPayload {
     .slice(0, MAX_INVITATION_EVENTS)
     .sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0));
 
-  return {
+  const payload: InvitationPayload = {
     occasion: draft.occasion,
     design: info.couple ? draft.design : DEFAULT_DESIGN,
     nameOne: collapse(draft.nameOne, INVITATION_LIMITS.name),
@@ -496,6 +555,20 @@ export function toInvitationPayload(draft: InvitationDraft): InvitationPayload {
     rsvpBy: draft.rsvpBy,
     blessing: info.offersBlessing ? draft.blessing : 'none',
     dressCode: collapse(draft.dressCode, INVITATION_LIMITS.dressCode),
+  };
+  if (!isSaveTheDate(draft)) return payload;
+  return {
+    ...payload,
+    parentsOne: '',
+    parentsTwo: '',
+    tagline: '',
+    venueAddress: '',
+    events: [],
+    hostLine: '',
+    rsvpWhatsapp: '',
+    rsvpBy: '',
+    blessing: 'none',
+    dressCode: '',
   };
 }
 
@@ -546,9 +619,11 @@ export function invitationFromStored(value: unknown): InvitationDraft | null {
 
 /** A one-line summary for the review step: "Wedding · 23 Feb 2027 · 5 events". */
 export function invitationSummaryLine(draft: InvitationDraft): string {
-  const events = draft.events.filter((event) => event.title.trim()).length;
+  // Save the date has no plan, whatever was typed into one before the design changed.
+  const events = isSaveTheDate(draft) ? 0 : draft.events.filter((event) => event.title.trim()).length;
   return [
     OCCASION_INFO[draft.occasion].label,
+    isSaveTheDate(draft) ? DESIGN_INFO.calendar.label : '',
     shortDay(draft.date),
     events > 0 ? `${events} ${events === 1 ? 'event' : 'events'}` : '',
   ]

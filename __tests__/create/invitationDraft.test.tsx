@@ -82,13 +82,15 @@ describe('starting and filling in an invitation', () => {
     expect(draft.current().draft.recipientName).toBe('');
   });
 
-  it('is ready to share only when the details and a photo are there', async () => {
+  it('is ready to share once the details are there, with or without a photo', async () => {
     const draft = await mountDraft();
     await act(async () => draft.current().startInvitation('birthday'));
+    expect(canGenerateShareLink(draft.current().draft)).toBe(false);
     await act(async () =>
       draft.current().updateInvitation({ nameOne: 'Meera', date: '2027-02-23', venueName: 'Cafe' }),
     );
-    expect(canGenerateShareLink(draft.current().draft)).toBe(false);
+    // No photo: the page shows the initials (a couple's, our picture of the bride and groom).
+    expect(canGenerateShareLink(draft.current().draft)).toBe(true);
     await act(async () => draft.current().setPhotoUris(['file:///a.jpg']));
     expect(canGenerateShareLink(draft.current().draft)).toBe(true);
   });

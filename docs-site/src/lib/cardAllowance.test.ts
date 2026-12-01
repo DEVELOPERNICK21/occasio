@@ -2,7 +2,11 @@ import {
   billingStateFromRevenueCatHttp,
   billingStateFromSubscriber,
   decideCreateAllowance,
+  eventPassToSpend,
+  eventPassesUsed,
+  eventTierFor,
   freeClaimId,
+  NO_EVENT_PASSES,
   linkTtlDaysFor,
   PRO_YEARLY_CARD_LIMIT,
   proCardTimesInWindow,
@@ -144,7 +148,16 @@ describe('billingStateFromSubscriber', () => {
         },
         now,
       ),
-    ).toEqual({ proActive: true, creditsPurchased: 3 });
+    ).toEqual({ proActive: true, creditsPurchased: 3, eventPasses: NO_EVENT_PASSES });
+  });
+
+  it('counts the invitations bought per event, by size', () => {
+    expect(
+      billingStateFromSubscriber(
+        { non_subscriptions: { occasio_event_wedding: [{}], occasio_event_gathering: [{}, {}] } },
+        now,
+      ).eventPasses,
+    ).toEqual({ gathering: 2, ceremony: 0, wedding: 1 });
   });
 
   it('treats an expired entitlement as free', () => {
@@ -153,7 +166,7 @@ describe('billingStateFromSubscriber', () => {
         { entitlements: { occasio_pro: { expires_date: '2026-06-01T00:00:00Z' } } },
         now,
       ),
-    ).toEqual({ proActive: false, creditsPurchased: 0 });
+    ).toEqual({ proActive: false, creditsPurchased: 0, eventPasses: NO_EVENT_PASSES });
   });
 });
 
@@ -164,6 +177,7 @@ describe('billingStateFromRevenueCatHttp', () => {
     expect(billingStateFromRevenueCatHttp(404, undefined, now)).toEqual({
       proActive: false,
       creditsPurchased: 0,
+      eventPasses: NO_EVENT_PASSES,
     });
   });
 
@@ -183,7 +197,70 @@ describe('billingStateFromRevenueCatHttp', () => {
         { entitlements: { occasio_pro: { expires_date: '2026-07-01T00:00:00Z' } } },
         now,
       ),
-    ).toEqual({ proActive: true, creditsPurchased: 0 });
+    ).toEqual({ proActive: true, creditsPurchased: 0, eventPasses: NO_EVENT_PASSES });
+  });
+});
+
+describe('invitations sold per event', () => {
+  const passes = (counts: Partial<typeof NO_EVENT_PASSES>) => ({
+    proActive: false,
+    creditsPurchased: 0,
+    eventPasses: { ...NO_EVENT_PASSES, ...counts },
+  });
+
+  it('sizes each occasion', () => {
+    expect(eventTierFor('wedding')).toBe('wedding');
+    expect(eventTierFor('engagement')).toBe('ceremony');
+    expect(eventTierFor('anniversary')).toBe('ceremony');
+    for (const occasion of ['birthday', 'baby_shower', 'housewarming', 'graduation', 'party']) {
+      expect(eventTierFor(occasion)).toBe('gathering');
+    }
+  });
+
+  it('asks RevenueCat first, so a bought pass is spent before the free card', () => {
+    expect(decideCreateAllowance({}, NOW, null, 'wedding')).toBe('needs_billing');
+    expect(decideCreateAllowance({}, NOW, passes({ wedding: 1 }), 'wedding')).toBe('event');
+    expect(decideCreateAllowance({}, NOW, noBilling, 'wedding')).toBe('free');
+  });
+
+  it('is never paid with Pro or a single wish', () => {
+    const used = { freeCardsUsed: 1 };
+    expect(decideCreateAllowance(used, NOW, pro, 'gathering')).toBe('none');
+    expect(decideCreateAllowance(used, NOW, { proActive: false, creditsPurchased: 3 }, 'gathering')).toBe(
+      'none',
+    );
+    // An app that does not send payPerEvent keeps the old rule.
+    expect(decideCreateAllowance(used, NOW, pro)).toBe('pro');
+  });
+
+  it('spends each pass once, and lets a bigger one pay for a smaller event', () => {
+    const used = { freeCardsUsed: 1, eventPassesUsed: { wedding: 1 } };
+    expect(decideCreateAllowance(used, NOW, passes({ wedding: 1 }), 'wedding')).toBe('none');
+    expect(decideCreateAllowance(used, NOW, passes({ wedding: 2 }), 'wedding')).toBe('event');
+    expect(decideCreateAllowance({ freeCardsUsed: 1 }, NOW, passes({ wedding: 1 }), 'gathering')).toBe('event');
+    // A smaller pass never pays for a bigger event.
+    expect(decideCreateAllowance({ freeCardsUsed: 1 }, NOW, passes({ gathering: 1 }), 'wedding')).toBe('none');
+  });
+
+  it('picks its own size first, then the smallest bigger one', () => {
+    const bought = { gathering: 1, ceremony: 1, wedding: 1 };
+    expect(eventPassToSpend('gathering', bought, NO_EVENT_PASSES)).toBe('gathering');
+    expect(eventPassToSpend('gathering', bought, { ...NO_EVENT_PASSES, gathering: 1 })).toBe('ceremony');
+    expect(eventPassToSpend('ceremony', { ...bought, ceremony: 0 }, NO_EVENT_PASSES)).toBe('wedding');
+    expect(eventPassToSpend('wedding', { ...bought, wedding: 0 }, NO_EVENT_PASSES)).toBeNull();
+  });
+
+  it('reads the spent passes defensively', () => {
+    expect(eventPassesUsed({})).toEqual(NO_EVENT_PASSES);
+    expect(eventPassesUsed({ eventPassesUsed: { wedding: 2, ceremony: 'x', gathering: -1 } })).toEqual({
+      gathering: 0,
+      ceremony: 0,
+      wedding: 2,
+    });
+  });
+
+  it('gives a bought invitation the year-long link', () => {
+    expect(linkTtlDaysFor('event')).toBe(365);
   });
 });
 

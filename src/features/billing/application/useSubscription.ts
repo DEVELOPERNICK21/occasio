@@ -22,5 +22,8 @@ export function useSubscription() {
     clearError: billing.clearError,
     dismissTransient: billing.dismissTransient,
     resolveExtraWish: billing.resolveExtraWish,
+    hasEventPass: billing.hasEventPass,
+    eventPassPrice: billing.eventPassPrice,
+    buyEventPass: billing.buyEventPass,
   };
 }

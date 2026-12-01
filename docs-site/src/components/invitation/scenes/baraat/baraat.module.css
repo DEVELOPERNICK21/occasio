@@ -11,10 +11,10 @@
   background: #1a1411;
   isolation: isolate;
 }
+/* Blurred and dimmed once (scripts/art/soft-backdrops.mjs): a live blur here was redone on every frame of the scroll. */
 .backdrop,
 .gate::before {
-  background: url('/invitation/baraat-car.webp') 40% 52% / cover;
-  filter: blur(22px) brightness(0.6) saturate(1.15);
+  background: url('/invitation/baraat-car-soft.webp') 40% 52% / cover;
   transform: scale(1.12);
 }
 .backdrop {
@@ -47,7 +47,7 @@
   position: absolute;
   inset: 0;
   opacity: 0.3;
-  filter: blur(26px) saturate(1.6);
+  filter: brightness(1.5) saturate(1.4);
 }
 .gate > * {
   position: relative;
@@ -459,9 +459,11 @@
 .stop {
   --focus: clamp(0, calc(1 - max(var(--p, 0) - 0.6, 0.6 - var(--p, 0)) * 3.2), 1);
   position: relative;
-  margin: 0 0 44px;
+  margin: 0 0 28px;
   opacity: calc(0.55 + 0.45 * var(--focus));
   transform: scale(calc(0.95 + 0.05 * var(--focus)));
+  /* Its own layer: the focus changes on every frame of the scroll, and the board's shadows are not redrawn for it. */
+  will-change: transform, opacity;
 }
 .board {
   position: relative;

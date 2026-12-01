@@ -11,9 +11,16 @@ export type WidgetLink =
   | { kind: 'quick_create' }
   | { kind: 'card'; personId: string; occasion: WidgetOccasion }
   | { kind: 'vault' }
-  | { kind: 'add_person' };
+  | { kind: 'add_person' }
+  /**
+   * Not from a widget: a guest who liked an invitation taps "Make an invitation like this" on the
+   * website, which opens the app on the same occasion and design. Both are checked against the
+   * app's own lists before anything starts.
+   */
+  | { kind: 'invite'; occasion: string; design: string | null };
 
 const PERSON_ID = /^[A-Za-z0-9_-]{1,128}$/;
+const WORD = /^[a-z_]{1,24}$/;
 
 function parseQuery(raw: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};
@@ -53,6 +60,14 @@ export function parseWidgetLink(url: string | null | undefined): WidgetLink | nu
       return { kind: 'vault' };
     case 'vault/add':
       return { kind: 'add_person' };
+    case 'invite/new': {
+      const occasion = query.occasion ?? '';
+      if (!WORD.test(occasion)) {
+        return null;
+      }
+      const design = query.design ?? '';
+      return { kind: 'invite', occasion, design: WORD.test(design) ? design : null };
+    }
     case 'card/new': {
       const personId = query.person ?? '';
       if (!PERSON_ID.test(personId)) {
@@ -79,5 +94,7 @@ export function widgetLinkUrl(link: WidgetLink): string {
       return `${WIDGET_SCHEME}://vault/add`;
     case 'card':
       return `${WIDGET_SCHEME}://card/new?person=${encodeURIComponent(link.personId)}&occasion=${link.occasion}`;
+    case 'invite':
+      return `${WIDGET_SCHEME}://invite/new?occasion=${link.occasion}${link.design ? `&design=${link.design}` : ''}`;
   }
 }

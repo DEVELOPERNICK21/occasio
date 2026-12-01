@@ -1,13 +1,19 @@
 import { StyleSheet, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { Text } from '../../../../shared/ui/Text';
-import { inviteProgress, type InviteStage } from '../../domain/invitation';
+import { inviteProgress, type InvitationDraft, type InviteStage } from '../../domain/invitation';
 
 const TRACK_HEIGHT = 6;
 
+type Props = {
+  stage: InviteStage;
+  /** Save the date has two steps rather than five; without it, the full count is shown. */
+  invitation?: Pick<InvitationDraft, 'occasion' | 'design'> | null;
+};
+
 /** The slim bar at the top of each invitation step: where you are and how many steps there are. */
-export function InviteProgress({ stage }: { stage: InviteStage }) {
-  const progress = inviteProgress(stage);
+export function InviteProgress({ stage, invitation }: Props) {
+  const progress = inviteProgress(stage, invitation);
   return (
     <View
       accessible

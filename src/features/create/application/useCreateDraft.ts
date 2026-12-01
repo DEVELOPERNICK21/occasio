@@ -234,13 +234,10 @@ export function useCreateDraft() {
           ? card.mediaUrls
           : [];
 
-      if (photoUris.length < 1) {
-        return 'This card has no photos to edit. Create a new card instead.';
-      }
-
       if (templateType === INVITATION_TEMPLATE) {
         const invitation = invitationFromStored(card.invitation);
         if (!invitation) return 'This invitation could not be opened for editing.';
+        // An invitation may have no photos at all: the page shows our picture or the initials instead.
         setDraft({
           ...EMPTY_CREATION_DRAFT,
           templateType,
@@ -255,6 +252,10 @@ export function useCreateDraft() {
           editingExpiresAt: card.expiresAt,
         });
         return null;
+      }
+
+      if (photoUris.length < 1) {
+        return 'This card has no photos to edit. Create a new card instead.';
       }
 
       setDraft({

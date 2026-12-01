@@ -4,6 +4,7 @@ import {
   setVaultPersonAutoSendBirthday,
 } from '../data/relationshipRepository';
 import { VaultError } from '../data/vaultErrors';
+import { AUTO_SEND_LIVE, SOON_REASON } from '../domain/autoSendStatus';
 import { canEnableAutoSend } from '../domain/tierLimits';
 import type { SubscriptionTier } from '../../billing/domain/types';
 import type { OccasionType } from '../domain/types';
@@ -11,7 +12,7 @@ import type { OccasionType } from '../domain/types';
 export function useToggleAutoSend(tier: SubscriptionTier = 'free') {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const autoSendAllowed = canEnableAutoSend(tier);
+  const autoSendAllowed = AUTO_SEND_LIVE && canEnableAutoSend(tier);
 
   const toggle = useCallback(
     async (
@@ -20,7 +21,7 @@ export function useToggleAutoSend(tier: SubscriptionTier = 'free') {
       nextValue: boolean,
     ) => {
       if (!autoSendAllowed) {
-        setError('Occasio Pro unlocks auto-send arming. Upgrade in Account.');
+        setError(AUTO_SEND_LIVE ? 'Occasio Pro unlocks auto-send arming. Upgrade in Account.' : SOON_REASON);
         return false;
       }
 

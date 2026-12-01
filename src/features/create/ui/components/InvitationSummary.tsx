@@ -1,11 +1,16 @@
 import { Image, StyleSheet, View } from 'react-native';
+import { env } from '../../../../shared/config/env';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { Text } from '../../../../shared/ui/Text';
 import {
+  DEFAULT_COUPLE_ART,
+  DESIGN_INFO,
   INVOCATION_LINES,
   OCCASION_INFO,
   clockLabel,
+  invitationArtUrl,
   invitationTitle,
+  isSaveTheDate,
   shortDay,
   toInvitationPayload,
   type InvitationDraft,
@@ -34,13 +39,19 @@ function Row({ label, value }: { label: string; value: string }) {
 export function InvitationSummary({ invitation, photoUri, note }: Props) {
   const info = OCCASION_INFO[invitation.occasion];
   const payload = toInvitationPayload(invitation);
+  if (isSaveTheDate(invitation)) return <SaveTheDateSummary invitation={invitation} />;
   const replies = payload.rsvpWhatsapp
     ? `Guests reply to +${invitation.rsvpCountry} ${invitation.rsvpPhone.trim()} on WhatsApp`
     : 'No reply button: guests will not be able to answer on the page';
 
   return (
     <View style={styles.card}>
-      {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} resizeMode="cover" /> : null}
+      {photoUri ? (
+        <Image source={{ uri: photoUri }} style={styles.photo} resizeMode="cover" />
+      ) : info.couple ? (
+        // No photo: the page shows our picture of the bride and groom, so the review does too.
+        <Image source={{ uri: invitationArtUrl(env.shareBaseUrl, DEFAULT_COUPLE_ART) }} style={styles.ours} resizeMode="contain" />
+      ) : null}
       <View style={styles.body}>
         <Text style={styles.kicker}>{`${info.label} invitation`}</Text>
         {payload.blessing !== 'none' ? <Text style={styles.invocation}>{INVOCATION_LINES[payload.blessing]}</Text> : null}
@@ -79,6 +90,26 @@ export function InvitationSummary({ invitation, photoUri, note }: Props) {
   );
 }
 
+/** Save the date carries only the names, the day and the town: no photo, plan, note or replies. */
+function SaveTheDateSummary({ invitation }: { invitation: InvitationDraft }) {
+  const payload = toInvitationPayload(invitation);
+  return (
+    <View style={styles.card}>
+      <View style={styles.body}>
+        <Text style={styles.kicker}>{`${OCCASION_INFO[invitation.occasion].label} · ${DESIGN_INFO.calendar.label}`}</Text>
+        <Text style={styles.title}>{invitationTitle(invitation)}</Text>
+        <View style={styles.rows}>
+          <Row label="Day" value={shortDay(payload.date)} />
+          <Row label="Town" value={payload.venueName} />
+        </View>
+        <Text style={styles.replies}>
+          One card with your month and the day circled. No plan or replies on it; send the full invitation nearer the time.
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: {
     marginTop: spacing.md,
@@ -91,6 +122,11 @@ const styles = StyleSheet.create({
   photo: {
     width: '100%',
     aspectRatio: 5 / 4,
+  },
+  ours: {
+    width: '100%',
+    height: 180,
+    marginTop: spacing.md,
   },
   body: {
     padding: spacing.lg,

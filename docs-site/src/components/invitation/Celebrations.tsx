@@ -61,7 +61,9 @@ export function Celebrations({ invitation, lit, onToggle }: Props) {
       <div ref={list} className={styles.timelineWrap}>
         <span className={styles.thread} aria-hidden>
           <span className={styles.threadFill} />
-          <span className={styles.threadTip} />
+          <span className={styles.threadTrack}>
+            <span className={styles.threadTip} />
+          </span>
         </span>
         <ol className={styles.timeline}>
           {entries.map((event, index) => {

@@ -124,7 +124,8 @@ describe('the wider badge set', () => {
     expect(hint('five_people')).toBe('4 more people to hear from you.');
     expect(hint('thank_you')).toBe('Send a thank you card.');
     expect(hint('vault_saved')).toBe('Save someone in your Vault.');
-    expect(hint('auto_send')).toBe('Arm auto-send for someone in your Vault.');
+    // Auto-send is coming soon, so the badge does not ask for something that cannot be done yet.
+    expect(hint('auto_send')).toBe('Coming soon, with auto-send.');
   });
 
   it('points at the badge that is closest to done', () => {

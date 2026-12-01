@@ -74,6 +74,16 @@
 .photos {
   padding-bottom: 8px;
 }
+/* Our drawing of the bride and groom, when no photo was sent: standing on the paper, not cropped into a band. */
+.ourCouple {
+  width: min(200px, 52vw);
+  margin: 28px auto 0;
+}
+.ourCouple img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .note {
   max-width: 340px;
   margin: 28px auto 0;

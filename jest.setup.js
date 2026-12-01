@@ -25,6 +25,7 @@ jest.mock('react-native-reanimated', () => {
     FadeInUp: entering,
     FadeInLeft: entering,
     ZoomIn: entering,
+    SlideInRight: entering,
   };
 });
 
@@ -51,3 +52,9 @@ jest.mock('./src/shared/firebase/appCheck', () => ({
   startAppCheck: jest.fn(),
   getAppCheckToken: jest.fn(async () => null),
 }));
+
+// Haptics need a native runtime. The invitation steps tap the phone as pieces fall into place.
+jest.mock('react-native-haptic-feedback', () => {
+  const trigger = jest.fn();
+  return { __esModule: true, default: { trigger }, trigger };
+});

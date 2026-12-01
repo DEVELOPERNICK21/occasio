@@ -19,6 +19,7 @@ import type { VaultStackParamList } from '../../../../shared/navigation/types';
 import { useSubscription } from '../../../billing/application/useSubscription';
 import { useVaultPeople } from '../../application/useVaultPeople';
 import { useSavePerson } from '../../application/useSavePerson';
+import { AUTO_SEND_LIVE, AUTO_SEND_SOON_NOTE, DELIVERY_SOON_NOTE } from '../../domain/autoSendStatus';
 import { parseBirthdayInput } from '../../domain/personRules';
 import { EMPTY_PERSON_DRAFT, type PersonDraft } from '../../domain/types';
 import { AddPersonAutoSendCard } from '../components/AddPersonAutoSendCard';
@@ -109,9 +110,12 @@ export function AddPersonScreen({ navigation, route }: Props) {
   const hasEmail = draft.email.trim().length > 0;
   const hasWhatsApp = draft.whatsapp.trim().length > 0;
 
-  const freeTierBody = canEnableAutoSend
-    ? undefined
-    : 'Occasio Pro unlocks auto-send arming. Upgrade in Account.';
+  const soon = !AUTO_SEND_LIVE;
+  const freeTierBody = soon
+    ? AUTO_SEND_SOON_NOTE
+    : canEnableAutoSend
+      ? undefined
+      : 'Occasio Pro unlocks auto-send arming. Upgrade in Account.';
   // What a tap on an unavailable switch says. Saving the person and sending cards yourself always works.
   const armReason = (hasDate: boolean, dateName: string): string | null =>
     !canEnableAutoSend
@@ -226,7 +230,12 @@ export function AddPersonScreen({ navigation, route }: Props) {
             disabled={!hasWhatsApp}
             blockedReason="Add their WhatsApp number first, then you can turn this on."
             onToggle={() => updateDraft({ whatsappConsent: !draft.whatsappConsent })}
-            body="Only with their number and their OK can we send a card on WhatsApp for you after you approve it, up to 100 a year. Otherwise you share the link yourself."
+            body={
+              soon
+                ? DELIVERY_SOON_NOTE
+                : 'Only with their number and their OK can we send a card on WhatsApp for you after you approve it, up to 100 a year. Otherwise you share the link yourself.'
+            }
+            soon={soon}
           />
 
           <AddPersonSection label="Email">
@@ -247,7 +256,12 @@ export function AddPersonScreen({ navigation, route }: Props) {
             disabled={!hasEmail}
             blockedReason="Add their email first, then you can turn this on."
             onToggle={() => updateDraft({ emailConsent: !draft.emailConsent })}
-            body="Only with their email and their OK can we email a card for you after you approve it. Otherwise you share the link yourself."
+            body={
+              soon
+                ? DELIVERY_SOON_NOTE
+                : 'Only with their email and their OK can we email a card for you after you approve it. Otherwise you share the link yourself.'
+            }
+            soon={soon}
           />
 
           <AddPersonAutoSendCard
@@ -257,6 +271,7 @@ export function AddPersonScreen({ navigation, route }: Props) {
             blockedReason={armReason(hasBirthday, 'a birthday')}
             onToggle={() => setAutoSendBirthday((current) => !current)}
             body={freeTierBody}
+            soon={soon}
           />
 
           <AddPersonAutoSendCard
@@ -266,6 +281,7 @@ export function AddPersonScreen({ navigation, route }: Props) {
             blockedReason={armReason(hasAnniversary, 'an anniversary')}
             onToggle={() => setAutoSendAnniversary((current) => !current)}
             body={freeTierBody}
+            soon={soon}
           />
 
         </View>

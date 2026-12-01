@@ -6,6 +6,24 @@ repeat them. Numbers that come from the project are marked **(repo)**; numbers f
 **(report)** and are weak evidence, because I found no independent India data. Everything marked **(assumption)** is
 there to be tested, not believed.
 
+**Update 1 Dec 2026: built, not yet released.** Three pieces of this plan are in the code (website and app, uncommitted):
+
+1. **Invitations sold per event** (Engine 1). Three one-time products: `occasio_event_wedding` (₹499), `occasio_event_ceremony`
+   (engagement or anniversary, ₹299), `occasio_event_gathering` (every other occasion, ₹99). A bigger one also pays for a
+   smaller event. A paid invitation gets a link for a year and no "Make an invitation like this" line. The free card still
+   pays for one invitation (30 days, with the line), and the ask says when a free link would stop before the day itself.
+   Pro and single wishes no longer pay for invitations in the new app build; older builds keep the old rule, because the
+   server applies the new one only when the app sends `payPerEvent`. Rules: `docs-site/src/lib/cardAllowance.ts`; the
+   ask: `src/features/create/ui/components/InvitePassSheet.tsx`; contract: `docs-site/content/api-contracts.md`.
+2. **Guest to host** (the growth loop). "Make an invitation like this" now opens `/make` on the website with the same
+   occasion and design, and from there the app (Android: one tap, or the Play listing tagged
+   `utm_source=invitation`) on that same invitation. Counted as `cta` (the tap) and `store` (on to the app or a store).
+3. **The sender's receipt.** History shows "Opened 4 minutes after you shared it · 2 hearts" (an invitation: "Opened 38
+   times"). The website writes these onto the sender's own History row.
+
+**Before it earns:** create the three products in Google Play and App Store Connect with exactly these ids and prices
+(RevenueCat needs no offering for them; it records any purchase), push the website, then release an app build.
+
 ---
 
 ## 0. The short version
@@ -258,7 +276,8 @@ paid event at 40% of net first purchase value.
 
 ## 10. Decisions needed from you
 
-1. **Prices**: agree the ladder in section 4, or give me your own. I will wire the products and paywall once you do.
+1. **Prices**: the event products are wired at ₹499 / ₹299 / ₹99 (1 Dec 2026); set them in the stores, or tell me other
+   prices. Single wish and Pro prices are not changed yet.
 2. **Who owns the Meta business account** and the WhatsApp number (it needs your business documents).
 3. **Make events the lead** in the store listing and the first screenshots, with cards second? It changes
    `03-positioning.md` (today birthday-first).

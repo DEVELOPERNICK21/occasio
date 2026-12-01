@@ -262,7 +262,8 @@
 .stage {
   --p: 0;
   position: relative;
-  height: 300svh;
+  /* Short enough that the garden never feels like scrolling through nothing. */
+  height: 210svh;
 }
 .sticky {
   /* The names fade first; the garden itself stays until the page takes over, so no scroll is blank. */
@@ -294,8 +295,8 @@
   content: '';
   position: absolute;
   inset: -10%;
-  background: url('/invitation/garden-fountain.webp') 50% 0 / 280% auto no-repeat;
-  filter: blur(12px) brightness(0.72) saturate(1.1);
+  /* Blurred and dimmed once (scripts/art/soft-backdrops.mjs), not by the phone on every frame. */
+  background: url('/invitation/garden-fountain-soft.webp') 50% 0 / 280% auto no-repeat;
 }
 .box {
   position: absolute;
@@ -905,4 +906,9 @@
 /* The lettering wrapper (GardenScene): it adds no box of its own. */
 .fonts {
   display: contents;
+}
+
+/* The page's own "Scroll" hint gives way to the shared one (ScrollGuide.tsx), so there is never two. */
+:global([data-guide]) .cue {
+  display: none;
 }

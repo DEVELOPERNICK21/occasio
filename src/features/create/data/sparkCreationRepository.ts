@@ -70,7 +70,8 @@ function creationBody(
       ? { experienceMode: draft.experienceMode }
       : {}),
     reasons: cleanReasons(draft.reasons),
-    ...(draft.invitation ? { invitation: toInvitationPayload(draft.invitation) } : {}),
+    // An invitation is sold per event (an event pass, or the free card); the server keeps the old rule without this.
+    ...(draft.invitation ? { invitation: toInvitationPayload(draft.invitation), payPerEvent: true } : {}),
     ...(isValidPasscode(draft.passcode)
       ? {
           passcode: draft.passcode,

@@ -17,7 +17,14 @@ type HistoryDoc = {
   message: string;
   createdAt: FirebaseFirestoreTypes.Timestamp | null;
   expiresAt: FirebaseFirestoreTypes.Timestamp | null;
+  firstOpenedAt?: FirebaseFirestoreTypes.Timestamp | null;
+  opens?: unknown;
+  hearts?: unknown;
 };
+
+function countOf(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : undefined;
+}
 
 let mockStore: HistoryEntry[] = [];
 
@@ -52,6 +59,9 @@ function mapDoc(id: string, data: HistoryDoc): HistoryEntry {
     message: data.message,
     createdAt: timestampToIso(data.createdAt, fallback),
     expiresAt: timestampToIso(data.expiresAt, fallback),
+    firstOpenedAt: data.firstOpenedAt ? timestampToIso(data.firstOpenedAt, fallback) : null,
+    opens: countOf(data.opens),
+    hearts: countOf(data.hearts),
   };
 }
 

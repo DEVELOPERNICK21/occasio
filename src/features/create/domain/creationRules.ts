@@ -1,3 +1,4 @@
+import { INVITATION_TEMPLATE, isSaveTheDate } from './invitation';
 import type { CreationDraft } from './types';
 
 export const MAX_REASONS = 5;
@@ -16,10 +17,31 @@ export function cleanReasons(reasons: readonly string[]): string[] {
     .slice(0, MAX_REASONS);
 }
 
+/** Save the date shows no photos and no note, so it is the one card that needs neither. */
+function isSaveTheDateDraft(draft: Pick<CreationDraft, 'templateType' | 'invitation'>): boolean {
+  return draft.templateType === INVITATION_TEMPLATE && Boolean(draft.invitation) && isSaveTheDate(draft.invitation!);
+}
+
+/**
+ * Whether this card needs at least one photo before it can be shared. An invitation does not: without
+ * one, a couple's page shows our drawing of the bride and groom, and any other shows the initials.
+ */
+export function needsPhotos(draft: Pick<CreationDraft, 'templateType' | 'invitation'>): boolean {
+  return draft.templateType !== INVITATION_TEMPLATE;
+}
+
+/**
+ * The draft as it is sent. For Save the date, photos and a note left over from another design are
+ * dropped: the card never shows them, so they are not uploaded or stored.
+ */
+export function draftToSend(draft: CreationDraft): CreationDraft {
+  return isSaveTheDateDraft(draft) ? { ...draft, photoUris: [], message: '' } : draft;
+}
+
 export function canPreviewDraft(draft: CreationDraft): boolean {
   return (
     draft.templateId !== null &&
-    draft.photoUris.length >= 1 &&
+    (draft.photoUris.length >= 1 || !needsPhotos(draft)) &&
     draft.recipientName.trim().length > 0
   );
 }

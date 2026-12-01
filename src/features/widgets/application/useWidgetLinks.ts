@@ -3,6 +3,7 @@ import { Linking } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shared/navigation/types';
 import { useCreateDraftContext } from '../../create/application/CreateDraftContext';
+import { INVITATION_TEMPLATE, inviteFromLink, offersDesigns } from '../../create/domain/invitation';
 import type { VaultPerson } from '../../vault/domain/types';
 import { parseWidgetLink, type WidgetLink } from '../domain/widgetLinks';
 
@@ -21,7 +22,7 @@ let initialUrlHandled = false;
  */
 export function useWidgetLinks({ people, ready }: Input): void {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const { startQuickCreate, startWish } = useCreateDraftContext();
+  const { draft, startQuickCreate, startWish, startInvitation, updateInvitation } = useCreateDraftContext();
   const [pending, setPending] = useState<WidgetLink | null>(null);
 
   useEffect(() => {
@@ -98,6 +99,33 @@ export function useWidgetLinks({ people, ready }: Input): void {
           params: { screen: 'AddPerson', params: {} },
         });
         return;
+      case 'invite': {
+        const start = inviteFromLink(pending.occasion, pending.design);
+        const unfinished = draft.templateType === INVITATION_TEMPLATE && draft.invitation !== null;
+        // An invitation already under way is never replaced from a link: the Invites tab offers to carry on or start over.
+        if (!start || unfinished) {
+          navigation.navigate('MainTabs', { screen: 'InvitesTab', params: { screen: 'InviteHome' } });
+          return;
+        }
+        startInvitation(start.occasion);
+        if (start.design) {
+          updateInvitation({ design: start.design });
+        }
+        navigation.navigate('MainTabs', {
+          screen: 'InvitesTab',
+          params: {
+            state: {
+              index: 1,
+              // A ceremony with no design named still chooses one first; everything else goes to the questions.
+              routes: [
+                { name: 'InviteHome' },
+                { name: offersDesigns(start.occasion) && !start.design ? 'InviteDesign' : 'InviteDetails' },
+              ],
+            },
+          },
+        });
+        return;
+      }
     }
-  }, [pending, ready, people, navigation, startQuickCreate, startWish]);
+  }, [pending, ready, people, navigation, startQuickCreate, startWish, draft, startInvitation, updateInvitation]);
 }

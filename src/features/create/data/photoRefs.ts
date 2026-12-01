@@ -12,11 +12,13 @@ export type ResolvedCreationMedia = {
 /**
  * Prepare photo refs + display URLs for create.
  * Spark pre-Blaze: inline base64 in Firestore. Blaze: Firebase Storage paths.
+ * `fewest` is 0 only for a card that shows no photos (Save the date).
  */
 export async function resolveCreationMedia(
   photoUris: string[],
+  fewest = 1,
 ): Promise<ResolvedCreationMedia> {
-  if (photoUris.length < 1) {
+  if (photoUris.length < fewest) {
     throw new CreationApiError('VALIDATION_ERROR', 'Add at least one photo');
   }
 

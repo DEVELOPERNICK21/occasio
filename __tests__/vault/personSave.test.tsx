@@ -45,6 +45,7 @@ import { trackEvent } from '../../src/shared/analytics/events';
 import { SAVE_TIMEOUT_MS, useSavePerson } from '../../src/features/vault/application/useSavePerson';
 import { AddPersonScreen } from '../../src/features/vault/ui/screens/AddPersonScreen';
 import { EMPTY_PERSON_DRAFT, type PersonDraft, type VaultPerson } from '../../src/features/vault/domain/types';
+import { COMING_SOON, SOON_REASON } from '../../src/features/vault/domain/autoSendStatus';
 
 const saved: VaultPerson = {
   id: 'p1',
@@ -280,28 +281,37 @@ describe('the Add person screen', () => {
     expect(textOf(tree.root)).toContain('Person limit reached on your plan. Upgrade to save more.');
   });
 
-  it('answers a tap on every switch that is not available, in plain words', async () => {
+  // Auto-send and delivery on WhatsApp or by email need the Cloud Functions, which are not deployed yet.
+  const SOON_SWITCHES = [
+    'They agreed to get cards on WhatsApp',
+    'They agreed to get cards by email',
+    'Arm birthday auto-send',
+    'Arm anniversary auto-send',
+  ];
+
+  it('shows auto-send and delivery as coming soon, and says so when a switch is tapped', async () => {
     const tree = await render();
     const text = () => textOf(tree.root);
-    expect(text()).not.toContain('Add their WhatsApp number first');
-
-    await tap(byLabel(tree.root, 'They agreed to get cards on WhatsApp'));
-    expect(text()).toContain('Add their WhatsApp number first');
-    await tap(byLabel(tree.root, 'They agreed to get cards by email'));
-    expect(text()).toContain('Add their email first');
-    await tap(byLabel(tree.root, 'Arm birthday auto-send'));
-    expect(text()).toContain('Auto-send is part of Occasio Pro. You can still save them and send cards yourself.');
-    await tap(byLabel(tree.root, 'Arm anniversary auto-send'));
-    expect(text().match(/Auto-send is part of Occasio Pro\. You can still save/g)).toHaveLength(2);
+    // One "Coming soon" label beside each switch.
+    const labels = tree.root.findAll((n) => (n.type as unknown) === 'Text' && n.children.join('') === COMING_SOON);
+    expect(labels).toHaveLength(SOON_SWITCHES.length);
+    expect(text()).not.toContain(SOON_REASON);
+    for (const title of SOON_SWITCHES) {
+      await tap(byLabel(tree.root, `${title}, coming soon`));
+    }
+    expect(text()).toContain(SOON_REASON);
     // nothing was switched on by those taps
-    expect(byLabel(tree.root, 'Arm birthday auto-send').props.accessibilityState.checked).toBe(false);
+    for (const title of SOON_SWITCHES) {
+      expect(byLabel(tree.root, `${title}, coming soon`).props.accessibilityState.checked).toBe(false);
+    }
   });
 
-  it('on Pro, a birthday switch asks for the birthday first instead of staying silent', async () => {
+  it('cannot arm auto-send on Pro either while it is coming soon', async () => {
     mockTier.mockReturnValue('personal');
     const tree = await render();
-    await tap(byLabel(tree.root, 'Arm birthday auto-send'));
-    expect(textOf(tree.root)).toContain('Add a birthday first, then you can turn this on.');
+    await tap(byLabel(tree.root, 'Arm birthday auto-send, coming soon'));
+    expect(textOf(tree.root)).toContain(SOON_REASON);
+    expect(byLabel(tree.root, 'Arm birthday auto-send, coming soon').props.accessibilityState.checked).toBe(false);
   });
 
   it('saves a person and returns to the Vault', async () => {

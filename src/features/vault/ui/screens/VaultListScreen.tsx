@@ -32,6 +32,7 @@ import {
   getPersonNextOccasion,
   groupVaultPeople,
 } from '../../domain/vaultOccasion';
+import { AUTO_SEND_LIVE, COMING_SOON } from '../../domain/autoSendStatus';
 import type { OccasionType, VaultPerson } from '../../domain/types';
 import { ScheduledSendInboxCard } from '../components/ScheduledSendInboxCard';
 import { VaultPersonCard } from '../components/VaultPersonCard';
@@ -107,6 +108,8 @@ function VaultListContent({ navigation, route }: ListProps) {
   }, [people]);
 
   const resolveArm = (person: VaultPerson, occasion: OccasionType) => {
+    // Shown off while auto-send is coming soon, even for someone armed before, since nothing would go.
+    if (!AUTO_SEND_LIVE) return false;
     const pending = optimisticArms[person.id]?.[occasion];
     if (pending !== undefined) return pending;
     return occasion === 'birthday'
@@ -204,6 +207,7 @@ function VaultListContent({ navigation, route }: ListProps) {
   };
 
   const autoSendNoteFor = (person: VaultPerson): string | undefined => {
+    if (!AUTO_SEND_LIVE) return `Auto-send: ${COMING_SOON.toLowerCase()}.`;
     if (!autoSendAllowed) return 'Auto-send is part of Occasio Pro.';
     if (!person.birthday && !person.anniversary) {
       return 'Add a birthday or anniversary to turn on auto-send.';

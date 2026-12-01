@@ -1,6 +1,7 @@
 import type { Audience, Occasion } from '../../create/domain/templateSchema';
 import { daysUntilPersonDate } from '../../vault/domain/personRules';
 import type { PersonDate } from '../../vault/domain/types';
+import { AUTO_SEND_LIVE, COMING_SOON } from '../../vault/domain/autoSendStatus';
 import { PRO_YEARLY_CARD_LIMIT } from '../../create/domain/quota';
 
 /**
@@ -276,6 +277,9 @@ export const AUTO_SEND_TIMELINE: readonly TimelineStep[] = [
   { id: 'send', title: 'Then you send it in one tap', detail: 'Nothing goes out without your say.' },
 ] as const;
 
+/** The label on the auto-send preview in onboarding: the plan it comes with, or that it is on its way. */
+export const AUTO_SEND_TAG = AUTO_SEND_LIVE ? 'Occasio Pro' : COMING_SOON;
+
 export function autoSendToggleLabel(audience: Audience | null): string {
   return `Auto-send for ${audiencePhrase(audience)}`;
 }
@@ -286,7 +290,7 @@ export type CompareRow = { id: string; label: string; free: string; pro: string 
 export const COMPARE_ROWS: readonly CompareRow[] = [
   { id: 'cards', label: 'Cards included', free: '1 to try', pro: `${PRO_YEARLY_CARD_LIMIT} a year` },
   { id: 'people', label: 'People saved in Vault', free: '1', pro: 'Up to 5' },
-  { id: 'auto', label: 'Auto-send, with your approval', free: 'Not included', pro: 'Included' },
+  { id: 'auto', label: 'Auto-send, with your approval', free: 'Not included', pro: AUTO_SEND_LIVE ? 'Included' : COMING_SOON },
 ] as const;
 
 /** One honest reassurance under each step's button. */
@@ -301,7 +305,9 @@ export function trustLine(step: OnboardingStepId): string {
     case 'fear':
       return 'There is an easy way to make sure it does not happen.';
     case 'ready':
-      return 'Saving dates is free. Auto-send is part of Occasio Pro.';
+      return AUTO_SEND_LIVE
+        ? 'Saving dates is free. Auto-send is part of Occasio Pro.'
+        : 'Saving dates is free. Auto-send is coming soon to Occasio Pro.';
     case 'offer':
       return PLAN_TRUST_LINE;
   }

@@ -7,11 +7,11 @@ export const metadata: Metadata = {
     template: "%s · Occasio",
   },
   description:
-    "Save the people who matter once. Occasio sends personalized digital wishes on birthdays, anniversaries, and every occasion — automatically.",
+    "Save the people who matter once. Make a personalized digital wish for birthdays, anniversaries and every occasion, and share it as a link. Sending it for you on the day is coming soon.",
   openGraph: {
     title: "Occasio — Never miss what matters",
     description:
-      "Personalized digital wishes, sent on the right day. Save people once, never forget again.",
+      "Personalized digital wishes for the right day. Save people once, never forget again.",
     type: "website",
   },
 };

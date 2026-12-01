@@ -209,7 +209,8 @@
 .stage {
   --p: 0;
   position: relative;
-  height: 340svh;
+  /* Short enough that the palace never feels like scrolling through nothing. */
+  height: 240svh;
 }
 .sticky {
   /* The beats of the story, each a slice of the scroll. */
@@ -229,9 +230,10 @@
 .wall {
   position: absolute;
   inset: -4%;
-  background: url('/invitation/palace-gate.webp') 50% 24% / auto 300%;
-  filter: blur(9px) saturate(1.1);
+  /* Blurred once (scripts/art/soft-backdrops.mjs): it moves with the scroll, and a live blur would be redone each frame. */
+  background: url('/invitation/palace-gate-soft.webp') 50% 24% / auto 300%;
   transform: translate3d(0, calc(var(--p) * -60px), 0) scale(1.08);
+  will-change: transform;
 }
 .wall::after {
   content: '';
@@ -465,6 +467,16 @@
   object-fit: cover;
   /* A slow drift as you scroll. */
   transform: scale(calc(1.18 - var(--c) * 0.12));
+}
+/* Our drawing of the bride and groom, when no photo was sent: whole, on ivory, standing in the arch. */
+.portrait[data-ours] {
+  background: #fbf3e4;
+}
+.portrait[data-ours] img {
+  object-fit: contain;
+  object-position: 50% 100%;
+  padding-top: calc(var(--u) * 10);
+  transform: none;
 }
 
 /* The threshold and steps at the foot of the gate, from the same photograph, which the arch stands on. */
@@ -963,4 +975,9 @@ ul.rail::-webkit-scrollbar {
 /* The lettering wrapper (PalaceScene): it adds no box of its own. */
 .fonts {
   display: contents;
+}
+
+/* The page's own "Scroll" hint gives way to the shared one (ScrollGuide.tsx), so there is never two. */
+:global([data-guide]) .cue {
+  display: none;
 }

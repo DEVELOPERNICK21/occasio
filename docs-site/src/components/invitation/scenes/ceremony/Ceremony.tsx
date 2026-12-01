@@ -127,7 +127,19 @@ export function HostPhotos({ ctx, skip = 0 }: { ctx: SceneContext; skip?: number
       {ctx.card.message}
     </p>
   ) : null;
-  if (photos.length === 0) return note;
+  if (photos.length === 0) {
+    // No photo sent: our bride and groom stand where the first photo would be, unless the design showed them already.
+    if (skip > 0 || !ctx.defaultPhoto) return note;
+    return (
+      <div className={styles.photos}>
+        <figure className={styles.ourCouple} data-reveal="zoom">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ctx.defaultPhoto} alt="" draggable={false} loading="lazy" />
+        </figure>
+        {note}
+      </div>
+    );
+  }
   return (
     <div className={styles.photos}>
       <PhotoBand src={photos[0]!} />

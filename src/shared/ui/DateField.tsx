@@ -3,7 +3,7 @@ import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
 import { Clock } from './icons/lucide';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from './Button';
@@ -23,6 +23,10 @@ type Props = {
   mode?: 'date' | 'time';
   /** What to show in place of `value`, for example "23 Feb 2027" or "6:30 PM". */
   display?: string;
+  /** Drawn in place of the plain box, for a screen that shows the day its own way. */
+  trigger?: ReactNode;
+  /** On iPhone, a month to tap a day on rather than the spinning wheels. Dates only. */
+  calendar?: boolean;
 };
 
 function pad(n: number): string {
@@ -61,6 +65,8 @@ export function DateField({
   minimumDate,
   mode = 'date',
   display,
+  trigger,
+  calendar = false,
 }: Props) {
   const insets = useSafeAreaInsets();
   const [iosOpen, setIosOpen] = useState(false);
@@ -108,20 +114,24 @@ export function DateField({
         accessibilityLabel={accessibilityLabel ?? placeholder}
         accessibilityValue={value ? { text: value } : undefined}
         onPress={open}
-        style={({ pressed }) => [styles.root, pressed && styles.pressed]}
+        style={({ pressed }) => [trigger ? null : styles.root, pressed && styles.pressed]}
       >
-        <Text style={[styles.value, !value && styles.placeholder]}>
-          {value ? (display ?? value) : placeholder}
-        </Text>
-        {mode === 'time' ? (
-          <View style={[styles.calendarIcon, styles.clockIcon]} pointerEvents="none">
-            <Clock size={16} color={colors.accentHover} strokeWidth={2.2} absoluteStrokeWidth />
-          </View>
-        ) : (
-          <View style={styles.calendarIcon} pointerEvents="none">
-            <View style={styles.calendarTop} />
-            <Text style={styles.calendarDay}>31</Text>
-          </View>
+        {trigger ?? (
+          <>
+            <Text style={[styles.value, !value && styles.placeholder]}>
+              {value ? (display ?? value) : placeholder}
+            </Text>
+            {mode === 'time' ? (
+              <View style={[styles.calendarIcon, styles.clockIcon]} pointerEvents="none">
+                <Clock size={16} color={colors.accentHover} strokeWidth={2.2} absoluteStrokeWidth />
+              </View>
+            ) : (
+              <View style={styles.calendarIcon} pointerEvents="none">
+                <View style={styles.calendarTop} />
+                <Text style={styles.calendarDay}>31</Text>
+              </View>
+            )}
+          </>
         )}
       </Pressable>
 
@@ -137,7 +147,7 @@ export function DateField({
             <DateTimePicker
               value={iosDraft}
               mode={mode}
-              display="spinner"
+              display={calendar && mode === 'date' ? 'inline' : 'spinner'}
               maximumDate={maximumDate}
               minimumDate={minimumDate}
               themeVariant="light"

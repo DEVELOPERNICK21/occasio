@@ -1,4 +1,4 @@
-import { X } from '../../../../shared/ui/icons/lucide';
+import { CalendarDays, Clock, X, type LucideIcon } from '../../../../shared/ui/icons/lucide';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { DateField } from '../../../../shared/ui/DateField';
@@ -8,9 +8,9 @@ import {
   clockLabel,
   fieldDateToIso,
   isoToFieldDate,
-  shortDay,
   type InvitationEventDraft,
 } from '../../domain/invitation';
+import { shortDayLabel } from '../../domain/inviteJourney';
 import { InviteInput } from './InviteInput';
 
 type Props = {
@@ -22,6 +22,18 @@ type Props = {
   onChange: (patch: Partial<InvitationEventDraft>) => void;
   onRemove: () => void;
 };
+
+/** The day or the time of an event as a small chip with its icon: tap it to change. */
+function Chip({ Icon, label, empty }: { Icon: LucideIcon; label: string; empty: boolean }) {
+  return (
+    <View style={styles.chip}>
+      <Icon size={16} color={colors.accentHover} strokeWidth={2.2} absoluteStrokeWidth />
+      <Text style={[styles.chipText, empty && styles.chipEmpty]} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
+}
 
 /** One part of the day: its name, its day and time, and where it is if that is not the main venue. */
 export function InviteEventRow({ index, event, mainDay, minimumDate, onChange, onRemove }: Props) {
@@ -49,14 +61,16 @@ export function InviteEventRow({ index, event, mainDay, minimumDate, onChange, o
         accessibilityLabel={`Name of event ${index + 1}`}
       />
       <View style={styles.pair}>
-        <View style={styles.half}>
+        <View style={styles.dayHalf}>
           <DateField
             value={isoToFieldDate(day)}
-            display={shortDay(day)}
+            display={shortDayLabel(day)}
             onChangeText={(text) => onChange({ date: fieldDateToIso(text) })}
             placeholder="Day"
             accessibilityLabel={`Day of event ${index + 1}`}
             minimumDate={minimumDate}
+            calendar
+            trigger={<Chip Icon={CalendarDays} label={shortDayLabel(day) || 'Day'} empty={!day} />}
           />
         </View>
         <View style={styles.half}>
@@ -67,13 +81,14 @@ export function InviteEventRow({ index, event, mainDay, minimumDate, onChange, o
             onChangeText={(time) => onChange({ time })}
             placeholder="Time"
             accessibilityLabel={`Time of event ${index + 1}`}
+            trigger={<Chip Icon={Clock} label={clockLabel(event.time) || 'Time'} empty={!event.time} />}
           />
         </View>
       </View>
       <InviteInput
         value={event.venue}
         onChangeText={(venue) => onChange({ venue })}
-        placeholder="Somewhere else? Name the place"
+        placeholder="Another place? Name it"
         maxLength={INVITATION_LIMITS.venue}
         accessibilityLabel={`Place of event ${index + 1}`}
       />
@@ -112,5 +127,28 @@ const styles = StyleSheet.create({
   },
   half: {
     flex: 1,
+  },
+  // "Tue 23 Feb" is longer than "6:30 PM", so the day takes a little more of the row.
+  dayHalf: {
+    flex: 1.3,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    minHeight: 48,
+    paddingHorizontal: spacing.sm + spacing.xs,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  chipText: {
+    flexShrink: 1,
+    fontSize: typography.sizeMd,
+    color: colors.ink,
+  },
+  chipEmpty: {
+    color: colors.muted,
   },
 });

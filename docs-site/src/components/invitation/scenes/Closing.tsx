@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ReportCardLink } from '@/components/ReportCardLink';
 import type { CSSProperties } from 'react';
 import { trackCardEvent } from '@/lib/cardEvents';
 import { mapsUrl } from '@/lib/invitation';
@@ -69,21 +70,39 @@ export function ReplyBlock({ ctx }: { ctx: SceneContext }) {
   return <GuestPass invitation={ctx.invitation} collected={ctx.lit.size} total={ctx.entries.length} onSend={ctx.sendReply} />;
 }
 
+/** The page for a guest who wants the same for their own celebration: same occasion, same design. */
+function makeYoursHref(ctx: SceneContext): string {
+  const query = new URLSearchParams({
+    occasion: ctx.invitation.occasion,
+    design: ctx.invitation.design,
+    ref: ctx.slug,
+  });
+  return `/make?${query.toString()}`;
+}
+
+/** The closing line. A free invitation also offers guests the same thing for their own celebration; a bought one does not. */
 export function FooterBlock({ ctx }: { ctx: SceneContext }) {
+  const branded = ctx.card.watermarked !== false;
   return (
     <footer className={styles.footer}>
       <div className={styles.wrap}>
         <p className={styles.thanks} data-reveal="up">
           We cannot wait to celebrate with you
         </p>
-        <Link
-          href={`/?ref=${encodeURIComponent(ctx.slug)}`}
-          className={styles.makeOne}
-          onClick={() => trackCardEvent(ctx.slug, 'cta', ctx.card.isDemo)}
-        >
-          Planning a celebration? Make an invitation like this
-        </Link>
-        <p className={styles.brand}>Occasio</p>
+        {branded ? (
+          <>
+            <Link
+              href={makeYoursHref(ctx)}
+              className={styles.makeOne}
+              onClick={() => trackCardEvent(ctx.slug, 'cta', ctx.card.isDemo)}
+            >
+              Planning a celebration? Make an invitation like this
+            </Link>
+            <p className={styles.brand}>Occasio</p>
+          </>
+        ) : null}
+        {/* Report and copyright: one small line here, in the footer's own colours, not over the page. */}
+        <ReportCardLink slug={ctx.slug} placement="end" />
       </div>
     </footer>
   );

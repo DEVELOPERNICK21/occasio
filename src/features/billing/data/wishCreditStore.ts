@@ -1,4 +1,5 @@
 import firestore from '@react-native-firebase/firestore';
+import type { EventPassCounts } from '../domain/eventPasses';
 import type { AllowanceCounters } from '../domain/wishBalance';
 
 /**
@@ -41,4 +42,11 @@ export async function readAllowanceCounters(userId: string): Promise<AllowanceCo
       ? times.filter((t): t is number => typeof t === 'number' && Number.isFinite(t))
       : [],
   };
+}
+
+/** Event passes the server has spent, by size (users/{uid}.eventPassesUsed). */
+export async function readEventPassesUsed(userId: string): Promise<EventPassCounts> {
+  const raw: unknown = (await firestore().collection('users').doc(userId).get()).data()?.eventPassesUsed;
+  const map = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return { gathering: count(map.gathering), ceremony: count(map.ceremony), wedding: count(map.wedding) };
 }

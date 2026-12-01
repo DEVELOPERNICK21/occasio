@@ -4,6 +4,18 @@
  * from date to date as if looking for the day before it settles on it.
  */
 
+import type { Invitation } from '@/lib/invitation';
+
+/**
+ * The town, from the end of the address ("Dhayari, Pune" gives "Pune"). The app's Save the date form
+ * asks only for the town, which it sends as the venue with no address, so that is used as it is.
+ */
+export function townOf(invitation: Pick<Invitation, 'venueName' | 'venueAddress'>): string {
+  const parts = invitation.venueAddress.split(',').map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 0) return invitation.venueName.trim();
+  return parts.length > 1 ? parts[parts.length - 2]! : parts[0]!;
+}
+
 const MONTHS = [
   'January',
   'February',

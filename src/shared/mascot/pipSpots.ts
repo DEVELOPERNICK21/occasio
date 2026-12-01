@@ -22,6 +22,7 @@ export type PipSpot =
   | 'photosPick'
   | 'photosReplace'
   | 'freeCardSignIn'
+  | 'invitePass'
   | 'createFailed'
   | 'ageGate'
   | 'cardMissing';
@@ -154,6 +155,12 @@ export const PIP_SPOTS: Record<PipSpot, PipSpotConfig> = {
     mood: 'hopeful',
     tapMood: 'joy',
     lines: ['Your free card is waiting.', 'One tap and it is yours.', 'Google or Apple, whichever you use.'],
+  },
+  invitePass: {
+    mood: 'hopeful',
+    tapMood: 'joy',
+    holdsGift: true,
+    lines: ['One link for every guest.', 'Change it whenever plans change.', 'It lasts well past the day.'],
   },
   createFailed: {
     mood: 'shocked',

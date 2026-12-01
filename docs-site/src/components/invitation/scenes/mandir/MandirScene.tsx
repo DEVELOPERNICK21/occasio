@@ -492,10 +492,10 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
             </p>
           ) : null}
 
-          {ctx.photos[0] ? (
-            <figure className={styles.portrait} data-reveal="zoom">
+          {ctx.photos[0] || ctx.defaultPhoto ? (
+            <figure className={styles.portrait} data-reveal="zoom" data-ours={ctx.photos[0] ? undefined : ''}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ctx.photos[0]} alt="" draggable={false} />
+              <img src={ctx.photos[0] ?? ctx.defaultPhoto!} alt="" draggable={false} />
             </figure>
           ) : null}
         </section>

@@ -17,8 +17,12 @@ import {
   invitationProblem,
   invitationSummaryLine,
   invitationTitle,
+  inviteProgress,
+  inviteStages,
   isInvitationReady,
+  isSaveTheDate,
   isoToFieldDate,
+  noPhotoLine,
   offersDesigns,
   planProblem,
   replyProblem,
@@ -28,7 +32,9 @@ import {
   whatsappDigits,
   type InvitationDraft,
 } from '../../src/features/create/domain/invitation';
+import { canPreviewDraft, draftToSend, needsPhotos } from '../../src/features/create/domain/creationRules';
 import { parseTemplateType, templateLabel } from '../../src/features/create/domain/templates';
+import { EMPTY_CREATION_DRAFT, type CreationDraft } from '../../src/features/create/domain/types';
 
 function wedding(overrides: Partial<InvitationDraft> = {}): InvitationDraft {
   return {
@@ -326,5 +332,91 @@ describe('the summary line and the card type', () => {
     expect(parseTemplateType('nonsense')).toBeNull();
     expect(parseTemplateType(5)).toBeNull();
     expect(templateLabel('invitation')).toBe('Invitation');
+  });
+});
+
+describe('Save the date', () => {
+  // Everything another design asks for, left in the draft as if the host had switched designs.
+  const filled = wedding({
+    design: 'calendar',
+    venueName: 'Jaipur',
+    parentsOne: 'Son of Mr. and Mrs. Sharma',
+    tagline: 'Together forever',
+    venueAddress: 'Civil Lines, Jaipur',
+    events: [{ title: 'Sangeet', date: '', time: '19:30', venue: '' }],
+    hostLine: 'Together with their families',
+    rsvpPhone: '12',
+    rsvpBy: '2027-03-01',
+    blessing: 'ganesh',
+    dressCode: 'Festive',
+  });
+
+  it('is only the calendar design of a couple occasion', () => {
+    expect(isSaveTheDate(filled)).toBe(true);
+    expect(isSaveTheDate(wedding())).toBe(false);
+    expect(isSaveTheDate({ occasion: 'birthday', design: 'calendar' })).toBe(false);
+  });
+
+  it('goes from the day straight to the review', () => {
+    expect(inviteStages(filled).map((stage) => stage.id)).toEqual(['day', 'review']);
+    expect(inviteProgress('review', filled)).toMatchObject({ current: 2, total: 2, fraction: 1 });
+    expect(inviteProgress('day', wedding())).toMatchObject({ current: 1, total: 5 });
+  });
+
+  it('asks only for the names, the day and the town', () => {
+    expect(detailsProblem({ ...filled, venueName: '' })).toBe('Add the town or city');
+    expect(detailsProblem(wedding({ venueName: '' }))).toBe('Add the venue');
+    // A bad number or plan left from another design does not stop it.
+    expect(invitationProblem(filled)).toBeNull();
+    expect(invitationProblem({ ...filled, design: 'regal' })).not.toBeNull();
+  });
+
+  it('sends only what the card shows', () => {
+    const payload = toInvitationPayload(filled);
+    expect(payload).toMatchObject({ design: 'calendar', nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23', venueName: 'Jaipur' });
+    expect(payload).toMatchObject({
+      parentsOne: '',
+      tagline: '',
+      venueAddress: '',
+      events: [],
+      hostLine: '',
+      rsvpWhatsapp: '',
+      rsvpBy: '',
+      blessing: 'none',
+      dressCode: '',
+    });
+    expect(invitationSummaryLine(filled)).toBe('Wedding · Save the date · 23 Feb 2027');
+  });
+
+  it('needs no photo, and drops photos and a note left from another design', () => {
+    const draft: CreationDraft = {
+      ...EMPTY_CREATION_DRAFT,
+      templateType: 'invitation',
+      templateId: 'invitation',
+      recipientName: 'Aarav & Priya',
+      invitation: filled,
+    };
+    expect(needsPhotos(draft)).toBe(false);
+    expect(canPreviewDraft(draft)).toBe(true);
+    const sent = draftToSend({ ...draft, photoUris: ['file:///a.jpg'], message: 'See you there' });
+    expect(sent.photoUris).toEqual([]);
+    expect(sent.message).toBe('');
+
+    // Every invitation may go without a photo; only Save the date drops the ones it was given.
+    const regal = { ...draft, invitation: { ...filled, design: 'regal' as const } };
+    expect(needsPhotos(regal)).toBe(false);
+    expect(canPreviewDraft(regal)).toBe(true);
+    expect(draftToSend({ ...regal, photoUris: ['file:///a.jpg'] }).photoUris).toEqual(['file:///a.jpg']);
+    // A card still needs one.
+    expect(needsPhotos({ templateType: 'birthday', invitation: null })).toBe(true);
+  });
+});
+
+describe('an invitation without a photo', () => {
+  it('says what guests see instead, calmly', () => {
+    expect(noPhotoLine('wedding')).toBe('Optional. Without a photo, guests see our picture of the bride and groom.');
+    expect(noPhotoLine('anniversary')).toContain('bride and groom');
+    expect(noPhotoLine('birthday')).toBe('Optional. Without a photo, the invitation shows the initials.');
+    for (const occasion of INVITATION_OCCASIONS) expect(noPhotoLine(occasion)).not.toMatch(/!/);
   });
 });

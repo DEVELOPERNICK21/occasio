@@ -30,6 +30,8 @@ export type RecipientCard = {
   reasons?: string[];
   /** The details of an invitation (`templateType` is `invitation`). */
   invitation?: Invitation | null;
+  /** False for a bought invitation, which ends without the "Make an invitation like this" line. */
+  watermarked?: boolean;
 };
 
 const DEMO_TYPES = new Set([
@@ -75,7 +77,7 @@ const DEMO_INVITATION_NOTES: Record<Occasion, string> = {
   party: "No speeches, just good company.",
 };
 
-function demoInvitationCard(occasion: Occasion, design: InvitationDesign): RecipientCard {
+function demoInvitationCard(occasion: Occasion, design: InvitationDesign, withPhotos = true): RecipientCard {
   const invitation = demoInvitation(occasion, new Date(), design);
   return {
     recipientName: invitationTitle(invitation),
@@ -86,7 +88,7 @@ function demoInvitationCard(occasion: Occasion, design: InvitationDesign): Recip
     isDemo: true,
     experienceMode: "classic",
     experienceVersion: 1,
-    mediaUrls: OCCASION_INFO[occasion].couple ? DEMO_CEREMONY_PHOTOS : DEMO_PHOTOS,
+    mediaUrls: withPhotos ? (OCCASION_INFO[occasion].couple ? DEMO_CEREMONY_PHOTOS : DEMO_PHOTOS) : [],
     reasons: [],
     invitation,
   };
@@ -118,7 +120,8 @@ export function parseDemoSlug(slug: string): RecipientCard | null {
     const occasion = variant === "wedding" ? "wedding" : parts[2];
     if (!isOccasion(occasion)) return null;
     const named = variant === "wedding" ? parts[2] : parts[3];
-    return demoInvitationCard(occasion, isDesign(named) ? named : "regal");
+    // `…-nophoto-…` shows the page as it is when the host adds no photo.
+    return demoInvitationCard(occasion, isDesign(named) ? named : "regal", !parts.includes("nophoto"));
   }
   const isVariant =
     isDemoMoment(variant) || variant === "classic" || variant === "locked";

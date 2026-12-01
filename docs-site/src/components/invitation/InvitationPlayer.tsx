@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, type ComponentType, type CSSProperties } from 'react';
 import { ReportCardLink } from '@/components/ReportCardLink';
-import type { Invitation } from '@/lib/invitation';
+import { OCCASION_INFO, type Invitation } from '@/lib/invitation';
 import { themeFor, themeVars, type Look } from '@/lib/invitationTheme';
 import type { RecipientCard } from '@/lib/recipientCard';
 import { BurstLayer } from './bursts';
+import { ScrollGuide } from './ScrollGuide';
 import { registerPage, useReveal } from './scroll';
 import { BaraatScene } from './scenes/baraat/BaraatScene';
 import { GardenScene } from './scenes/garden/GardenScene';
@@ -53,6 +54,8 @@ export function InvitationPlayer({ card, slug }: Props) {
   }, []);
 
   const Scene = SCENES[theme.look];
+  // Save the date is one short card; every other invitation is read by scrolling, once its entrance has gone.
+  const guided = context.gateGone && theme.look !== 'calendar';
 
   return (
     <ThemeContext.Provider value={theme}>
@@ -62,12 +65,15 @@ export function InvitationPlayer({ card, slug }: Props) {
         data-family={theme.family}
         data-look={theme.look}
         data-opened={context.opened ? '' : undefined}
+        data-guide={guided ? '' : undefined}
         style={themeVars(theme.palette) as CSSProperties}
       >
         <Scene ctx={context} />
         {glow > 0 ? <div key={glow} className={styles.glow} aria-hidden /> : null}
         <BurstLayer bursts={bursts} />
-        <ReportCardLink slug={slug} />
+        {guided ? <ScrollGuide couple={OCCASION_INFO[invitation.occasion].couple} /> : null}
+        {/* Save the date is one screen with no footer, so its report links sit in the corner; every other look has them in its footer. */}
+        {theme.look === 'calendar' ? <ReportCardLink slug={slug} /> : null}
       </div>
     </ThemeContext.Provider>
   );
