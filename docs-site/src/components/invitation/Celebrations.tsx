@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import {
   calendarEntries,
   formatDay,
@@ -8,8 +8,10 @@ import {
   type Invitation,
 } from '@/lib/invitation';
 import { eventKind } from '@/lib/invitationTheme';
-import { Divider, EventIcon, StarToken } from './ornaments';
+import { Divider, StarToken } from './ornaments';
 import { useScene } from './scroll';
+import { PARTY_EVENT_ART } from './scenes/partyArt';
+import { Sticker } from './scenes/Sticker';
 import { useInvitationTheme } from './theme';
 import styles from './invitation.module.css';
 
@@ -18,14 +20,16 @@ type Props = {
   /** Which events have their lamp lit (or star collected). */
   lit: ReadonlySet<number>;
   onToggle: (index: number, element: HTMLElement) => void;
+  /** A tap on an event's sticker: the page throws confetti from it. */
+  onPlay: (event: MouseEvent<HTMLElement>) => void;
 };
 
 /**
- * The events down a golden thread that draws itself as you scroll. Each has a lamp (or a star) to
- * light: a small game that fills the guest pass and rewards finishing with a glow. Nothing here is
- * needed to RSVP.
+ * The events down a golden thread that draws itself as you scroll, each with its own small picture
+ * and a star to collect: a small game that fills the guest pass and rewards finishing with a glow.
+ * Nothing here is needed to RSVP.
  */
-export function Celebrations({ invitation, lit, onToggle }: Props) {
+export function Celebrations({ invitation, lit, onToggle, onPlay }: Props) {
   const { copy } = useInvitationTheme();
   const list = useScene<HTMLDivElement>('pass');
   const entries = calendarEntries(invitation);
@@ -86,7 +90,7 @@ export function Celebrations({ invitation, lit, onToggle }: Props) {
                   </span>
                 </div>
                 <div className={styles.eventBody}>
-                  <EventIcon kind={kind} className={styles.eventIcon} />
+                  <Sticker src={PARTY_EVENT_ART[kind]} className={styles.eventArt} onTap={onPlay} />
                   <div className={styles.eventText}>
                     <h3 className={styles.eventTitle}>{event.title}</h3>
                     <p className={styles.eventMeta}>

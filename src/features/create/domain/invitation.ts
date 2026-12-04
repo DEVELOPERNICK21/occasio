@@ -165,7 +165,7 @@ export const OCCASION_INFO: Record<InvitationOccasion, InvitationOccasionInfo> =
     taglineHint: 'Optional, shown under the name',
     taglinePlaceholder: 'and the little one on the way',
     eventSuggestions: ['Games', 'Lunch'],
-    offersBlessing: true,
+    offersBlessing: false,
   },
   housewarming: {
     id: 'housewarming',
@@ -179,7 +179,7 @@ export const OCCASION_INFO: Record<InvitationOccasion, InvitationOccasionInfo> =
     taglineHint: 'Optional, shown under the name',
     taglinePlaceholder: 'welcome to our new home',
     eventSuggestions: ['Puja', 'Lunch'],
-    offersBlessing: true,
+    offersBlessing: false,
   },
   graduation: {
     id: 'graduation',

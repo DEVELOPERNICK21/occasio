@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, type ComponentType, type CSSProperties } from 'react';
+import { useMemo, useRef, type ComponentType, type CSSProperties } from 'react';
 import { ReportCardLink } from '@/components/ReportCardLink';
 import { OCCASION_INFO, type Invitation } from '@/lib/invitation';
 import { themeFor, themeVars, type Look } from '@/lib/invitationTheme';
 import type { RecipientCard } from '@/lib/recipientCard';
 import { BurstLayer } from './bursts';
 import { ScrollGuide } from './ScrollGuide';
-import { registerPage, useReveal } from './scroll';
+import { useReveal } from './scroll';
 import { BaraatScene } from './scenes/baraat/BaraatScene';
 import { GardenScene } from './scenes/garden/GardenScene';
 import { MandirScene } from './scenes/mandir/MandirScene';
@@ -48,10 +48,6 @@ export function InvitationPlayer({ card, slug }: Props) {
   const root = useRef<HTMLDivElement>(null);
 
   useReveal(root);
-  useEffect(() => {
-    const element = root.current;
-    return element ? registerPage(element) : undefined;
-  }, []);
 
   const Scene = SCENES[theme.look];
   // Save the date is one short card; every other invitation is read by scrolling, once its entrance has gone.

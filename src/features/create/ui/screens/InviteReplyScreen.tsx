@@ -71,6 +71,7 @@ export function InviteReplyScreen({ navigation }: Props) {
           number={1}
           question="Where should replies come?"
           hint="Guests tap once to send you their answer on WhatsApp. Leave it empty and the page shows no reply button."
+          optional
           answered={answered.phone}
           asking={asking === 'phone'}
         >
@@ -109,6 +110,7 @@ export function InviteReplyScreen({ navigation }: Props) {
           number={2}
           question="Reply by when?"
           hint="Guests see it above the reply."
+          optional
           answered={answered.by}
           asking={asking === 'by'}
         >
@@ -127,6 +129,7 @@ export function InviteReplyScreen({ navigation }: Props) {
           number={3}
           question="How should it open?"
           hint={`The line above the names, where family names go. Without one the page says “${defaultHostLine(invitation.occasion)}”.`}
+          optional
           answered={answered.opening}
           asking={asking === 'opening'}
         >
@@ -177,6 +180,7 @@ export function InviteReplyScreen({ navigation }: Props) {
           number={4}
           question="A word for your guests"
           hint={`${draft.message.length}/${NOTE_MAX} characters.`}
+          optional
           answered={answered.note}
           asking={asking === 'note'}
         >

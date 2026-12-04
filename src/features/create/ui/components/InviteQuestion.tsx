@@ -11,6 +11,8 @@ type Props = {
   question: string;
   /** Shown under the question, for a choice that needs a word of explanation. */
   hint?: string;
+  /** Tags the question "Optional", so a guest-reply or note question never looks required. */
+  optional?: boolean;
   answered: boolean;
   /** The question waiting for an answer now: Pip asks it. */
   asking: boolean;
@@ -21,7 +23,7 @@ type Props = {
  * One question of an invitation step, in its own card. It rises into place when it opens, Pip asks
  * the one waiting for an answer, and a tick replaces its number once it is answered.
  */
-export function InviteQuestion({ number, question, hint, answered, asking, children }: Props) {
+export function InviteQuestion({ number, question, hint, optional, answered, asking, children }: Props) {
   return (
     <Animated.View entering={FadeInDown.duration(380)} style={[styles.card, asking && styles.cardAsking]}>
       <View style={styles.head}>
@@ -39,9 +41,12 @@ export function InviteQuestion({ number, question, hint, answered, asking, child
           </View>
         )}
         <View style={styles.copy}>
-          <Text style={styles.question} accessibilityRole="header">
-            {question}
-          </Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.question} accessibilityRole="header">
+              {question}
+            </Text>
+            {optional ? <Text style={styles.optional}>Optional</Text> : null}
+          </View>
           {hint ? <Text style={styles.hint}>{hint}</Text> : null}
         </View>
       </View>
@@ -96,10 +101,25 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  titleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.sm,
+  },
   question: {
     fontSize: typography.sizeMd,
     fontWeight: typography.weightSemibold,
     color: colors.ink,
+  },
+  optional: {
+    fontSize: typography.sizeXs,
+    color: colors.muted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 1,
   },
   hint: {
     fontSize: typography.sizeXs,

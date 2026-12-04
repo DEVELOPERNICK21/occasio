@@ -116,6 +116,44 @@ and swing as arches. All are free for commercial use and need no credit; they ar
 
 None shows a person's face. The host's own photographs are used where people belong (the palace arch and the photo stack).
 
+**Party stickers (4 Dec 2026).** The party look (birthday, baby shower, housewarming, graduation, party) uses 15 small
+drawings in `public/invitation/`, 1.9 to 22 KB each (about 140 KB in all), cut one by one from two sticker sheets the
+owner made with an image tool: `party-*.webp` (balloons, star, two hats, popper, cake, gifts, cupcake, bunting, jar with
+flowers, lanterns) and `occasion-*.webp` (baby shower, housewarming, graduation, party). They are cut at the sheets'
+own size with a soft edge (no halo on any background). `scenes/partyArt.ts` says where each goes: the occasion picture sits
+in the round hero frame when the host sends no photo (a birthday keeps the monogram), balloons, a star and, for a
+birthday or party, a hat ride the frame, a hat and a popper sit by the countdown, bunting divides the parts, balloons and
+gifts sit above the reply, and each event card has a sticker by its kind (cake for the cake, gifts for games, a popper for
+music, lanterns for dinner, a cupcake for drinks or tea, flowers for a puja or any ceremony). `partyArt.test.ts` checks that
+every picture exists and stays under 30 KB. **The terms of the owner's image tool for commercial use are not confirmed:
+check them before the sheets are used in anything the app sells.** The sheets are not kept in the repository.
+
+**A brighter party look (4 Dec 2026).** The owner found the first version flat. All of it is scoped to
+`.root[data-family='party']` at the end of `invitation.module.css`, so the ceremony looks are untouched. The page now has a
+colour wash that deepens down it and a fixed field of dots (one layer, drawn once); the hero sunburst is bold with a soft
+light behind the portrait; the countdown and the photos sit on colour bands with scalloped edges (`partyBand` in
+`PartyScene.tsx`), the tiles are paper on the band and the RSVP button is the accent colour; event cards are fat, tilted
+a little and tinted, with a larger sticker. To play with: balloons drift up the edges of the hero and pop for confetti
+(`HeroBalloons.tsx`; they return after 4.5 s, and the portrait does the same for anyone who prefers not to chase them);
+every sticker springs when tapped and throws a small burst (`scenes/Sticker.tsx`); the gifts above the reply say
+"Surprise!"; the pop count under the portrait adds a kind word at 10 and 25. Balloons, stickers and bursts are hidden or
+still under `prefers-reduced-motion`, and none is in the reading or tab order. Checked at 375 px for birthday, baby shower
+and graduation and at 1100 px for graduation, not on a phone. Also fixed here: two `@keyframes rise` in the stylesheet
+(the later one, the ember, hid the hero once it had run); the ember is now `emberRise`.
+
+**Evening colours and real balloons (4 Dec 2026).** The owner asked for more emotional colour and more realistic
+balloons. The five party palettes in `lib/invitationTheme.ts` are now "golden hour": birthday rose and wine with gold,
+baby shower dusky mauve with peach, housewarming terracotta with amber, graduation navy with gold, party plum with warm
+amber. All keep the theme test's contrast floors (white on primary 4.5, ink on page 7). The party hero is a deep dusk
+(page colour into the primary's deep shade) with a gold ring and glow round the portrait, and it runs on into the
+countdown band so there is no seam; the pages below stay light blush, and the photo band is tinted with the occasion's
+accent. The balloons that drift up the hero are no longer drawn: they are the glossy bunches and the heart from the
+owner's sheets (`party-balloons`, `party-bunch-gold`, `party-heart`), confetti tumbles with a sheen, and bunting hangs
+from the top corners as a real strand. **Not changed:** the single balloons on the gate are still drawn in code
+(`BalloonArt`): see-through latex looks dull on the dark gate and no picture of one balloon exists yet. The prompt for
+that picture is in `docs/art-prompts-realistic-balloons.md`. Seen in the Browser pane at 375 px for birthday, baby
+shower, housewarming and graduation, not on a phone.
+
 **Lighter pages (1 Dec 2026).** The out-of-focus copies behind the pages (`baraat-car-soft`, `garden-fountain-soft`,
 `palace-gate-soft`, `mandir-aisle-soft`, 1.5 to 26 KB) are blurred and dimmed once by `node scripts/art/soft-backdrops.mjs`;
 the stylesheets no longer blur them live, which a phone had to redo on every frame of the scroll. Run the script again
@@ -142,6 +180,13 @@ line at the head of the gate, the walk-in and every part after it; the other des
 note sits under the names in Temple bells (`MomentsBlock withNote={false}`), and the line under each name
 (`parentsOne`, `parentsTwo`) shows there too; Baraat shows it under the names, Palace and Garden just after the opening
 scene, where their hand-placed layouts have room.
+
+**No blessing on party looks (4 Dec 2026).** The owner asked for the Ganesha and the religious line to go from the party
+look. `PartyScene` no longer draws `Invocation`; the app no longer offers "Begin with a blessing" for a baby shower or a
+housewarming (`offersBlessing: false` in `domain/invitation.ts`, which also makes the sent invitation say `none`, so an
+old draft or link cannot bring it back); the housewarming sample no longer sets one. The blessing stays an opt-in for a
+wedding and an engagement, where the ceremony designs use it. A host can still name an event "Puja" or write their own
+words: those are theirs.
 
 **Temple bells, after the first look (26 Nov 2026).** Nobody knew to tap the bell, so until the first ring it pulses
 (spreading rings), swings now and then, and says "Tap the bell" right under it; a tap anywhere on the gate rings it, and the

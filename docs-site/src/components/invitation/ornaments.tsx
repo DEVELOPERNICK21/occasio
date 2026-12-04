@@ -1,7 +1,6 @@
 'use client';
 
 import { useId } from 'react';
-import type { EventKind } from '@/lib/invitationTheme';
 import styles from './invitation.module.css';
 import { useInvitationTheme } from './theme';
 
@@ -142,8 +141,8 @@ export function Sunburst({ className }: { className?: string }) {
           <path
             key={i}
             d={`M0 0 L${(Math.sin(a) * 100).toFixed(2)} ${(-Math.cos(a) * 100).toFixed(2)} L${(Math.sin(b) * 100).toFixed(2)} ${(-Math.cos(b) * 100).toFixed(2)} Z`}
-            fill={i % 2 === 0 ? palette.accentSoft : palette.pop}
-            fillOpacity={i % 2 === 0 ? 0.55 : 0.18}
+            fill={i % 2 === 0 ? palette.accent : palette.pop}
+            fillOpacity={i % 2 === 0 ? 0.32 : 0.2}
           />
         );
       })}
@@ -162,92 +161,6 @@ export function StarToken({ className }: { className?: string }) {
       <path d={star} className={styles.starFill} fill={palette.pop} stroke={palette.pop} strokeWidth="2" strokeLinejoin="round" />
       <circle className={styles.lampFlame} cx="36" cy="9" r="2.2" fill={palette.accent} />
       <circle className={styles.lampFlame} cx="10" cy="40" r="1.6" fill={palette.accent} />
-    </svg>
-  );
-}
-
-/** A small picture for each kind of event, in one stroke weight so they read as a set. */
-export function EventIcon({ kind, className }: { kind: EventKind; className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 32 32"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      focusable="false"
-    >
-      {kind === 'henna' ? (
-        <>
-          <path d="M7 24 L13 8 L18 13 Z" />
-          <path d="M19 25c2-3 4-3 6 0M21 19c2-2 4-2 6 0" />
-          <circle cx="24" cy="10" r="2" />
-        </>
-      ) : null}
-      {kind === 'music' ? (
-        <>
-          <path d="M12 24V8l12-3v16" />
-          <circle cx="9" cy="24" r="3" />
-          <circle cx="21" cy="21" r="3" />
-        </>
-      ) : null}
-      {kind === 'turmeric' ? (
-        <>
-          <circle cx="16" cy="16" r="5" />
-          <path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2 2M22.5 22.5l2 2M24.5 7.5l-2 2M9.5 22.5l-2 2" />
-        </>
-      ) : null}
-      {kind === 'ceremony' ? (
-        <>
-          <path d="M16 4c4 5 6 8 3 13a5 5 0 0 1-6 0c-3-5-1-8 3-13z" />
-          <path d="M8 27h16M11 23l-2 4M21 23l2 4" />
-        </>
-      ) : null}
-      {kind === 'ring' ? (
-        <>
-          <circle cx="12" cy="20" r="6" />
-          <circle cx="20" cy="20" r="6" />
-          <path d="M13 8l2-3h2l2 3-3 3z" />
-        </>
-      ) : null}
-      {kind === 'puja' || kind === 'other' ? (
-        <>
-          <path d="M16 26c-6 0-9-4-10-9 4 0 8 2 10 9 2-7 6-9 10-9-1 5-4 9-10 9z" />
-          <path d="M16 26c-3-3-4-8 0-14 4 6 3 11 0 14z" />
-        </>
-      ) : null}
-      {kind === 'dinner' ? (
-        <>
-          <circle cx="16" cy="17" r="8" />
-          <circle cx="16" cy="17" r="3.5" />
-          <path d="M4 6v8M7 6v8M4 10h3M5.5 14v12M28 6v20" />
-        </>
-      ) : null}
-      {kind === 'cake' ? (
-        <>
-          <path d="M6 27h20v-9H6zM6 22c4 3 6-3 10 0s6-3 10 0" />
-          <path d="M16 13v5M16 6c2 2 2 4 0 6-2-2-2-4 0-6z" />
-        </>
-      ) : null}
-      {kind === 'games' ? (
-        <>
-          <rect x="6" y="6" width="20" height="20" rx="4" />
-          <circle cx="12" cy="12" r="1" fill="currentColor" />
-          <circle cx="20" cy="12" r="1" fill="currentColor" />
-          <circle cx="16" cy="16" r="1" fill="currentColor" />
-          <circle cx="12" cy="20" r="1" fill="currentColor" />
-          <circle cx="20" cy="20" r="1" fill="currentColor" />
-        </>
-      ) : null}
-      {kind === 'drinks' ? (
-        <>
-          <path d="M9 5h14l-2 10a5 5 0 0 1-10 0z" />
-          <path d="M16 20v7M11 27h10" />
-        </>
-      ) : null}
     </svg>
   );
 }

@@ -15,10 +15,10 @@ import { useEffect, useRef, type RefObject } from 'react';
 export type SceneMode = 'pass' | 'pin';
 
 type Scene = { el: HTMLElement; mode: SceneMode; last: string };
+type PageTarget = { el: HTMLElement; last: string };
 
 const scenes = new Set<Scene>();
-let pageRoot: HTMLElement | null = null;
-let lastPage = '';
+const pageTargets = new Set<PageTarget>();
 let queued = false;
 let listening = false;
 
@@ -50,13 +50,15 @@ function frame() {
       scene.el.style.setProperty('--p', value);
     }
   }
-  if (pageRoot) {
+  if (pageTargets.size > 0) {
     const max = document.documentElement.scrollHeight - viewport;
     const value = (max > 0 ? clamp01(window.scrollY / max) : 0).toFixed(4);
-    if (value !== lastPage) {
-      lastPage = value;
-      pageRoot.style.setProperty('--page', value);
-    }
+    pageTargets.forEach((target) => {
+      if (value !== target.last) {
+        target.last = value;
+        target.el.style.setProperty('--page', value);
+      }
+    });
   }
 }
 
@@ -74,7 +76,7 @@ function listen() {
 }
 
 function unlisten() {
-  if (!listening || scenes.size > 0 || pageRoot) return;
+  if (!listening || scenes.size > 0 || pageTargets.size > 0) return;
   listening = false;
   window.removeEventListener('scroll', schedule);
   window.removeEventListener('resize', schedule);
@@ -97,16 +99,30 @@ export function registerScene(el: HTMLElement, mode: SceneMode): () => void {
   };
 }
 
-/** The page element that receives `--page`, how far down the whole page the reader is. */
+/**
+ * Starts driving `--page` on an element: how far down the whole page the reader is, 0 to 1. Give it
+ * to the smallest element that uses it, never the page root: everything inside an element inherits
+ * the value, and each change restyles all of it, on every frame of the scroll.
+ */
 export function registerPage(el: HTMLElement): () => void {
   if (prefersReducedMotion()) return () => undefined;
-  pageRoot = el;
+  const target: PageTarget = { el, last: '' };
+  pageTargets.add(target);
   listen();
   schedule();
   return () => {
-    if (pageRoot === el) pageRoot = null;
+    pageTargets.delete(target);
     unlisten();
   };
+}
+
+export function usePageProgress<T extends HTMLElement>(): RefObject<T | null> {
+  const ref = useRef<T | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    return el ? registerPage(el) : undefined;
+  }, []);
+  return ref;
 }
 
 export function useScene<T extends HTMLElement>(mode: SceneMode): RefObject<T | null> {

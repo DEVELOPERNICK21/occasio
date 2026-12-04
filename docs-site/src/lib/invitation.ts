@@ -721,7 +721,6 @@ const DEMO_PLANS: Record<Occasion, DemoPlan> = {
       ['Griha pravesh puja', 0, '09:00', 'Our new home'],
       ['Lunch', 0, '12:30', 'Our new home'],
     ],
-    blessing: 'ganesh',
     dressCode: 'Comfortable and festive',
   },
   graduation: {

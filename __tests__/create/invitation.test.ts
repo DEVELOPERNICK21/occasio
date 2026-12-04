@@ -208,6 +208,21 @@ describe('checking each step', () => {
     expect(replyProblem(wedding({ rsvpBy: '2027-02-01' }))).toBeNull();
   });
 
+  it('never needs a reply number or a reply-by day, whatever the occasion', () => {
+    for (const occasion of INVITATION_OCCASIONS) {
+      const draft = {
+        ...emptyInvitation(occasion),
+        nameOne: 'Aarav',
+        nameTwo: 'Priya',
+        date: '2027-02-23',
+        venueName: 'Hall',
+        rsvpPhone: '',
+        rsvpBy: '',
+      };
+      expect(invitationProblem(draft)).toBeNull();
+    }
+  });
+
   it('is ready only when every step is', () => {
     expect(invitationProblem(wedding())).toBeNull();
     expect(isInvitationReady(wedding())).toBe(true);

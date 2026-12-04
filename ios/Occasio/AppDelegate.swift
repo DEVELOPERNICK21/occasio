@@ -34,24 +34,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-    window = FixedContentSizeWindow(frame: UIScreen.main.bounds)
-
-    factory.startReactNative(
-      withModuleName: "Occasio",
-      in: window,
-      launchOptions: launchOptions
-    )
-
+    // The window is made and React Native is started in SceneDelegate: apps built with the
+    // iOS 27 SDK must use the UIScene life cycle or iOS 27 refuses to launch them.
     return true
-  }
-
-  /// `occasio://…` links from the home-screen widgets reach React Native's Linking.
-  func application(
-    _ app: UIApplication,
-    open url: URL,
-    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-  ) -> Bool {
-    return RCTLinkingManager.application(app, open: url, options: options)
   }
 
   func application(
@@ -59,6 +44,47 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     supportedInterfaceOrientationsFor window: UIWindow?
   ) -> UIInterfaceOrientationMask {
     return OrientationTurbo.shared.getSupportedInterfaceOrientations()
+  }
+}
+
+/// Makes the app's window and starts React Native in it (UIScene life cycle, required on iOS 27).
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard
+      let windowScene = scene as? UIWindowScene,
+      let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+      let factory = appDelegate.reactNativeFactory
+    else { return }
+
+    let window = FixedContentSizeWindow(windowScene: windowScene)
+    self.window = window
+    // Some libraries still look the window up through the app delegate.
+    appDelegate.window = window
+
+    // A cold start from an `occasio://…` link used to arrive in the app's launch options.
+    var launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+    if let url = connectionOptions.urlContexts.first?.url {
+      launchOptions = [.url: url]
+    }
+
+    factory.startReactNative(
+      withModuleName: "Occasio",
+      in: window,
+      launchOptions: launchOptions
+    )
+  }
+
+  /// `occasio://…` links from the home-screen widgets reach React Native's Linking.
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    for context in URLContexts {
+      _ = RCTLinkingManager.application(UIApplication.shared, open: context.url, options: [:])
+    }
   }
 }
 

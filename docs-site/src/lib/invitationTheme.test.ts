@@ -86,7 +86,7 @@ describe('invitation themes', () => {
 
   it('turns a palette into the custom properties the page reads', () => {
     const vars = themeVars(THEMES.birthday.palette);
-    expect(vars['--primary']).toBe('#c8431c');
+    expect(vars['--primary']).toBe(THEMES.birthday.palette.primary);
     expect(Object.keys(vars).every((key) => key.startsWith('--'))).toBe(true);
   });
 });

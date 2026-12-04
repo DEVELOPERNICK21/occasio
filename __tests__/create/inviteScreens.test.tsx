@@ -416,6 +416,14 @@ describe('the replies', () => {
     expect(actions.updateInvitation).toHaveBeenCalledWith({ rsvpPhone: '9876543210' });
   });
 
+  it('tags the reply questions Optional and lets Next through with them empty', async () => {
+    setContext(draftWith(emptyInvitation('birthday')));
+    const tree = await render(<InviteReplyScreen navigation={navigation} route={route} />);
+    const tags = tree.root.findAll((node) => (node.type as unknown) === 'Text' && node.props.children === 'Optional');
+    expect(tags).toHaveLength(4);
+    expect(nextAction(tree.root).props.disabled).toBe(false);
+  });
+
   it('goes on to the photos', async () => {
     setContext(draftWith(emptyInvitation('wedding')));
     const tree = await render(<InviteReplyScreen navigation={navigation} route={route} />);
