@@ -58,15 +58,9 @@ export function MomentsBlock({ ctx }: { ctx: SceneContext }) {
   );
 }
 
-/** The reply pass, or a plain line when there is no number to reply to. */
+/** The reply pass. Nothing at all when the host gave no number to reply to: the RSVP is optional. */
 export function ReplyBlock({ ctx }: { ctx: SceneContext }) {
-  if (!ctx.hasReply) {
-    return (
-      <section className={styles.rsvp} id="rsvp">
-        <p className={styles.noRsvp}>Please let the family know you are coming.</p>
-      </section>
-    );
-  }
+  if (!ctx.hasReply) return null;
   return <GuestPass invitation={ctx.invitation} collected={ctx.lit.size} total={ctx.entries.length} onSend={ctx.sendReply} />;
 }
 

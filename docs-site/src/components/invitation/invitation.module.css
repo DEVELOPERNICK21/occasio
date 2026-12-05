@@ -1415,15 +1415,6 @@
   color: var(--accent-soft);
 }
 
-.noRsvp {
-  max-width: 340px;
-  margin: 0 auto;
-  font-family: var(--head);
-  font-size: 22px;
-  line-height: 1.3;
-  color: #fff;
-}
-
 .pass {
   position: relative;
   max-width: 420px;

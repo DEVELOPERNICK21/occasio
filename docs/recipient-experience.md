@@ -284,8 +284,9 @@ heart has a button to reveal the date without scratching, and is shown straight 
 
 **Replies go to the host on WhatsApp.** The pass builds a `wa.me/<number>?text=...` link from the guest's name, yes or no,
 party size (1 to 10), which events and an optional note. **Nothing a guest types is sent to or stored by Occasio.** There is
-no guest list, no response count and no account. With no number the page says "Please let the family know you are
-coming" instead of showing the pass.
+no guest list, no response count and no account. With no number the page shows no reply pass, no RSVP button and no floating
+RSVP pill, and no line in their place (5 Dec 2026: it used to say "Please let the family know you are coming", which asked
+for a reply it gave no way to send).
 
 **Save the date** is `GET /api/v1/cards/<slug>/calendar` (an `.ics`, see the API contracts). **Directions** to an
 event held somewhere other than the main venue search for that place (`eventMapsUrl` in `lib/invitation.ts`); at the main

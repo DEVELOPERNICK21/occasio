@@ -94,7 +94,7 @@ A pass of the invitation's own size is spent first, then the smallest bigger one
 | `date` | Required, `YYYY-MM-DD`, a real calendar day |
 | `venueName` | Required. `venueAddress` is optional and only feeds the map link. For Save the date the app sends the town here with no address, and the card shows it under the date |
 | `events` | Up to 6, each with a title and a date (`time` is `HH:MM`, optional; `venue` is optional). Stored sorted by date and time. With none, the page and the calendar file use the main day |
-| `rsvpWhatsapp` | Optional. Digits only (country code first, 8 to 15 digits). With none, the page shows a plain "let the family know" line instead of the reply pass |
+| `rsvpWhatsapp` | Optional. Digits only (country code first, 8 to 15 digits). With none, the page shows no reply pass, button or line at all |
 | `rsvpBy` | Optional date |
 | `blessing` | `ganesh` (॥ श्री गणेशाय नमः ॥), `mahaganapati` (ॐ श्री महागणपतये नमः) or `none` (default `none`; anything else is `none`). With either line, a small Ganesha and the line head the page, and in Temple bells each part of it. `mahaganapati` was added Nov 2026: a server older than that stores `none` for it |
 | `hostLine`, `dressCode` | Optional short text; `hostLine` defaults by occasion ("Together with their families" for a wedding or engagement, "You are invited" otherwise) |
