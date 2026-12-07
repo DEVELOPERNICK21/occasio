@@ -181,8 +181,10 @@ describe('resolveExperience', () => {
 In `docs-site/package.json` scripts:
 
 ```json
-"test:experience": "npx --yes tsx --test src/lib/experience/*.test.ts"
+"test:experience": "npm --prefix .. test -- docs-site/src/lib/experience/"
 ```
+
+This runs the root Jest, so run `npm install` at the repo root first.
 
 - [ ] **Step 4: Run tests — expect FAIL**
 
