@@ -131,7 +131,14 @@ export function PartyScene({ ctx }: { ctx: SceneContext }) {
   return (
     <>
       {gateGone ? null : (
-        <PartyGate title={ctx.title} initials={ctx.initials} onOpen={ctx.open} onGone={ctx.gone} burst={ctx.fire} />
+        <PartyGate
+          title={ctx.title}
+          initials={ctx.initials}
+          onOpen={ctx.open}
+          onGone={ctx.gone}
+          burst={ctx.fire}
+          birthday={invitation.occasion === 'birthday'}
+        />
       )}
       {opened ? <Ambient colors={[palette.pop, palette.accent, palette.primary, ...palette.confetti]} look={look} /> : null}
       <div ref={progress} className={styles.progress} aria-hidden />

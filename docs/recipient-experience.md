@@ -394,6 +394,13 @@ fades back in at the message.
 - The sound switch (top right, also on the finale) stops it and brings it back. If a browser still refuses to
   play, the story carries on silently.
 
+## The birthday entrance
+
+Only a birthday has a party behind its balloons (`PartyGateDecor.tsx`): slow rays and soft lights, two far-off
+bunches, falling confetti, and a table with the cake, presents and a popper, all from the owner's pictures. The
+balloons spring up from below on arrival. A tapped small balloon pops with a sound (silent when the page is muted),
+torn rubber and confetti, and floats back after a few seconds. The other party entrances are as before.
+
 ## Music on a birthday invitation
 
 A birthday invitation plays the birthday cards' song (`invitationSongType` in `occasionSongs.ts`); the other

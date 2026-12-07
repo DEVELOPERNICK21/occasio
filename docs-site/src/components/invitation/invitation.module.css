@@ -2949,3 +2949,276 @@
   color: var(--primary);
   cursor: pointer;
 }
+
+/* ------------------------------------------------------------------ the birthday entrance (PartyGateDecor.tsx) */
+
+/* Warm light behind the big balloon, deepening to coral at the foot where the table stands. */
+.partyGate[data-birthday] {
+  background:
+    radial-gradient(62% 34% at 50% 52%, #fff8ee 0%, rgba(255, 248, 238, 0) 100%),
+    radial-gradient(90% 30% at 50% 0%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 100%),
+    linear-gradient(
+      180deg,
+      var(--bg) 0%,
+      var(--accent-soft) 38%,
+      color-mix(in srgb, var(--pop) 36%, var(--accent-soft)) 74%,
+      color-mix(in srgb, var(--primary) 50%, var(--pop)) 100%
+    );
+}
+
+.partyGate[data-birthday]::after {
+  background:
+    radial-gradient(circle at 12px 0, color-mix(in srgb, var(--primary) 50%, var(--pop)) 12px, transparent 12.6px)
+    0 0 / 24px 16px repeat-x;
+}
+
+.partyGate[data-birthday] .partyHint {
+  bottom: 22%;
+  z-index: 3;
+  font-weight: 600;
+  color: var(--primary-deep);
+}
+
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.decorRays {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(760px, 190vw);
+  aspect-ratio: 1;
+  margin: calc(min(760px, 190vw) / -2) 0 0 calc(min(760px, 190vw) / -2);
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--accent) 22%, transparent) 0deg,
+    transparent 6deg 16deg,
+    color-mix(in srgb, var(--accent) 22%, transparent) 22deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, transparent 4%, #000 34%, transparent);
+  mask-image: radial-gradient(closest-side, transparent 4%, #000 34%, transparent);
+  animation: ringTurn 80s linear infinite;
+}
+
+.decorLight {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.95),
+    color-mix(in srgb, var(--accent) 40%, transparent) 55%,
+    transparent
+  );
+  animation: bob 6s ease-in-out infinite;
+}
+
+.decor img {
+  position: absolute;
+  height: auto;
+}
+
+.decorFarLeft {
+  left: -16px;
+  top: 8%;
+  width: 78px;
+  opacity: 0.65;
+  filter: blur(1.2px);
+  animation: bob 7s ease-in-out infinite;
+}
+
+.decorFarRight {
+  right: -24px;
+  top: 10%;
+  width: 102px;
+  opacity: 0.65;
+  filter: blur(1.2px);
+  animation: bob 8s ease-in-out -3s infinite;
+}
+
+.decorStarLeft {
+  left: 11%;
+  top: 20%;
+  width: 26px;
+  rotate: -14deg;
+  animation: pulse 2.6s ease-in-out infinite;
+}
+
+.decorStarRight {
+  right: 14%;
+  top: 14.5%;
+  width: 18px;
+  rotate: 18deg;
+  animation: pulse 3.1s ease-in-out -1.2s infinite;
+}
+
+.decorHeart {
+  left: 4%;
+  top: 54%;
+  width: 48px;
+  rotate: -10deg;
+  animation: bob 5s ease-in-out -1s infinite;
+}
+
+/* The table: cake in the middle, a popper and the presents beside it. Sizes follow short screens. */
+.decorCake {
+  bottom: 6px;
+  left: 50%;
+  width: min(150px, 19svh);
+  translate: -50% 0;
+}
+
+.decorPopper {
+  bottom: 10px;
+  left: max(-6px, calc(50% - 200px));
+  width: min(108px, 14svh);
+  scale: -1 1;
+}
+
+.decorGifts {
+  right: max(4px, calc(50% - 186px));
+  bottom: 8px;
+  width: min(88px, 11.5svh);
+}
+
+.decorTable {
+  position: absolute;
+  bottom: -34px;
+  left: 50%;
+  width: 420px;
+  height: 90px;
+  margin-left: -210px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary-deep) 42%, transparent), transparent);
+}
+
+.decorCandles {
+  position: absolute;
+  bottom: calc(min(150px, 19svh) * 0.72);
+  left: 50%;
+  width: 150px;
+  height: 90px;
+  margin-left: -75px;
+  background: radial-gradient(closest-side, rgba(255, 214, 130, 0.9), transparent);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/*
+ * Rising in: the small balloons spring up from below, then go on bobbing. The big one only swells into
+ * place: it is the way in, so it is on screen from the first moment even where animations are held back.
+ */
+.partyGate[data-birthday] .miniBalloon {
+  animation:
+    balloonUp 1.1s cubic-bezier(0.2, 1.3, 0.4, 1) var(--in-delay, 0s) both,
+    bob 3.8s ease-in-out var(--bob-delay, 0s) infinite;
+}
+
+.partyGate[data-birthday] .bigBalloon {
+  animation:
+    balloonSwell 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    bob 3.8s ease-in-out infinite;
+}
+
+@keyframes balloonSwell {
+  from {
+    transform: translateY(40px) scale(0.72);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* A real pop is instant: the balloon is gone before the pieces have moved. */
+.partyGate[data-birthday] .miniBalloon[data-popped],
+.partyGate[data-birthday] .bigBalloon[data-popped] {
+  animation: pop 0.1s linear forwards;
+}
+
+@keyframes balloonUp {
+  from {
+    transform: translateY(80svh) scale(0.6);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.shards {
+  position: absolute;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.shards i {
+  position: absolute;
+  top: -11px;
+  left: -7px;
+  width: 14px;
+  height: 22px;
+  background: color-mix(in srgb, var(--c) 78%, var(--primary));
+  clip-path: polygon(50% 0, 100% 38%, 72% 100%, 38% 64%, 0 78%, 18% 26%);
+  opacity: 0;
+  animation: shardFly 0.6s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+.shards i:nth-child(even) {
+  width: 10px;
+  height: 17px;
+  clip-path: polygon(0 12%, 64% 0, 100% 70%, 46% 100%, 52% 52%);
+}
+
+.shards::after {
+  content: '';
+  position: absolute;
+  top: -34px;
+  left: -34px;
+  width: 68px;
+  height: 68px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: popRingOut 0.45s ease-out forwards;
+}
+
+@keyframes shardFly {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-14px) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(var(--far) * -1)) rotate(140deg) scale(0.6);
+  }
+}
+
+@keyframes popRingOut {
+  from {
+    opacity: 1;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+.decorRays,
+.decorLight,
+.decor img,
+.decorCandles,
+.partyGate[data-birthday] .miniBalloon:not([data-popped]),
+.partyGate[data-birthday] .bigBalloon:not([data-popped]) {
+    animation: none;
+  }
+.shards {
+    display: none;
+  }
+}
