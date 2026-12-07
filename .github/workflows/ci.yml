@@ -16,7 +16,14 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+            docs-site/package-lock.json
       - run: npm ci
+      # The type check and the tests also cover functions/ and docs-site/, which have their own packages.
+      - run: npm ci --prefix functions
+      - run: npm ci --prefix docs-site
       - run: npx tsc --noEmit
       - run: npm test -- --passWithNoTests
 
