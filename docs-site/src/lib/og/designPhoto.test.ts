@@ -48,7 +48,10 @@ describe('slimPng', () => {
     const before = await busyPng();
     const after = await slimPng(before, { loadSharp });
     expect(after.byteLength).toBeLessThan(before.byteLength / 2);
-    expect((await sharp(Buffer.from(after)).metadata()).format).toBe('png');
+    const meta = await sharp(Buffer.from(after)).metadata();
+    expect(meta.format).toBe('png');
+    // Sixteen colours: with more, the garden preview is too big for WhatsApp (see slimPng).
+    expect(meta.bitsPerSample).toBe(4);
   });
 
   it('hands the picture back as it was when it cannot be slimmed', async () => {

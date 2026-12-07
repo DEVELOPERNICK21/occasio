@@ -26,7 +26,7 @@ export const DESIGN_PHOTOS: Partial<Record<InvitationDesign, Spec>> = {
   regal: { file: 'baraat-car.webp', crop: { left: 0, top: 0, width: 1, height: 1 }, width: 500, height: 334 },
 };
 
-type Sharp = typeof import('sharp');
+type Sharp = import('sharp').SharpConstructor;
 
 type Options = {
   /** How to get sharp. Loaded lazily, so a platform without it only loses the photograph. Tests pass their own. */
@@ -80,11 +80,14 @@ export function designPhotoDataUrl(design: InvitationDesign): Promise<string | n
  * A photograph makes the rendered PNG a megabyte or more, and WhatsApp drops a preview image much over
  * 300 KB. Reducing it to a palette keeps it looking the same in a chat and brings it to about 130 KB. Any
  * failure returns the picture as it was.
+ *
+ * Sixteen colours is what keeps every design under the limit. Up to sharp 0.34 asking for 128 gave sixteen;
+ * from 0.35 it gives up to 256, and the garden preview came out at 370 KB.
  */
 export async function slimPng(png: ArrayBuffer, options: Pick<Options, 'loadSharp'> = {}): Promise<ArrayBuffer> {
   try {
     const sharp = await (options.loadSharp ?? defaultLoadSharp)();
-    const bytes = await sharp(Buffer.from(png)).png({ palette: true, quality: 80, colours: 128, effort: 8 }).toBuffer();
+    const bytes = await sharp(Buffer.from(png)).png({ palette: true, quality: 80, colours: 16, effort: 8 }).toBuffer();
     return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   } catch {
     return png;

@@ -21,7 +21,7 @@ const TOTAL_MS = 4000;
 
 export const WASH_SIZE = { width: 300, height: 380 } as const;
 
-type Sharp = typeof import('sharp');
+type Sharp = import('sharp').SharpConstructor;
 
 type Options = {
   /** Demo cards point at files in /public. Real cards never may. */
