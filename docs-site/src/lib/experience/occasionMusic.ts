@@ -129,6 +129,17 @@ export function startMusic(templateType: string): void {
   void play();
 }
 
+/** Pauses where it is while the page is out of sight (a guest gone to WhatsApp), and carries on after. */
+export function holdMusic(held: boolean): void {
+  if (!wanted || !element) return;
+  if (held) {
+    clearFade();
+    element.pause();
+  } else {
+    void play();
+  }
+}
+
 /** Fades the song out and rewinds it, ready for a replay. */
 export function stopMusic(fadeOutMs = 600): void {
   wanted = false;

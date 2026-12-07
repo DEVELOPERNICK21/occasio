@@ -2931,3 +2931,21 @@
 .root[data-family='party'] .partyBand::after {
   background: radial-gradient(circle at 14px 0, var(--band-b) 13.5px, transparent 14px) 0 0 / 28px 14px repeat-x;
 }
+
+/* The music's switch: top right, above the entrance too, so it can be turned off before anything plays. */
+.sound {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  color: var(--primary);
+  cursor: pointer;
+}

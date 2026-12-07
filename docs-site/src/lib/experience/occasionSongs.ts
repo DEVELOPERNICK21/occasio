@@ -15,3 +15,11 @@ const SONGS: Record<ScreenEffectId, Song> = {
 export function songFor(templateType: string): Song {
   return SONGS[effectForTemplateType(templateType)];
 }
+
+/**
+ * Which invitations play music once they are opened, given as the template type whose song they
+ * borrow. A birthday invitation plays the birthday cards' song; the others stay quiet.
+ */
+export function invitationSongType(occasion: string): string | null {
+  return occasion === 'birthday' ? 'birthday' : null;
+}

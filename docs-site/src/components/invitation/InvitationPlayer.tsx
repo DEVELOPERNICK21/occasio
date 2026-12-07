@@ -2,12 +2,14 @@
 
 import { useMemo, useRef, type ComponentType, type CSSProperties } from 'react';
 import { ReportCardLink } from '@/components/ReportCardLink';
+import { invitationSongType } from '@/lib/experience/occasionSongs';
 import { OCCASION_INFO, type Invitation } from '@/lib/invitation';
 import { themeFor, themeVars, type Look } from '@/lib/invitationTheme';
 import type { RecipientCard } from '@/lib/recipientCard';
 import { BurstLayer } from './bursts';
 import { ScrollGuide } from './ScrollGuide';
 import { useReveal } from './scroll';
+import { SoundSwitch } from './SoundSwitch';
 import { BaraatScene } from './scenes/baraat/BaraatScene';
 import { GardenScene } from './scenes/garden/GardenScene';
 import { MandirScene } from './scenes/mandir/MandirScene';
@@ -67,6 +69,7 @@ export function InvitationPlayer({ card, slug }: Props) {
         <Scene ctx={context} />
         {glow > 0 ? <div key={glow} className={styles.glow} aria-hidden /> : null}
         <BurstLayer bursts={bursts} />
+        {invitationSongType(invitation.occasion) ? <SoundSwitch /> : null}
         {guided ? <ScrollGuide couple={OCCASION_INFO[invitation.occasion].couple} /> : null}
         {/* Save the date is one screen with no footer, so its report links sit in the corner; every other look has them in its footer. */}
         {theme.look === 'calendar' ? <ReportCardLink slug={slug} /> : null}

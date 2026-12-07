@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { trackCardEvent } from '@/lib/cardEvents';
+import { startMusic } from '@/lib/experience/occasionMusic';
+import { invitationSongType } from '@/lib/experience/occasionSongs';
 import {
   OCCASION_INFO,
   calendarEntries,
@@ -48,10 +50,13 @@ export function useInvitationState(
       ? DEFAULT_COUPLE_PHOTO
       : null;
 
+  const song = invitationSongType(invitation.occasion);
   const open = useCallback(() => {
     setOpened(true);
+    // Started inside the tap that opens the entrance: a browser allows sound at no other moment.
+    if (song) startMusic(song);
     trackCardEvent(slug, 'opened', card.isDemo);
-  }, [card.isDemo, slug]);
+  }, [card.isDemo, slug, song]);
   const gone = useCallback(() => setGateGone(true), []);
   const flash = useCallback(() => setGlow((count) => count + 1), []);
 

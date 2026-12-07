@@ -394,6 +394,15 @@ fades back in at the message.
 - The sound switch (top right, also on the finale) stops it and brings it back. If a browser still refuses to
   play, the story carries on silently.
 
+## Music on a birthday invitation
+
+A birthday invitation plays the birthday cards' song (`invitationSongType` in `occasionSongs.ts`); the other
+invitations are quiet. It starts on the tap that pops the big balloon, loops while the page is open, and pauses
+when the page goes out of sight (a guest switching to WhatsApp), then carries on when they come back.
+
+`SoundSwitch.tsx` sits top right from the entrance on, so sound can be turned off before it starts. It is the same
+remembered switch as on the greeting cards: muting one mutes the other.
+
 ## The landing page's live sample
 
 The hero phone on `/` is an `<iframe>` of a real demo card (`/c/demo-<moment>-maya-abc123`, see
