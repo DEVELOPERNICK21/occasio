@@ -23,6 +23,8 @@ import { AnimatedWishCard } from '../components/AnimatedWishCard';
 import { OccasionStickerShower } from '../components/OccasionStickerShower';
 import { ShareLinkPanel } from '../components/ShareLinkPanel';
 import { FestivalNextPeople } from '../components/FestivalNextPeople';
+import { useWishOffer } from '../../application/useWishOffer';
+import { WishOfferSheet } from '../components/WishOfferSheet';
 import { FestivalOrnaments } from '../components/FestivalOrnaments';
 import { TemplateRenderer } from '../components/TemplateRenderer';
 import type {
@@ -47,8 +49,9 @@ export function ShareSuccessScreen({ navigation, route }: Props) {
   const { draft, reset, startFromHoliday } = useCreateDraftContext();
   const { requireAuth } = useRequireAuth();
   const { isSignedIn, user } = useAuth();
-  const { tier, openForced } = usePaywall();
-  const { balance } = useWishBalance(isSignedIn ? (user?.uid ?? null) : null);
+  const { tier, plans, purchase } = usePaywall();
+  const wishOffer = useWishOffer({ plans, tier, purchase });
+  const { balance, refresh: refreshBalance } = useWishBalance(isSignedIn ? (user?.uid ?? null) : null);
   const { record } = useRecordHistory();
   const { queue } = useQueueGuestHistory();
   const { getById } = useTemplateCatalog();
@@ -84,11 +87,11 @@ export function ShareSuccessScreen({ navigation, route }: Props) {
     return suggestRecipients(festival, occurrence.date, coachPeople, wishes, now, 3).suggested;
   }, [festival, wasUpdated, isSignedIn, entries, people, draft.recipientName]);
 
-  // The card just made may have been the last wish. Then the next person is a plan, not a button that dead-ends.
+  // The card just made may have been the last wish. Then the next person is an offer, not a button that dead-ends.
   const noWishesLeft = isSignedIn && tier === 'free' && balance?.ready === 0;
   const handleSeePlans = () => {
     trackEvent(AnalyticsEvents.planPromptTapped, { key: `share:${festival?.id ?? 'none'}`, kind: 'share_success' });
-    void openForced();
+    wishOffer.ask('share_success', () => void refreshBalance());
   };
 
   const handleWishNext = (suggestion: Suggestion) => {
@@ -308,6 +311,7 @@ export function ShareSuccessScreen({ navigation, route }: Props) {
           }}
         />
       </ScreenActions>
+      <WishOfferSheet copy={wishOffer.copy} onBuy={wishOffer.buy} onClose={wishOffer.close} />
     </Screen>
   );
 }

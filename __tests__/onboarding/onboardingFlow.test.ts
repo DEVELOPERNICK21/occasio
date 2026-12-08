@@ -1,10 +1,8 @@
-import { FREE_CARD_LIMIT, PRO_YEARLY_CARD_LIMIT } from '../../src/features/create/domain/quota';
 import type { Audience, Occasion } from '../../src/features/create/domain/templateSchema';
 import {
   allCopyFor,
   AUTO_SEND_TIMELINE,
   canContinue,
-  COMPARE_ROWS,
   continueLabel,
   countdownLine,
   dayLabel,
@@ -17,13 +15,10 @@ import {
   progressLabel,
   readyUrgency,
   recipientLine,
-  renewalNotice,
   stepCopy,
   ticketName,
   trustLine,
 } from '../../src/features/onboarding/domain/onboardingFlow';
-import { canEnableAutoSend, personCapForTier } from '../../src/features/vault/domain/tierLimits';
-import { AUTO_SEND_LIVE } from '../../src/features/vault/domain/autoSendStatus';
 
 const AUDIENCES: Audience[] = ['mom', 'dad', 'partner', 'friend', 'family', 'someone_special'];
 const OCCASIONS: Occasion[] = ['birthday', 'anniversary'];
@@ -32,11 +27,11 @@ const OCCASIONS: Occasion[] = ['birthday', 'anniversary'];
 const NOW = new Date(2026, 5, 10, 15, 30);
 
 describe('onboarding funnel — flow rules', () => {
-  it('goes who → when → dream → fear → ready → offer: dream first, the ask last', () => {
-    expect(ONBOARDING_STEPS).toEqual(['who', 'when', 'dream', 'fear', 'ready', 'offer']);
+  it('goes who → when → dream → fear → ready: dream first, and nothing to buy at the end', () => {
+    expect(ONBOARDING_STEPS).toEqual(['who', 'when', 'dream', 'fear', 'ready']);
     expect(ONBOARDING_STEPS.indexOf('dream')).toBeLessThan(ONBOARDING_STEPS.indexOf('fear'));
     expect(ONBOARDING_STEPS.indexOf('fear')).toBeLessThan(ONBOARDING_STEPS.indexOf('ready'));
-    expect(ONBOARDING_STEPS[ONBOARDING_STEPS.length - 1]).toBe('offer');
+    expect(ONBOARDING_STEPS[ONBOARDING_STEPS.length - 1]).toBe('ready');
   });
 
   it('only blocks Continue where an answer is needed: who, and a real date on when', () => {
@@ -45,7 +40,7 @@ describe('onboarding funnel — flow rules', () => {
     expect(canContinue('when', EMPTY_ONBOARDING_ANSWERS)).toBe(false);
     expect(canContinue('when', { ...EMPTY_ONBOARDING_ANSWERS, dateText: '31/04/1990' })).toBe(false);
     expect(canContinue('when', { ...EMPTY_ONBOARDING_ANSWERS, dateText: '14/08/1962' })).toBe(true);
-    for (const step of ['dream', 'fear', 'ready', 'offer'] as const) {
+    for (const step of ['dream', 'fear', 'ready'] as const) {
       expect(canContinue(step, EMPTY_ONBOARDING_ANSWERS)).toBe(true);
     }
   });
@@ -82,18 +77,10 @@ describe('onboarding funnel — flow rules', () => {
   });
 
   it('labels each step by what the button does', () => {
-    expect(continueLabel('who', false)).toBe('Continue');
-    expect(continueLabel('fear', false)).toBe("I won't forget");
-    expect(continueLabel('ready', false)).toBe('See the plans');
-    expect(continueLabel('offer', false)).toBe('Start with my free card');
-    expect(continueLabel('offer', true)).toBe('Create your first card');
-    expect(progressLabel(1)).toBe('Step 2 of 6');
-  });
-
-  it('names the right store in the renewal notice', () => {
-    expect(renewalNotice('android')).toContain('Google Play');
-    expect(renewalNotice('ios')).toContain('App Store');
-    expect(renewalNotice('ios')).toContain('Cancel any time');
+    expect(continueLabel('who')).toBe('Continue');
+    expect(continueLabel('fear')).toBe("I won't forget");
+    expect(continueLabel('ready')).toBe('Create your first card');
+    expect(progressLabel(1)).toBe('Step 2 of 5');
   });
 });
 
@@ -137,34 +124,8 @@ describe('onboarding funnel — their date, their countdown', () => {
 });
 
 describe('onboarding funnel — claims match what the app enforces', () => {
-  const row = (id: string) => COMPARE_ROWS.find((r) => r.id === id)!;
-
-  it('card allowances are the real quotas', () => {
-    expect(row('cards').free).toMatch(new RegExp(`^${FREE_CARD_LIMIT} `));
-    expect(row('cards').pro).toBe(`${PRO_YEARLY_CARD_LIMIT} a year`);
-  });
-
-  it('people saved matches the tier caps', () => {
-    expect(row('people').free).toBe(String(personCapForTier('free')));
-    expect(row('people').pro).toBe(`Up to ${personCapForTier('personal')}`);
-  });
-
-  it('auto-send is a paid feature, exactly as gated in the Vault', () => {
-    expect(canEnableAutoSend('free')).toBe(false);
-    expect(canEnableAutoSend('personal')).toBe(true);
-    expect(row('auto').free).toMatch(/not included/i);
-    // Until the Cloud Functions are deployed, the plan says it is coming rather than included.
-    expect(row('auto').pro).toBe(AUTO_SEND_LIVE ? 'Included' : 'Coming soon');
-    expect(trustLine('ready')).toBe(
-      AUTO_SEND_LIVE
-        ? 'Saving dates is free. Auto-send is part of Occasio Pro.'
-        : 'Saving dates is free. Auto-send is coming soon to Occasio Pro.',
-    );
-  });
-
-  it('does not repeat claims the product cannot keep', () => {
-    const all = COMPARE_ROWS.flatMap((r) => [r.label, r.free, r.pro]).join(' ').toLowerCase();
-    expect(all).not.toMatch(/365|year-long|watermark|trial|forever/);
+  it('promises only what is free: the first card and saving dates', () => {
+    expect(trustLine('ready')).toBe('Your first card is free, and saving dates is free.');
   });
 
   it('describes the 2-hour review window before the person sends', () => {
@@ -192,13 +153,8 @@ describe('onboarding funnel — tone guard (emotional, never manipulative)', () 
   const INVENTED =
     /\b\d[\d,]*\+? (people|users|families|moms|dads|cards)\b|join \d|\brated\b|#1|millions?|thousands?/i;
   const SHAMING = /\bbad (son|daughter|partner|friend)\b|you forgot again|selfish|heartless|disappoint(ed|ing) them/i;
-  /** The only digits allowed: their own countdown, the 2-hour window and the real tier caps. */
-  const DIGITS_OK = new RegExp(
-    `^\\d+$|in 23 days\\.$|2 hours|[Uu]p to 5|^1 to try$|^${PRO_YEARLY_CARD_LIMIT} a year$|${PRO_YEARLY_CARD_LIMIT} cards a year`,
-  );
-  /** The real Pro allowance is a fact about the product, not an invented figure. */
-  const withoutRealCap = (text: string) =>
-    text.replace(`${PRO_YEARLY_CARD_LIMIT} cards a year`, 'cards a year');
+  /** The only digits allowed: their own countdown and the 2-hour window. */
+  const DIGITS_OK = /^\d+$|in 23 days\.$|2 hours/;
 
   const texts = [
     ...new Set(
@@ -217,13 +173,13 @@ describe('onboarding funnel — tone guard (emotional, never manipulative)', () 
         text.includes('!') ||
         EMOJI.test(text) ||
         PRESSURE.test(text) ||
-        INVENTED.test(withoutRealCap(text)) ||
+        INVENTED.test(text) ||
         SHAMING.test(text),
     );
     expect(violations).toEqual([]);
   });
 
-  it('the only numbers anywhere are their own days, the 2-hour window and the real caps', () => {
+  it('the only numbers anywhere are their own days and the 2-hour window', () => {
     expect(texts.filter((text) => /\d/.test(text) && !DIGITS_OK.test(text))).toEqual([]);
   });
 
@@ -237,7 +193,7 @@ describe('onboarding funnel — tone guard (emotional, never manipulative)', () 
   it('gives every step a reassuring line and a button label', () => {
     for (const step of ONBOARDING_STEPS) {
       expect(trustLine(step).length).toBeGreaterThan(10);
-      expect(continueLabel(step, false).length).toBeGreaterThan(0);
+      expect(continueLabel(step).length).toBeGreaterThan(0);
     }
   });
 });

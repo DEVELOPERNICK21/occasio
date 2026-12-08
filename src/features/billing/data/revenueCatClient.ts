@@ -23,6 +23,7 @@ import {
   type EventPassCounts,
   type EventTier,
 } from '../domain/eventPasses';
+import type { StorePrice } from '../domain/launchPrice';
 import { NO_PURCHASES, purchaseSummaryFrom, type PurchaseSummary } from '../domain/wishBalance';
 import {
   activeEntitlementIdsFromRecord,
@@ -118,6 +119,7 @@ function mapPackage(pkg: PurchasesPackage): BillingPlan {
     priceLabel: pkg.product.priceString,
     periodLabel: packagePeriodLabel(pkg),
     priceAmount: pkg.product.price,
+    currency: pkg.product.currencyCode,
     perMonthLabel: pkg.product.pricePerMonthString ?? undefined,
   };
 }
@@ -280,13 +282,14 @@ async function eventPassProduct(tier: EventTier) {
   return products.find((product) => product.identifier === id) ?? null;
 }
 
-/** The price of an event pass as the store shows it ("₹499"), or null when it is not on sale. */
-export async function fetchEventPassPrice(tier: EventTier): Promise<string | null> {
+/** The price of an event pass as the store has it, or null when it is not on sale. */
+export async function fetchEventPassPrice(tier: EventTier): Promise<StorePrice | null> {
   if (!configured) {
     return null;
   }
   try {
-    return (await eventPassProduct(tier))?.priceString ?? null;
+    const product = await eventPassProduct(tier);
+    return product ? { label: product.priceString, amount: product.price, currency: product.currencyCode } : null;
   } catch {
     return null;
   }

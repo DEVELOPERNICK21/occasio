@@ -51,7 +51,7 @@ describe('computeWishBalance', () => {
     expect(balance.next).toBe('none');
     expect(balanceHeadline(balance)).toBe('No wishes left');
     expect(balanceDetail(balance)).toBe(
-      'Your free card is used. Buy one wish, or choose Occasio Pro for 24 cards a year.',
+      'Your free card is used. Buy one wish to send another.',
     );
     expect(nextWishNotice(balance)).toBeNull();
   });
@@ -159,7 +159,7 @@ describe('the words', () => {
     expect(ends[0]!.note).toBe('Ends on 1 Dec 2026. It will not renew.');
 
     const free = balanceRows(computeWishBalance(fresh, NO_PURCHASES, now));
-    expect(free[0]).toMatchObject({ value: 'Free', note: 'Occasio Pro adds 24 cards a year.' });
+    expect(free[0]).toMatchObject({ value: 'Free', note: 'You pay once, only when you make a card.' });
     expect(free.find((r) => r.label === 'Extra wishes')).toMatchObject({ value: 'None bought' });
     expect(free.find((r) => r.label === 'Free card')).toMatchObject({ value: 'Not used yet' });
   });

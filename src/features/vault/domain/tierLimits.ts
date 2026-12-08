@@ -2,14 +2,10 @@ import type { SubscriptionTier } from '../../billing/domain/types';
 
 export function personCapForTier(tier: SubscriptionTier): number {
   switch (tier) {
-    case 'free':
-      return 1;
-    case 'personal':
-      return 5;
     case 'family':
       return 15;
     default:
-      return 1;
+      return 5;
   }
 }
 

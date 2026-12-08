@@ -26,7 +26,7 @@ The server decides (`createCreation` in `docs-site/src/lib/creationsServer.ts`);
 | 8 | Signs in with Google, deletes, then signs in with Apple using the same real email | No free card | Same inbox claim (when Apple shares the real address) |
 | 9 | Changes the email on their Google account, comes back | No free card | The Google id claim is the same |
 | 10 | Taps "Create" twice, or from two phones at once | One free card | One Firestore transaction decides and writes the claims |
-| 11 | Edits the free card to send it to someone else | Blocked | `recipientEditAllowed`: a link is for one person, only typo fixes pass |
+| 11 | Edits the free card to send it to someone else | Blocked | `recipientEditAllowed`: the name cannot change once the link is made (only capitals and spaces); everything else can |
 | 12 | Anonymous Firebase account | Refused | No free allowance, no card at all (`401`) |
 | 13 | Edits or deletes their History to reset the count | Nothing changes | The counter lives on `users/{uid}`, which clients cannot write |
 | 14 | Modified app, or a script calling the API with an account they minted | Same rules | The server checks the token itself. It needs a real Google or Apple identity |

@@ -2,7 +2,6 @@ import type { Audience, Occasion } from '../../create/domain/templateSchema';
 import { daysUntilPersonDate } from '../../vault/domain/personRules';
 import type { PersonDate } from '../../vault/domain/types';
 import { AUTO_SEND_LIVE, COMING_SOON } from '../../vault/domain/autoSendStatus';
-import { PRO_YEARLY_CARD_LIMIT } from '../../create/domain/quota';
 
 /**
  * First-run funnel. It follows the order people actually decide in:
@@ -11,8 +10,7 @@ import { PRO_YEARLY_CARD_LIMIT } from '../../create/domain/quota';
  *   when     their date, so everything after it is about a real day
  *   dream    open the gift: feel what the other person feels
  *   fear     picture the day it is forgotten: the cost of doing nothing
- *   ready    the relief: how Occasio makes sure it does not happen
- *   offer    the plan, now that they know why they would want it
+ *   ready    the relief: how Occasio makes sure it does not happen, then straight to the free card
  *
  * Emotion is allowed to carry the flow; invention is not. Every number on
  * screen comes from the person's own date or from what the app really enforces,
@@ -20,7 +18,7 @@ import { PRO_YEARLY_CARD_LIMIT } from '../../create/domain/quota';
  * guard in __tests__/onboarding keeps it that way. Every step can be skipped
  * and has Back.
  */
-export type OnboardingStepId = 'who' | 'when' | 'dream' | 'fear' | 'ready' | 'offer';
+export type OnboardingStepId = 'who' | 'when' | 'dream' | 'fear' | 'ready';
 
 export const ONBOARDING_STEPS: readonly OnboardingStepId[] = [
   'who',
@@ -28,7 +26,6 @@ export const ONBOARDING_STEPS: readonly OnboardingStepId[] = [
   'dream',
   'fear',
   'ready',
-  'offer',
 ] as const;
 
 /** Only the two occasions with a yearly date. Everything else is chosen later, in Create. */
@@ -230,11 +227,6 @@ export function stepCopy(
         title: `Be ready before ${day}.`,
         body: 'Save the date once. Occasio prepares the card on the day, and you approve it before anything is sent.',
       };
-    case 'offer':
-      return {
-        title: 'Never be the one who forgot.',
-        body: 'Start free and upgrade when it helps. Your first card is free whichever you choose.',
-      };
   }
 }
 
@@ -247,8 +239,6 @@ export function pipSays(step: OnboardingStepId): string | null {
       return 'Tell me the day and I will keep count.';
     case 'ready':
       return 'Leave the remembering to me.';
-    case 'offer':
-      return 'Let us remember them together.';
     default:
       return null;
   }
@@ -284,15 +274,6 @@ export function autoSendToggleLabel(audience: Audience | null): string {
   return `Auto-send for ${audiencePhrase(audience)}`;
 }
 
-export type CompareRow = { id: string; label: string; free: string; pro: string };
-
-/** Only what the app really enforces today (see `quota.ts`, `tierLimits.ts`). */
-export const COMPARE_ROWS: readonly CompareRow[] = [
-  { id: 'cards', label: 'Cards included', free: '1 to try', pro: `${PRO_YEARLY_CARD_LIMIT} a year` },
-  { id: 'people', label: 'People saved in Vault', free: '1', pro: 'Up to 5' },
-  { id: 'auto', label: 'Auto-send, with your approval', free: 'Not included', pro: AUTO_SEND_LIVE ? 'Included' : COMING_SOON },
-] as const;
-
 /** One honest reassurance under each step's button. */
 export function trustLine(step: OnboardingStepId): string {
   switch (step) {
@@ -305,41 +286,16 @@ export function trustLine(step: OnboardingStepId): string {
     case 'fear':
       return 'There is an easy way to make sure it does not happen.';
     case 'ready':
-      return AUTO_SEND_LIVE
-        ? 'Saving dates is free. Auto-send is part of Occasio Pro.'
-        : 'Saving dates is free. Auto-send is coming soon to Occasio Pro.';
-    case 'offer':
-      return PLAN_TRUST_LINE;
+      return 'Your first card is free, and saving dates is free.';
   }
 }
 
-export const PLAN_PAID_TITLE = 'Occasio Pro is on';
-export const PLAN_PAID_BODY =
-  `${PRO_YEARLY_CARD_LIMIT} cards a year and up to 5 saved people are included. Your first card is next.`;
-export const PLANS_UNAVAILABLE = 'Plans appear here when you are online. You can keep using Occasio free.';
-export const PLANS_LOADING = 'Loading plans…';
-export const RESTORE_LABEL = 'Restore purchases';
-
-export const PLAN_TRUST_LINE = 'Your first card is free either way. Cancel a plan any time.';
-
-export function renewalNotice(platform: 'ios' | 'android' | 'other'): string {
-  const where =
-    platform === 'ios'
-      ? 'your App Store account settings'
-      : platform === 'android'
-        ? 'Google Play subscriptions'
-        : 'your store account settings';
-  return `Subscriptions renew automatically until you cancel. Cancel any time in ${where}.`;
-}
-
-export function continueLabel(step: OnboardingStepId, isPaid: boolean): string {
+export function continueLabel(step: OnboardingStepId): string {
   switch (step) {
     case 'fear':
       return "I won't forget";
     case 'ready':
-      return 'See the plans';
-    case 'offer':
-      return isPaid ? 'Create your first card' : 'Start with my free card';
+      return 'Create your first card';
     default:
       return 'Continue';
   }
@@ -364,14 +320,8 @@ export function allCopyFor(audience: Audience, occasion: Occasion = 'birthday'):
     GIFT_OPENED_CAPTION,
     SKIP_DATE_LABEL,
     REMEMBER_TRUST_LINE,
-    PLAN_TRUST_LINE,
-    PLAN_PAID_TITLE,
-    PLAN_PAID_BODY,
-    PLANS_UNAVAILABLE,
-    PLANS_LOADING,
-    RESTORE_LABEL,
     ...ONBOARDING_STEPS.map(trustLine),
-    ...ONBOARDING_STEPS.flatMap((step) => [continueLabel(step, false), continueLabel(step, true)]),
+    ...ONBOARDING_STEPS.map(continueLabel),
     autoSendToggleLabel(audience),
     recipientLine(audience),
     countdownLine(audience, occasion, 0),
@@ -379,9 +329,6 @@ export function allCopyFor(audience: Audience, occasion: Occasion = 'birthday'):
     countdownLine(audience, occasion, 23),
     readyUrgency(3) ?? '',
     readyUrgency(20) ?? '',
-    renewalNotice('ios'),
-    renewalNotice('android'),
     ...AUTO_SEND_TIMELINE.flatMap((t) => [t.title, t.detail]),
-    ...COMPARE_ROWS.flatMap((r) => [r.label, r.free, r.pro]),
   ];
 }

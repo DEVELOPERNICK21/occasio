@@ -9,6 +9,17 @@ export function isValidPasscode(code: string): boolean {
   return PASSCODE_PATTERN.test(code);
 }
 
+/**
+ * The quiet line under the name boxes. The name cannot change once the link is made, and the server
+ * holds the same rule (`recipientEditAllowed`).
+ */
+export function nameHint(editing: boolean, couple = false): string {
+  if (editing) {
+    return `${couple ? 'Names stay' : 'The name stays'} the same on this link. Everything else can be changed.`;
+  }
+  return `Check the spelling. ${couple ? 'Names' : 'The name'} cannot be changed once the link is made.`;
+}
+
 /** Trimmed, non-empty reasons only, capped to what the server accepts. */
 export function cleanReasons(reasons: readonly string[]): string[] {
   return reasons

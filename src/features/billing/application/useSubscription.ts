@@ -24,6 +24,7 @@ export function useSubscription() {
     resolveExtraWish: billing.resolveExtraWish,
     hasEventPass: billing.hasEventPass,
     eventPassPrice: billing.eventPassPrice,
+    weddingLinksLeft: billing.weddingLinksLeft,
     buyEventPass: billing.buyEventPass,
   };
 }

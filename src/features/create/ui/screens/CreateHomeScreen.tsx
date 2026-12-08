@@ -20,6 +20,8 @@ import type { CreateStackParamList, MainTabParamList } from '../../../../shared/
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import { useFestivalCoach } from '../../application/useFestivalCoach';
 import { useBadgeCelebration } from '../../application/useBadgeCelebration';
+import { useWishOffer } from '../../application/useWishOffer';
+import { WishOfferSheet } from '../components/WishOfferSheet';
 import { BadgeCelebration } from '../components/BadgeCelebration';
 import { WishBalanceCard } from '../components/WishBalanceCard';
 import { CreateWishPill } from '../components/CreateWishPill';
@@ -63,7 +65,8 @@ export function CreateHomeScreen({ navigation }: Props) {
   const isFocused = useIsFocused();
 
   const { isSignedIn, user } = useAuth();
-  const { tier, openForced } = usePaywall();
+  const { tier, plans: storePlans, purchase } = usePaywall();
+  const wishOffer = useWishOffer({ plans: storePlans, tier, purchase });
   const { startFromAudience, startFromHoliday, startQuickCreate } = useCreateDraftContext();
   const { people, isLoading: vaultLoading } = useVaultPeople(isSignedIn);
   const { entries, isLoading: historyLoading } = useHistory(isSignedIn);
@@ -201,7 +204,7 @@ export function CreateHomeScreen({ navigation }: Props) {
   const handlePlanPromptTap = () => {
     if (!coach.planPrompt) return;
     trackEvent(AnalyticsEvents.planPromptTapped, { key: coach.planPrompt.key, kind: coach.planPrompt.kind });
-    void openForced();
+    wishOffer.ask('home_prompt', () => void refreshBalance());
   };
 
   const handleSeeFestivals = () => {
@@ -303,7 +306,7 @@ export function CreateHomeScreen({ navigation }: Props) {
         key="balance"
         balance={balance}
         onPress={() => navigation.navigate('AccountTab')}
-        onGetMore={() => void openForced()}
+        onGetMore={() => wishOffer.ask('home_balance', () => void refreshBalance())}
       />
     ) : balanceSettled && quotaNotice ? (
       <Text key="balance" style={styles.quota}>
@@ -359,6 +362,7 @@ export function CreateHomeScreen({ navigation }: Props) {
         onVault={() => navigation.navigate('VaultTab', { screen: 'AddPerson', params: {} })}
         onDismiss={dismissCelebration}
       />
+      <WishOfferSheet copy={wishOffer.copy} onBuy={wishOffer.buy} onClose={wishOffer.close} />
     </Screen>
   );
 }

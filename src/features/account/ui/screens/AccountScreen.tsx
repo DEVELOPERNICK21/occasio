@@ -7,7 +7,7 @@ import { appPlatform } from '../../../../shared/platform/runtime';
 import { useAuth } from '../../../auth/application/useAuth';
 import { useSubscription } from '../../../billing/application/useSubscription';
 import { useWishBalance } from '../../../billing/application/useWishBalance';
-import { describeBillingNotice, plansUnavailableNotice } from '../../../billing/domain/billingNotice';
+import { describeBillingNotice } from '../../../billing/domain/billingNotice';
 import { subscriptionsUrl } from '../../../billing/domain/renewalTerms';
 import { AccountHomeScreen } from './AccountHomeScreen';
 
@@ -20,7 +20,6 @@ export function AccountScreen() {
     restore,
     isPurchasing,
     isConfigured,
-    presentPaywall,
     openCustomerCenter,
     clearError,
   } = useSubscription();
@@ -44,22 +43,11 @@ export function AccountScreen() {
       return;
     }
 
-    if (hasPro) {
-      void openCustomerCenter().then((opened) => {
-        if (!opened) {
-          // The in-app screen could not open: send them straight to the store's
-          // own cancel page so cancelling is never blocked.
-          void Linking.openURL(subscriptionsUrl(appPlatform()));
-        }
-      });
-      return;
-    }
-
-    void presentPaywall({ force: true }).then((result) => {
-      if (result === 'error') {
-        const failed = plansUnavailableNotice(appPlatform());
-        Alert.alert(failed.title, failed.message);
-        clearError();
+    void openCustomerCenter().then((opened) => {
+      if (!opened) {
+        // The in-app screen could not open: send them straight to the store's
+        // own cancel page so cancelling is never blocked.
+        void Linking.openURL(subscriptionsUrl(appPlatform()));
       }
     });
   };

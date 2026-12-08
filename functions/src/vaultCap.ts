@@ -3,12 +3,10 @@ import { syncUserBilling } from './billing';
 /** People a plan can keep in the Vault. Same numbers as the app (`tierLimits.ts`). */
 export function personCapForTier(tier: unknown): number {
   switch (tier) {
-    case 'personal':
-      return 5;
     case 'family':
       return 15;
     default:
-      return 1;
+      return 5;
   }
 }
 

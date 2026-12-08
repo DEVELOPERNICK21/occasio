@@ -3,9 +3,9 @@
  * hint for the UI: History can be deleted and the app can be modified, so the
  * counters here live on `users/{uid}`, which clients cannot write.
  *
- * Plan: one free card per person, ever. Pro includes 24 cards in any rolling
- * 365 days; beyond that, single-wish credits still work. An invitation from an
- * app that sells them per event is paid with an event pass or the free card only.
+ * Plan: one free card or invitation per person, ever. A wish card is paid with a
+ * single-wish credit. An invitation is paid with an event pass or the free card only.
+ * Pro is no longer sold; whoever still has it keeps 24 wish cards in any rolling 365 days.
  */
 import { createHash } from 'node:crypto';
 
@@ -24,13 +24,24 @@ export type BillingState = {
 };
 
 /**
- * Invitations are sold once per event, by size, smallest first. A bigger pass also pays for a smaller
- * event, so a host who bought a wedding can still invite people to the mehendi on its own link.
+ * Invitations are sold once per event. A wedding is bought as a kit of links; every other event costs
+ * the same, under two store products. A wedding link also pays for any other event, so the host can
+ * invite people to the mehendi on its own link.
  */
 export const EVENT_TIERS = ['gathering', 'ceremony', 'wedding'] as const;
 export type EventTier = (typeof EVENT_TIERS)[number];
 export type EventPassCounts = Record<EventTier, number>;
 export const NO_EVENT_PASSES: EventPassCounts = { gathering: 0, ceremony: 0, wedding: 0 };
+
+/** Links in one wedding purchase: save the date, the invitation and three more. */
+export const WEDDING_KIT_LINKS = 5;
+
+/** Which passes pay for an event, in the order they are spent. A wedding takes a wedding link only. */
+const PASSES_FOR: Record<EventTier, readonly EventTier[]> = {
+  gathering: ['gathering', 'ceremony', 'wedding'],
+  ceremony: ['ceremony', 'gathering', 'wedding'],
+  wedding: ['wedding'],
+};
 
 /** Store product ids of the event passes. Must match the app (`src/features/billing/domain/eventPasses.ts`). */
 export const EVENT_PASS_PRODUCT_IDS: Record<EventTier, string> = {
@@ -93,16 +104,22 @@ export function eventPassesUsed(doc: AllowanceUserDoc): EventPassCounts {
   return { gathering: count(map.gathering), ceremony: count(map.ceremony), wedding: count(map.wedding) };
 }
 
-/** The pass that pays for an event of this size: its own first, else the smallest bigger one left. */
+/** The pass that pays for this event: its own first, else one at the same price, else a wedding link. */
 export function eventPassToSpend(
   tier: EventTier,
   purchased: EventPassCounts,
   used: EventPassCounts,
 ): EventTier | null {
-  for (const candidate of EVENT_TIERS.slice(EVENT_TIERS.indexOf(tier))) {
-    if (purchased[candidate] - used[candidate] > 0) return candidate;
-  }
-  return null;
+  return PASSES_FOR[tier].find((candidate) => purchased[candidate] - used[candidate] > 0) ?? null;
+}
+
+/**
+ * Editing is free, so a link stays what it was paid as: a wish card does not turn into an invitation,
+ * and no invitation turns into a wedding. `null` is a wish card.
+ */
+export function editKeepsPrice(previous: EventTier | null, next: EventTier | null): boolean {
+  if (previous === null || next === null) return previous === next;
+  return next !== 'wedding' || previous === 'wedding';
 }
 
 /** Valid Pro card timestamps from the last 365 days (older ones free up a slot). */
@@ -194,7 +211,7 @@ export function billingStateFromSubscriber(
   const eventPasses: EventPassCounts = {
     gathering: bought(EVENT_PASS_PRODUCT_IDS.gathering),
     ceremony: bought(EVENT_PASS_PRODUCT_IDS.ceremony),
-    wedding: bought(EVENT_PASS_PRODUCT_IDS.wedding),
+    wedding: bought(EVENT_PASS_PRODUCT_IDS.wedding) * WEDDING_KIT_LINKS,
   };
   return { proActive, creditsPurchased, eventPasses };
 }
@@ -245,34 +262,11 @@ function normalizeName(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-/** Edit distance where swapping two neighbouring letters counts as one edit. */
-function editDistance(a: string, b: string): number {
-  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) =>
-    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
-  );
-  for (let i = 1; i <= a.length; i += 1) {
-    for (let j = 1; j <= b.length; j += 1) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        d[i]![j] = Math.min(d[i]![j]!, d[i - 2]![j - 2]! + 1);
-      }
-    }
-  }
-  return d[a.length]![b.length]!;
-}
-
 /**
- * A link is made for one person. Editing is free, so without this a single
- * free link could be rewritten and resent to anyone. Typo fixes still pass.
+ * A link is made for one person. Editing is free and everything else on the card can change, so the
+ * name cannot: without this one link could be rewritten and resent to anyone. Capitals and spaces
+ * may be tidied. The app shows the same rule under its name boxes (`creationRules.nameHint`).
  */
 export function recipientEditAllowed(previous: string, next: string): boolean {
-  const a = normalizeName(previous);
-  const b = normalizeName(next);
-  if (a === b) {
-    return true;
-  }
-  const length = Math.min(a.length, b.length);
-  const tolerance = length >= 8 ? 2 : length >= 4 ? 1 : 0;
-  return editDistance(a, b) <= tolerance;
+  return normalizeName(previous) === normalizeName(next);
 }

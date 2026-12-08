@@ -11,6 +11,7 @@ import type { TextInputHandle } from '../../../../shared/ui/TextInput';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import type { InviteStackParamList } from '../../../../shared/navigation/types';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
+import { nameHint } from '../../domain/creationRules';
 import {
   DESIGN_INFO,
   INVITATION_LIMITS,
@@ -53,6 +54,7 @@ export function InviteDetailsScreen({ navigation }: Props) {
     <DetailsQuestions
       invitation={invitation}
       note={draft.message}
+      namesLocked={Boolean(draft.editingCreationId)}
       update={updateInvitation}
       onBack={() => navigation.goBack()}
       onDesign={() => navigation.navigate('InviteDesign')}
@@ -64,13 +66,15 @@ export function InviteDetailsScreen({ navigation }: Props) {
 type QuestionsProps = {
   invitation: InvitationDraft;
   note: string;
+  /** The link is already made, so the names on it stay. */
+  namesLocked: boolean;
   update: (patch: Partial<InvitationDraft>) => void;
   onBack: () => void;
   onDesign: () => void;
   onNext: () => void;
 };
 
-function DetailsQuestions({ invitation, note, update, onBack, onDesign, onNext }: QuestionsProps) {
+function DetailsQuestions({ invitation, note, namesLocked, update, onBack, onDesign, onNext }: QuestionsProps) {
   const info = OCCASION_INFO[invitation.occasion];
   const problem = detailsProblem(invitation);
   // Save the date shows only the names, the day and the town, so it asks for nothing else.
@@ -120,12 +124,15 @@ function DetailsQuestions({ invitation, note, update, onBack, onDesign, onNext }
         <InviteQuestion
           number={1}
           question={whoQuestion(invitation.occasion)}
+          hint={nameHint(namesLocked, info.couple)}
           answered={isAnswered(invitation, 'names')}
           asking={asking === 'names'}
         >
           <InviteInput
             value={invitation.nameOne}
             onChangeText={(nameOne) => update({ nameOne })}
+            editable={!namesLocked}
+            style={namesLocked && styles.locked}
             placeholder={info.namePlaceholder}
             accessibilityLabel={info.nameLabel}
             autoCapitalize="words"
@@ -141,6 +148,8 @@ function DetailsQuestions({ invitation, note, update, onBack, onDesign, onNext }
                 ref={secondName}
                 value={invitation.nameTwo}
                 onChangeText={(nameTwo) => update({ nameTwo })}
+                editable={!namesLocked}
+                style={namesLocked && styles.locked}
                 placeholder={info.nameTwoPlaceholder}
                 accessibilityLabel={info.nameTwoLabel}
                 autoCapitalize="words"
@@ -306,6 +315,10 @@ const styles = StyleSheet.create({
   questions: {
     marginTop: spacing.md,
     gap: spacing.md,
+  },
+  locked: {
+    backgroundColor: colors.sidebar,
+    color: colors.muted,
   },
   and: {
     alignSelf: 'center',

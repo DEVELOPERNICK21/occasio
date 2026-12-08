@@ -6,7 +6,8 @@ const mockPaywall = jest.fn();
 const mockBalance = jest.fn();
 const mockHistory = jest.fn();
 const mockVault = jest.fn();
-const mockOpenForced = jest.fn();
+const mockPurchase = jest.fn(async () => true);
+const oneWish = { id: 'single_wish', title: 'One wish', priceLabel: '₹49', periodLabel: 'One-time', priceAmount: 49, currency: 'INR' };
 
 jest.mock('@react-navigation/native', () => ({
   useIsFocused: () => true,
@@ -92,7 +93,7 @@ function world({
   vaultLoading = false,
 }: World = {}) {
   mockAuth.mockReturnValue({ isSignedIn: signedIn, user: signedIn ? { uid: 'u1' } : null });
-  mockPaywall.mockReturnValue({ tier, openForced: mockOpenForced });
+  mockPaywall.mockReturnValue({ tier, plans: [oneWish], purchase: mockPurchase });
   mockBalance.mockReturnValue({
     balance: ready === null ? null : balance(ready),
     settled: true,
@@ -137,7 +138,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   jest.setSystemTime(NOW);
   navigate.mockReset();
-  mockOpenForced.mockReset();
+  mockPurchase.mockClear();
   (trackEvent as jest.Mock).mockClear();
 });
 afterEach(() => jest.useRealTimers());
@@ -192,7 +193,7 @@ describe('Home for someone who has made cards', () => {
 
 describe('when Home asks for a sale', () => {
   const regular = { entries: [entry(3), entry(20), entry(40)], people: [mom, priya] };
-  const seePlans = (text: string) => text.split('See plans').length - 1;
+  const seePlans = (text: string) => text.split('Buy one wish').length - 1;
   const prompts = () => (trackEvent as jest.Mock).mock.calls.filter((c) => c[0] === 'plan_prompt_shown');
 
   it('offers a plan, once, to someone with no wish left, a festival two days away and people for it', async () => {
@@ -200,7 +201,7 @@ describe('when Home asks for a sale', () => {
     const tree = await render();
     const text = textOf(tree.root);
     expect(text).toContain('Diwali is in 2 days');
-    expect(text).toContain('Mom and Priya are in your Vault and your wishes are used. One wish for each, or Occasio Pro for 24 cards a year.');
+    expect(text).toContain('Mom and Priya are in your Vault and your wishes are used. One wish for each.');
     // one sale on the page: the prompt, not the prompt and the balance card both
     expect(seePlans(text)).toBe(1);
     expect(text).not.toContain('No wishes left');
@@ -219,7 +220,7 @@ describe('when Home asks for a sale', () => {
     expect(text).not.toContain('your wishes are used');
     expect(text).not.toContain('Diwali is in 2 days');
     expect(text).toContain('No wishes left');
-    expect(mockOpenForced).not.toHaveBeenCalled();
+    expect(mockPurchase).not.toHaveBeenCalled();
     expect((trackEvent as jest.Mock).mock.calls.filter((c) => c[0] === 'plan_prompt_dismissed')).toHaveLength(1);
     // and it stays quiet when the app is opened again
     const again = textOf((await render()).root);
@@ -227,11 +228,13 @@ describe('when Home asks for a sale', () => {
     expect(again).not.toContain('Diwali is in 2 days');
   });
 
-  it('opens the plans when the offer is taken, and counts it', async () => {
+  it('shows the one card and its price when the offer is taken, and counts it', async () => {
     world({ ...regular, ready: 0 });
     const tree = await render();
-    await press(tree.root, 'See plans');
-    expect(mockOpenForced).toHaveBeenCalledTimes(1);
+    await press(tree.root, 'Buy one wish');
+    expect(textOf(tree.root)).toContain('Buy for ₹49');
+    // Nothing is bought until the price is tapped.
+    expect(mockPurchase).not.toHaveBeenCalled();
     expect((trackEvent as jest.Mock).mock.calls.filter((c) => c[0] === 'plan_prompt_tapped')).toHaveLength(1);
   });
 

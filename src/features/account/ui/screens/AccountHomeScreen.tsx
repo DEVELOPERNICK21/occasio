@@ -68,12 +68,7 @@ export function AccountHomeScreen({
       return;
     }
 
-    Alert.alert(
-      hasPro || tier !== 'free' ? 'Your plan' : 'Upgrade',
-      hasPro || tier !== 'free'
-        ? `Manage or cancel your subscription in ${storeName}.`
-        : 'Open Create and generate a link to see Occasio Pro plans.',
-    );
+    Alert.alert('Your plan', `Manage or cancel your subscription in ${storeName}.`);
   };
 
   const confirmDelete = () => {

@@ -25,10 +25,11 @@ import type { AutoSendPack } from '../../src/features/vault/domain/types';
 
 describe('tierLimits', () => {
   it('caps people by subscription tier', () => {
-    expect(personCapForTier('free')).toBe(1);
+    expect(personCapForTier('free')).toBe(5);
     expect(personCapForTier('personal')).toBe(5);
     expect(canAddPerson(0, 'free')).toBe(true);
-    expect(canAddPerson(1, 'free')).toBe(false);
+    expect(canAddPerson(4, 'free')).toBe(true);
+    expect(canAddPerson(5, 'free')).toBe(false);
   });
 
   it('blocks auto-send on free tier', () => {

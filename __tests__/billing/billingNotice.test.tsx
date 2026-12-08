@@ -141,7 +141,7 @@ describe('describeBillingNotice', () => {
   it('does not offer to "check" when the store screen itself failed, since nothing may have started', () => {
     const failed = plansUnavailableNotice('android');
     expect(failed.action).toBeNull();
-    expect(failed.message).toContain('switches on by itself once Google Play confirms it');
+    expect(failed.message).toContain('what you bought arrives by itself once Google Play confirms it');
   });
 });
 

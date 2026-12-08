@@ -7,7 +7,7 @@
     "vault": ["auth", "billing"],
     "history": ["auth", "create", "vault"],
     "create": ["auth", "billing", "history", "vault"],
-    "onboarding": ["billing", "create", "vault"],
+    "onboarding": ["create", "vault"],
     "widgets": ["auth", "create", "vault"],
     "account": ["auth", "billing"]
   },

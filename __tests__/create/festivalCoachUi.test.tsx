@@ -270,12 +270,12 @@ describe('the pieces of the coach on screen', () => {
         />,
       );
       const text = textOf(tree.root);
-      expect(text).toContain('See plans');
+      expect(text).toContain('Buy one wish');
       expect(text).toContain('Not now');
       // what a plan is, and that the free path is still there, in the same breath
-      expect(text).toMatch(/One wish (for each|is enough for Sam), or Occasio Pro for 24 cards a year\./);
+      expect(text).toMatch(/One wish (for each|is enough for Sam)\./);
       expect(text).not.toMatch(/!|last chance|hurry|don't miss|only \d+ left|expires/i);
-      await press(tree.root, 'See plans');
+      await press(tree.root, 'Buy one wish');
       await press(tree.root, 'Not now for this reminder');
       expect(onAction).toHaveBeenCalledTimes(1);
       expect(onLater).toHaveBeenCalledTimes(1);
@@ -303,10 +303,10 @@ describe('the pieces of the coach on screen', () => {
       <FestivalNextPeople holiday={diwali} suggested={opportunities[0]!.suggested} onPick={onPick} noWishesLeft onSeePlans={onSeePlans} />,
     );
     const text = textOf(tree.root);
-    expect(text).toContain('Mom and Priya are in your Vault and your wishes are used. One wish for each, or Occasio Pro for 24 cards a year.');
+    expect(text).toContain('Mom and Priya are in your Vault and your wishes are used. One wish for each.');
     expect(text).not.toContain('!');
     expect(tree.root.findAll((n) => n.props.accessibilityLabel?.startsWith?.('Make a Diwali wish for'))).toHaveLength(0);
-    await press(tree.root, 'See plans');
+    await press(tree.root, 'Buy one wish');
     expect(onSeePlans).toHaveBeenCalledTimes(1);
     expect(onPick).not.toHaveBeenCalled();
     // without a way to open the plans it falls back to the normal buttons rather than showing a dead end

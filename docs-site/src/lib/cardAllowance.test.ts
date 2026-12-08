@@ -2,6 +2,7 @@ import {
   billingStateFromRevenueCatHttp,
   billingStateFromSubscriber,
   decideCreateAllowance,
+  editKeepsPrice,
   eventPassToSpend,
   eventPassesUsed,
   eventTierFor,
@@ -11,6 +12,7 @@ import {
   PRO_YEARLY_CARD_LIMIT,
   proCardTimesInWindow,
   recipientEditAllowed,
+  WEDDING_KIT_LINKS,
 } from './cardAllowance';
 
 const NOW = Date.parse('2026-06-15T00:00:00Z');
@@ -151,13 +153,14 @@ describe('billingStateFromSubscriber', () => {
     ).toEqual({ proActive: true, creditsPurchased: 3, eventPasses: NO_EVENT_PASSES });
   });
 
-  it('counts the invitations bought per event, by size', () => {
+  it('counts the invitation links bought, five for each wedding purchase', () => {
     expect(
       billingStateFromSubscriber(
         { non_subscriptions: { occasio_event_wedding: [{}], occasio_event_gathering: [{}, {}] } },
         now,
       ).eventPasses,
-    ).toEqual({ gathering: 2, ceremony: 0, wedding: 1 });
+    ).toEqual({ gathering: 2, ceremony: 0, wedding: WEDDING_KIT_LINKS });
+    expect(WEDDING_KIT_LINKS).toBe(5);
   });
 
   it('treats an expired entitlement as free', () => {
@@ -229,7 +232,7 @@ describe('invitations sold per event', () => {
     expect(decideCreateAllowance(used, NOW, { proActive: false, creditsPurchased: 3 }, 'gathering')).toBe(
       'none',
     );
-    // An app that does not send payPerEvent keeps the old rule.
+    // A wish card is still paid the usual way.
     expect(decideCreateAllowance(used, NOW, pro)).toBe('pro');
   });
 
@@ -242,11 +245,40 @@ describe('invitations sold per event', () => {
     expect(decideCreateAllowance({ freeCardsUsed: 1 }, NOW, passes({ gathering: 1 }), 'wedding')).toBe('none');
   });
 
-  it('picks its own size first, then the smallest bigger one', () => {
+  it('spends the five links of a wedding purchase one at a time', () => {
+    const kit = billingStateFromSubscriber(
+      { non_subscriptions: { occasio_event_wedding: [{}] } },
+      new Date(NOW),
+    );
+    const spent = (wedding: number) => ({ freeCardsUsed: 1, eventPassesUsed: { wedding } });
+    expect(decideCreateAllowance(spent(4), NOW, kit, 'wedding')).toBe('event');
+    expect(decideCreateAllowance(spent(4), NOW, kit, 'gathering')).toBe('event');
+    expect(decideCreateAllowance(spent(5), NOW, kit, 'wedding')).toBe('none');
+  });
+
+  it('treats the two same-price passes as one, and never lets them pay for a wedding', () => {
+    expect(decideCreateAllowance({ freeCardsUsed: 1 }, NOW, passes({ gathering: 1 }), 'ceremony')).toBe('event');
+    expect(decideCreateAllowance({ freeCardsUsed: 1 }, NOW, passes({ ceremony: 1 }), 'gathering')).toBe('event');
+    expect(decideCreateAllowance({ freeCardsUsed: 1 }, NOW, passes({ ceremony: 1 }), 'wedding')).toBe('none');
+  });
+
+  it('keeps a link what it was paid as when it is edited', () => {
+    expect(editKeepsPrice(null, null)).toBe(true);
+    expect(editKeepsPrice('wedding', 'wedding')).toBe(true);
+    expect(editKeepsPrice('wedding', 'gathering')).toBe(true);
+    expect(editKeepsPrice('gathering', 'ceremony')).toBe(true);
+    expect(editKeepsPrice('gathering', 'wedding')).toBe(false);
+    expect(editKeepsPrice('ceremony', 'wedding')).toBe(false);
+    expect(editKeepsPrice(null, 'gathering')).toBe(false);
+    expect(editKeepsPrice('wedding', null)).toBe(false);
+  });
+
+  it('picks its own pass first, then one at the same price, then a wedding link', () => {
     const bought = { gathering: 1, ceremony: 1, wedding: 1 };
     expect(eventPassToSpend('gathering', bought, NO_EVENT_PASSES)).toBe('gathering');
     expect(eventPassToSpend('gathering', bought, { ...NO_EVENT_PASSES, gathering: 1 })).toBe('ceremony');
-    expect(eventPassToSpend('ceremony', { ...bought, ceremony: 0 }, NO_EVENT_PASSES)).toBe('wedding');
+    expect(eventPassToSpend('ceremony', { ...bought, ceremony: 0 }, NO_EVENT_PASSES)).toBe('gathering');
+    expect(eventPassToSpend('ceremony', { ...bought, ceremony: 0, gathering: 0 }, NO_EVENT_PASSES)).toBe('wedding');
     expect(eventPassToSpend('wedding', { ...bought, wedding: 0 }, NO_EVENT_PASSES)).toBeNull();
   });
 
@@ -265,10 +297,15 @@ describe('invitations sold per event', () => {
 });
 
 describe('recipientEditAllowed', () => {
-  it('allows case, spacing and small typo fixes', () => {
+  it('allows capitals and spaces to be tidied', () => {
     expect(recipientEditAllowed('Priya', 'priya ')).toBe(true);
-    expect(recipientEditAllowed('Pryia', 'Priya')).toBe(true);
-    expect(recipientEditAllowed('Alexandra', 'Alexsandr')).toBe(true);
+    expect(recipientEditAllowed('Aarav  &  Priya', 'Aarav & Priya')).toBe(true);
+  });
+
+  it('refuses any other change to the name, even one letter', () => {
+    expect(recipientEditAllowed('Pryia', 'Priya')).toBe(false);
+    expect(recipientEditAllowed('Alexandra', 'Alexandr')).toBe(false);
+    expect(recipientEditAllowed('Aarav & Priya', 'Aarav & Riya')).toBe(false);
   });
 
   it('refuses a different person', () => {

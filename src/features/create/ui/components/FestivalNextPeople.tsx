@@ -14,7 +14,7 @@ type Props = {
   onPick: (suggestion: Suggestion) => void;
   /**
    * No wish left to spend. The people are still named, but a tap would only start a card that cannot be finished, so
-   * it says what the options are and offers the plans instead.
+   * it says what the options are and offers one wish instead.
    */
   noWishesLeft?: boolean;
   onSeePlans?: () => void;
@@ -33,7 +33,7 @@ export function FestivalNextPeople({ holiday, suggested, onPick, noWishesLeft = 
       <View style={[styles.card, { backgroundColor: theme.softBackground, borderColor: theme.accentSecondary }]}>
         <Text style={styles.title}>Wish someone else this {holiday.label}</Text>
         <Text style={styles.body}>{wishesUsedBody(shown.map((s) => s.person.name))}</Text>
-        <Button label="See plans" variant="secondary" onPress={onSeePlans} />
+        <Button label="Buy one wish" variant="secondary" onPress={onSeePlans} />
       </View>
     );
   }

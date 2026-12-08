@@ -7,6 +7,7 @@ import {
   type SpentAllowance,
   NO_EVENT_PASSES,
   decideCreateAllowance,
+  editKeepsPrice,
   eventPassToSpend,
   eventPassesUsed,
   eventTierFor,
@@ -324,9 +325,8 @@ export async function createCreation(
   const shareBase =
     process.env.OCCASIO_SHARE_BASE ?? 'https://occasio-greetings.vercel.app';
 
-  // An invitation sold per event is paid with a pass of its size, or the free card.
-  const eventTier =
-    input.payPerEvent === true && input.invitation ? eventTierFor(input.invitation.occasion) : undefined;
+  // An invitation is paid with a pass for its event, or the free card, whatever app version asks.
+  const eventTier = input.invitation ? eventTierFor(input.invitation.occasion) : undefined;
 
   const userRef = db.collection('users').doc(uid);
   const ref = db.collection('creations').doc();
@@ -434,6 +434,11 @@ export async function createCreation(
       }
       if (billingFailed) {
         throw new ApiRouteError(503, 'INTERNAL', 'Could not check your plan. Try again.');
+      }
+      // An app from before invitations had their own price would answer a 402 by selling a wish,
+      // which cannot pay for this. A different code makes it show the sentence instead.
+      if (eventTier && input.payPerEvent !== true) {
+        throw new ApiRouteError(426, 'UPDATE_REQUIRED', 'Update Occasio to buy this invitation, then try again.');
       }
       throw new ApiRouteError(
         402,
@@ -862,6 +867,21 @@ export async function updateCreation(
       400,
       'VALIDATION_ERROR',
       'The name on a card stays the same after the link is made. Create a new card for someone else.',
+    );
+  }
+
+  const storedOccasion = (owned.creationData.invitation as { occasion?: unknown } | null | undefined)
+    ?.occasion;
+  const paidAs =
+    owned.creationData.templateType === INVITATION_TEMPLATE && typeof storedOccasion === 'string'
+      ? eventTierFor(storedOccasion)
+      : null;
+  const wanted = input.invitation ? eventTierFor(input.invitation.occasion) : null;
+  if (!editKeepsPrice(paidAs, wanted)) {
+    throw new ApiRouteError(
+      400,
+      'VALIDATION_ERROR',
+      'This link cannot become a different kind of card. Create a new one for that.',
     );
   }
 

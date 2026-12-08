@@ -23,27 +23,6 @@ jest.mock('../../src/shared/analytics/events', () => ({
   trackEvent: jest.fn(),
 }));
 
-const mockSubscription = {
-  plans: [] as Array<Record<string, unknown>>,
-  isConfigured: true,
-  isReady: true,
-  isPaid: false,
-  isPurchasing: false,
-  error: null as string | null,
-  purchase: jest.fn(async () => true),
-  restore: jest.fn(async () => false),
-  clearError: jest.fn(),
-};
-jest.mock('../../src/features/billing/application/useSubscription', () => ({
-  useSubscription: () => mockSubscription,
-}));
-
-const PLANS = [
-  { id: 'monthly', title: 'Monthly', priceLabel: '₹149', periodLabel: 'Billed monthly', priceAmount: 149 },
-  { id: 'yearly', title: 'Yearly', priceLabel: '₹999', periodLabel: 'Billed yearly', priceAmount: 999, perMonthLabel: '₹83.25' },
-  { id: 'single_wish', title: 'One wish', priceLabel: '₹49', periodLabel: 'One-time', priceAmount: 49 },
-];
-
 type Renderer = TestRenderer.ReactTestRenderer;
 
 function setup() {
@@ -118,18 +97,7 @@ function walkToReady(r: Renderer, daysAway = 23) {
   press(r, /^I won't forget$/);
 }
 
-function walkToOffer(r: Renderer, daysAway = 23) {
-  walkToReady(r, daysAway);
-  press(r, /^See the plans$/);
-}
-
 beforeEach(() => {
-  mockSubscription.plans = PLANS;
-  mockSubscription.isPaid = false;
-  mockSubscription.isPurchasing = false;
-  mockSubscription.error = null;
-  mockSubscription.purchase.mockClear();
-  mockSubscription.restore.mockClear();
   (trackEvent as jest.Mock).mockClear();
   setPendingOnboardingIntent(null);
 });
@@ -204,7 +172,7 @@ describe('onboarding funnel screen', () => {
     const text = screenText(renderer);
     expect(text).toContain("Be ready before Mom's birthday.");
     expect(text).toContain('You review it for 2 hours');
-    expect(text).toContain('Occasio Pro');
+    expect(text).toContain('Your first card is free');
     expect(trackEvent).toHaveBeenCalledWith('onboarding_pledged', { hasDate: true });
   });
 
@@ -233,10 +201,8 @@ describe('onboarding funnel screen', () => {
     expect(screenText(renderer)).not.toMatch(/birthday is (in|today|tomorrow)/);
     press(renderer, /^I won't forget$/);
     expect(screenText(renderer)).not.toContain('A card takes about two minutes');
-    press(renderer, /^See the plans$/);
-    expect(screenText(renderer)).not.toMatch(/birthday is (in|today|tomorrow)/);
 
-    await pressAsync(renderer, /^Start with my free card$/);
+    await pressAsync(renderer, /^Create your first card$/);
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(trackEvent).toHaveBeenCalledWith(
       'onboarding_completed',
@@ -244,68 +210,19 @@ describe('onboarding funnel screen', () => {
     );
   });
 
-  it('ends on an honest offer: real prices, a computed saving, no one-off wish, no pre-selection', () => {
-    const { renderer } = setup();
-    walkToOffer(renderer);
-    const text = screenText(renderer);
-    expect(text).toContain('Never be the one who forgot.');
-    expect(text).toContain("Mom's birthday is in 23 days.");
-    expect(text).toContain('₹999 a year');
-    expect(text).toContain('₹83.25 a month');
-    expect(text).toContain('Save 44%');
-    expect(text).toContain('₹149 a month');
-    expect(text).not.toContain('One wish');
-    expect(text).toContain('Your first card is free');
-    expect(text).toContain('renew automatically');
-    expect(text).toContain('Restore purchases');
-    expect(mockSubscription.purchase).not.toHaveBeenCalled();
-  });
-
-  it('buys exactly the plan that was tapped', async () => {
-    const { renderer } = setup();
-    walkToOffer(renderer);
-    await pressAsync(renderer, /^Yearly\./);
-    expect(mockSubscription.purchase).toHaveBeenCalledWith('yearly');
-    expect(trackEvent).toHaveBeenCalledWith('onboarding_plan_selected', { planId: 'yearly' });
-  });
-
-  it('finishes on the free card and hands the first card to the Create flow', async () => {
+  it('ends without anything to buy, and hands the first card to the Create flow', async () => {
     const { renderer, navigation, onComplete } = setup();
-    walkToOffer(renderer);
-    await pressAsync(renderer, /^Start with my free card$/);
+    walkToReady(renderer);
+    expect(screenText(renderer)).not.toMatch(/Occasio Pro|₹|a month|a year/);
+    await pressAsync(renderer, /^Create your first card$/);
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'MainTabs' }] });
     expect(takePendingOnboardingIntent()).toEqual({ audience: 'mom', occasion: 'birthday' });
     expect(trackEvent).toHaveBeenCalledWith('onboarding_completed', {
-      steps: 6,
-      plan: 'free',
+      steps: 5,
       hasIntent: true,
       hasDate: true,
     });
-  });
-
-  it('recognises an existing subscriber instead of selling again', async () => {
-    mockSubscription.isPaid = true;
-    const { renderer, onComplete } = setup();
-    walkToOffer(renderer);
-    const text = screenText(renderer);
-    expect(text).toContain('Occasio Pro is on');
-    expect(text).toContain('are included');
-    expect(text).not.toContain('₹999 a year');
-    await pressAsync(renderer, /^Create your first card$/);
-    expect(onComplete).toHaveBeenCalled();
-    expect(trackEvent).toHaveBeenCalledWith(
-      'onboarding_completed',
-      expect.objectContaining({ plan: 'pro' }),
-    );
-  });
-
-  it('still lets people continue free when plans cannot load', () => {
-    mockSubscription.plans = [];
-    const { renderer } = setup();
-    walkToOffer(renderer);
-    expect(screenText(renderer)).toContain('Plans appear here when you are online');
-    expect(pressable(renderer, /^Start with my free card$/).props.disabled).toBe(false);
   });
 
   it('keeps the mascot animation finite so the accessibility tree can refresh (it never loops forever)', () => {

@@ -219,11 +219,11 @@ describe('the save', () => {
   });
 
   it('answers at the plan limit instead of going quiet', async () => {
-    const hook = await mountHook({ currentCount: 1, tier: 'free' });
+    const hook = await mountHook({ currentCount: 5, tier: 'free' });
     await act(async () => {
       expect(await hook.current.save(draft, noArms)).toBeNull();
     });
-    expect(hook.current.error).toBe('Person limit reached on your plan. Upgrade to save more.');
+    expect(hook.current.error).toBe('Your Vault is full. Remove someone to add another.');
     expect(mockCreate).not.toHaveBeenCalled();
   });
 });
@@ -271,14 +271,14 @@ describe('the Add person screen', () => {
 
   it('keeps Save tappable at the plan limit and says what the limit is', async () => {
     mockSubscribe.mockImplementation((onChange: (people: VaultPerson[]) => void) => {
-      onChange([saved]);
+      onChange(Array.from({ length: 5 }, (_, i) => ({ ...saved, id: `${saved.id}-${i}` })));
       return () => undefined;
     });
     const tree = await render();
     const save = byLabel(tree.root, 'Save person');
     expect(save.props.disabled).toBeFalsy();
     await tap(save);
-    expect(textOf(tree.root)).toContain('Person limit reached on your plan. Upgrade to save more.');
+    expect(textOf(tree.root)).toContain('Your Vault is full. Remove someone to add another.');
   });
 
   // Auto-send and delivery on WhatsApp or by email need the Cloud Functions, which are not deployed yet.

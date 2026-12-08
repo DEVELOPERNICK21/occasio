@@ -154,7 +154,7 @@ describe('FreeCardSheet', () => {
     expect(text(renderer)).toContain('Your free card is waiting');
     expect(find(renderer, /Continue with Google/)).toHaveLength(1);
     expect(find(renderer, /Continue with Apple/)).toHaveLength(1);
-    expect(find(renderer, /See plans/)).toHaveLength(1);
+    expect(find(renderer, /See the price/)).toHaveLength(1);
   });
 
   it('leaves Apple out where it cannot be used', async () => {
@@ -204,7 +204,7 @@ describe('FreeCardSheet', () => {
 
   it('opens the plans from the sheet', async () => {
     const { renderer, props } = await render();
-    await act(async () => press(renderer, /See plans/).props.onPress());
+    await act(async () => press(renderer, /See the price/).props.onPress());
     await settle();
     expect(props.onSeePlans).toHaveBeenCalledTimes(1);
   });
@@ -213,7 +213,7 @@ describe('FreeCardSheet', () => {
     const { renderer } = await render({ reason: 'not_allowed' });
     expect(text(renderer)).toContain('Use a different email');
     expect(find(renderer, /Continue with Google/)).toHaveLength(0);
-    expect(find(renderer, /See plans/)).toHaveLength(1);
+    expect(find(renderer, /See the price/)).toHaveLength(1);
   });
 
   it('shows nothing while nothing is being asked', async () => {

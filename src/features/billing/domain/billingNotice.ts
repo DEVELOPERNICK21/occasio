@@ -219,7 +219,7 @@ export function plansUnavailableNotice(platform: StorePlatform): BillingNotice {
     code: 'STORE',
     tone: 'problem',
     title: 'We could not finish that',
-    message: `Check your connection and try again. Your cards and Vault are not affected. If a payment was already started, Occasio Pro switches on by itself once ${storeName(platform)} confirms it.`,
+    message: `Check your connection and try again. Your cards and Vault are not affected. If a payment was already started, what you bought arrives by itself once ${storeName(platform)} confirms it.`,
     action: null,
   };
 }

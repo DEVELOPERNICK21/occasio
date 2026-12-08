@@ -45,12 +45,12 @@ export function WishBalanceCard({ balance, onPress, onGetMore }: Props) {
       {empty && onGetMore ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="See plans"
+          accessibilityLabel="Buy one wish"
           onPress={onGetMore}
           hitSlop={8}
           style={styles.more}
         >
-          <Text style={styles.moreText}>See plans</Text>
+          <Text style={styles.moreText}>Buy one wish</Text>
         </Pressable>
       ) : null}
     </View>

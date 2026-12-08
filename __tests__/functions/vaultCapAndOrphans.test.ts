@@ -41,29 +41,29 @@ function vaultDb(options: {
 
 describe('Vault person limit', () => {
   it('matches the app caps', () => {
-    expect(personCapForTier('free')).toBe(1);
+    expect(personCapForTier('free')).toBe(5);
     expect(personCapForTier('personal')).toBe(5);
     expect(personCapForTier('family')).toBe(15);
-    expect(personCapForTier(undefined)).toBe(1);
+    expect(personCapForTier(undefined)).toBe(5);
   });
 
   it('removes the newest extras for a free account', async () => {
     const deleted: string[] = [];
     const removed = await enforceVaultCap(
-      vaultDb({ tier: 'free', people: 3, deleted }),
+      vaultDb({ tier: 'free', people: 7, deleted }),
       'u1',
       async () => 'free',
     );
     expect(removed).toBe(2);
-    expect(deleted.sort()).toEqual(['p1', 'p2']);
+    expect(deleted.sort()).toEqual(['p5', 'p6']);
   });
 
   it('keeps everyone when RevenueCat says the account is paid', async () => {
     const deleted: string[] = [];
     const removed = await enforceVaultCap(
-      vaultDb({ tier: 'free', people: 3, deleted }),
+      vaultDb({ tier: 'free', people: 7, deleted }),
       'u1',
-      async () => 'personal',
+      async () => 'family',
     );
     expect(removed).toBe(0);
     expect(deleted).toEqual([]);
@@ -72,7 +72,7 @@ describe('Vault person limit', () => {
   it('removes nothing when the plan cannot be checked', async () => {
     const deleted: string[] = [];
     const removed = await enforceVaultCap(
-      vaultDb({ tier: 'free', people: 4, deleted }),
+      vaultDb({ tier: 'free', people: 7, deleted }),
       'u1',
       async () => null,
     );

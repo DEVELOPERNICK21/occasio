@@ -58,7 +58,7 @@ export function AccountSubscriptionCard({
   return (
     <View style={styles.card}>
       <View style={[styles.cardHeader, styles.cardHeaderSpread]}>
-        <Text style={styles.cardTitle}>{balance ? 'Your plan and wishes' : 'Subscription'}</Text>
+        <Text style={styles.cardTitle}>Your plan and wishes</Text>
         <View style={styles.iconBadge}>
           <Text style={styles.iconBadgeText}>🏷</Text>
         </View>
@@ -90,15 +90,16 @@ export function AccountSubscriptionCard({
         </View>
       )}
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={onManagePlan}
-        style={({ pressed }) => [styles.manageButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.manageLabel}>
-          {tier === 'free' ? 'See Occasio Pro' : 'Cancel or manage subscription'}
-        </Text>
-      </Pressable>
+      {/* Only someone who still has a subscription has anything to manage: none is sold now. */}
+      {tier === 'free' ? null : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onManagePlan}
+          style={({ pressed }) => [styles.manageButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.manageLabel}>Cancel or manage subscription</Text>
+        </Pressable>
+      )}
       {onRestorePurchases ? (
         <Pressable
           accessibilityRole="button"

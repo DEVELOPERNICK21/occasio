@@ -1,6 +1,9 @@
+import { StyleSheet, View } from 'react-native';
 import { CreditCard, Gift } from '../../../../shared/ui/icons/lucide';
 import { ActionSheet, type SheetAction } from '../../../../shared/ui/ActionSheet';
 import { PipFriend } from '../../../../shared/ui/PipFriend';
+import { PriceTag } from '../../../../shared/ui/PriceTag';
+import { spacing } from '../../../../shared/theme/tokens';
 import type { InvitePassCopy } from '../../domain/invitePass';
 
 type Props = {
@@ -29,7 +32,12 @@ export function InvitePassSheet({ copy, onBuy, onUseFree, onClose }: Props) {
       visible={copy !== null}
       title={copy?.title ?? ''}
       message={copy?.message}
-      header={<PipFriend spot="invitePass" variant="inline" size={72} />}
+      header={
+        <View style={styles.header}>
+          <PipFriend spot="invitePass" variant="inline" size={72} />
+          {copy?.price ? <PriceTag price={copy.price} deal={copy.deal} /> : null}
+        </View>
+      }
       actions={actions}
       cancelLabel="Not now"
       onClose={(why) => {
@@ -38,3 +46,10 @@ export function InvitePassSheet({ copy, onBuy, onUseFree, onClose }: Props) {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  header: {
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+});

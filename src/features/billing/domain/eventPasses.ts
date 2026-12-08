@@ -1,7 +1,7 @@
 /**
- * Invitations are sold once per event, by size. A bigger pass also pays for a smaller event. The
- * server spends them (`docs-site/src/lib/cardAllowance.ts`, the same tiers and product ids); the app
- * only shows the price, sells the pass and reads back what is left.
+ * Invitations are sold once per event. A wedding is bought as a kit of links; every other event costs
+ * the same, under two store products. The server spends them (`docs-site/src/lib/cardAllowance.ts`,
+ * the same rules and product ids); the app only shows the price, sells the pass and reads what is left.
  */
 export const EVENT_TIERS = ['gathering', 'ceremony', 'wedding'] as const;
 export type EventTier = (typeof EVENT_TIERS)[number];
@@ -19,7 +19,17 @@ export const EVENT_PASS_PRODUCT_IDS: Record<EventTier, string> = {
 export const EVENT_PASS_LABEL: Record<EventTier, string> = {
   gathering: 'invitation',
   ceremony: 'invitation',
-  wedding: 'wedding invitation',
+  wedding: 'wedding kit',
+};
+
+/** Links in one wedding purchase: save the date, the invitation and three more. */
+export const WEDDING_KIT_LINKS = 5;
+
+/** Which passes pay for an event, in the order they are spent. A wedding takes a wedding link only. */
+const PASSES_FOR: Record<EventTier, readonly EventTier[]> = {
+  gathering: ['gathering', 'ceremony', 'wedding'],
+  ceremony: ['ceremony', 'gathering', 'wedding'],
+  wedding: ['wedding'],
 };
 
 /** A wedding is the biggest event; an engagement or anniversary next; every other gathering is the smallest. */
@@ -29,23 +39,21 @@ export function eventTierFor(occasion: string): EventTier {
   return 'gathering';
 }
 
-/** Event passes bought, from the store's one-time transactions. */
+/** Invitation links bought, from the store's one-time transactions. */
 export function countEventPasses(productIdentifiers: readonly string[]): EventPassCounts {
   const counts = { ...NO_EVENT_PASSES };
   for (const tier of EVENT_TIERS) {
     counts[tier] = productIdentifiers.filter((id) => id === EVENT_PASS_PRODUCT_IDS[tier]).length;
   }
+  counts.wedding *= WEDDING_KIT_LINKS;
   return counts;
 }
 
-/** The pass that pays for an event of this size: its own first, else the smallest bigger one left. */
+/** The pass that pays for this event: its own first, else one at the same price, else a wedding link. */
 export function eventPassToSpend(
   tier: EventTier,
   purchased: EventPassCounts,
   used: EventPassCounts,
 ): EventTier | null {
-  for (const candidate of EVENT_TIERS.slice(EVENT_TIERS.indexOf(tier))) {
-    if (purchased[candidate] - used[candidate] > 0) return candidate;
-  }
-  return null;
+  return PASSES_FOR[tier].find((candidate) => purchased[candidate] - used[candidate] > 0) ?? null;
 }

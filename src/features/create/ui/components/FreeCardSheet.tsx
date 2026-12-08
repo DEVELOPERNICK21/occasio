@@ -75,7 +75,7 @@ export function FreeCardSheet({
 
   const plans: SheetAction = {
     id: 'plans',
-    label: 'See plans',
+    label: 'See the price',
     description: 'Pay for a card instead',
     icon: CreditCard,
     onPress: onSeePlans,

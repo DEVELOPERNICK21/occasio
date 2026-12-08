@@ -12,7 +12,6 @@ import { colors, spacing, typography } from '../../../../shared/theme/tokens';
 import { AUDIENCE_OPTIONS } from '../../../create/domain/audienceOccasion';
 import { setPendingOnboardingIntent } from '../../application/onboardingHandoff';
 import { useOnboardingFlow } from '../../application/useOnboardingFlow';
-import { useOnboardingPlans } from '../../application/useOnboardingPlans';
 import {
   continueLabel,
   intentFrom,
@@ -25,7 +24,6 @@ import { AudienceChoiceTile } from '../components/AudienceChoiceTile';
 import { DateStep } from '../components/DateStep';
 import { DreamStep } from '../components/DreamStep';
 import { FearStep } from '../components/FearStep';
-import { OfferStep } from '../components/OfferStep';
 import { OnboardingHeader } from '../components/OnboardingHeader';
 import { OnboardingTrustStrip } from '../components/OnboardingTrustStrip';
 import { PipSays } from '../components/PipSays';
@@ -40,7 +38,6 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'> & {
 export function OnboardingScreen({ navigation, onComplete }: Props) {
   const insets = useSafeAreaInsets();
   const flow = useOnboardingFlow();
-  const plan = useOnboardingPlans(flow.step === 'offer');
   const [finishing, setFinishing] = useState(false);
 
   const finish = useCallback(
@@ -54,7 +51,6 @@ export function OnboardingScreen({ navigation, onComplete }: Props) {
       if (outcome === 'completed') {
         trackEvent(AnalyticsEvents.onboardingCompleted, {
           steps: ONBOARDING_STEPS.length,
-          plan: plan.isPaid ? 'pro' : 'free',
           hasIntent: intent !== null,
           hasDate: flow.daysUntil !== null,
         });
@@ -71,7 +67,7 @@ export function OnboardingScreen({ navigation, onComplete }: Props) {
         setFinishing(false);
       }
     },
-    [finishing, flow.answers, flow.daysUntil, flow.index, flow.step, navigation, onComplete, plan.isPaid],
+    [finishing, flow.answers, flow.daysUntil, flow.index, flow.step, navigation, onComplete],
   );
 
   const goBack = useCallback(() => {
@@ -127,7 +123,7 @@ export function OnboardingScreen({ navigation, onComplete }: Props) {
           {says ? (
             <PipSays
               line={says}
-              mood={flow.step === 'offer' ? 'joy' : flow.step === 'ready' ? 'wink' : 'hopeful'}
+              mood={flow.step === 'ready' ? 'wink' : 'hopeful'}
             />
           ) : null}
 
@@ -191,29 +187,12 @@ export function OnboardingScreen({ navigation, onComplete }: Props) {
           ) : null}
 
           {flow.step === 'ready' ? <ReadyStep daysUntil={flow.daysUntil} /> : null}
-
-          {flow.step === 'offer' ? (
-            <OfferStep
-              audience={flow.answers.audience}
-              occasion={flow.answers.occasion}
-              daysUntil={flow.daysUntil}
-              plans={plan.plans}
-              canBuy={plan.canBuy}
-              isLoading={plan.isLoading}
-              isPaid={plan.isPaid}
-              isPurchasing={plan.isPurchasing}
-              notice={plan.notice}
-              onBuy={(selected) => void plan.buy(selected)}
-              onRestore={() => void plan.restore()}
-            />
-          ) : null}
         </Animated.View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
         <Button
-          label={continueLabel(flow.step, plan.isPaid)}
-          variant={flow.isLast && !plan.isPaid ? 'secondary' : 'primary'}
+          label={continueLabel(flow.step)}
           disabled={!flow.canContinue || finishing}
           loading={finishing}
           onPress={onPrimary}

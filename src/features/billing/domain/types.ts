@@ -8,6 +8,8 @@ export type BillingPlan = {
   periodLabel: string;
   /** Numeric price in the store currency, for savings maths. */
   priceAmount?: number;
+  /** The store currency, such as "INR". */
+  currency?: string;
   /** Store-formatted per-month price (yearly plans), e.g. "₹83.25". */
   perMonthLabel?: string;
 };

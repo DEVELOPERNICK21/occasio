@@ -40,7 +40,7 @@ export function subscriptionStatusCopy(tier: SubscriptionTier): string {
     case 'family':
       return 'You have Family — Vault for up to 15 people.';
     default:
-      return 'Free tier: your first card is free, and 1 Vault person. Upgrade to Occasio Pro for more.';
+      return 'Your first card is free and your Vault keeps 5 people. After that you pay once for each card or invitation.';
   }
 }
 

@@ -17,6 +17,7 @@ import { Text } from '../../../../shared/ui/Text';
 import { colors, spacing, typography } from '../../../../shared/theme/tokens';
 import type { VaultStackParamList } from '../../../../shared/navigation/types';
 import { useSubscription } from '../../../billing/application/useSubscription';
+import { personCapForTier } from '../../domain/tierLimits';
 import { useVaultPeople } from '../../application/useVaultPeople';
 import { useSavePerson } from '../../application/useSavePerson';
 import { AUTO_SEND_LIVE, AUTO_SEND_SOON_NOTE, DELIVERY_SOON_NOTE } from '../../domain/autoSendStatus';
@@ -173,7 +174,7 @@ export function AddPersonScreen({ navigation, route }: Props) {
 
         {personCapReached ? (
           <Text style={styles.warn}>
-            Free plan includes 1 saved person. Upgrade to save more.
+            Your Vault has room for {personCapForTier(tier)} people, and it is full.
           </Text>
         ) : null}
 

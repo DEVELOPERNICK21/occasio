@@ -80,7 +80,7 @@ describe('InvitePassSheet', () => {
 
   async function render(freeLeft: boolean) {
     const props = {
-      copy: invitePassCopy({ invitation: wedding, price: '₹499', freeLeft, today }),
+      copy: invitePassCopy({ invitation: wedding, price: { label: '₹499' }, freeLeft, today }),
       onBuy: jest.fn(),
       onUseFree: jest.fn(),
       onClose: jest.fn(),

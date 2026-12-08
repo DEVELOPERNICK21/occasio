@@ -186,7 +186,7 @@ export function emptyGuidance(balance: WishBalance): string {
     const opens = balance.pro.nextSlotAt ? `Your next one opens on ${formatDay(balance.pro.nextSlotAt)}, or buy` : 'Buy';
     return `All ${balance.pro.limit} Pro cards for the year are used. ${opens} an extra wish.`;
   }
-  return 'Your free card is used. Buy one wish, or choose Occasio Pro for 24 cards a year.';
+  return 'Your free card is used. Buy one wish to send another.';
 }
 
 /** The second line under the headline: the sources, or what to do about having none. */
@@ -241,7 +241,7 @@ export function balanceRows(balance: WishBalance): BalanceRow[] {
       progress: balance.pro.limit > 0 ? balance.pro.left / balance.pro.limit : 0,
     });
   } else {
-    rows.push({ label: 'Plan', value: 'Free', note: 'Occasio Pro adds 24 cards a year.' });
+    rows.push({ label: 'Plan', value: 'Free', note: 'You pay once, only when you make a card.' });
   }
 
   rows.push({

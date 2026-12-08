@@ -121,10 +121,10 @@ describe('asking for a sale', () => {
 
   it('says it for one person without "each", and for several with who they are', () => {
     expect(wishesUsedBody(['Priya Sharma'])).toBe(
-      'Priya is in your Vault and your wishes are used. One wish is enough for Priya, or Occasio Pro for 24 cards a year.',
+      'Priya is in your Vault and your wishes are used. One wish is enough for Priya.',
     );
     expect(wishesUsedBody(['Mom', 'Priya Sharma', 'Dad', 'Sam'])).toBe(
-      'Mom, Priya and 2 more are in your Vault and your wishes are used. One wish for each, or Occasio Pro for 24 cards a year.',
+      'Mom, Priya and 2 more are in your Vault and your wishes are used. One wish for each.',
     );
   });
 
@@ -132,8 +132,8 @@ describe('asking for a sale', () => {
     const prompt = choosePlanPrompt(base)!;
     expect(prompt.key).toBe('plan:diwali:2026');
     expect(prompt.title).toBe('Diwali is in 2 days');
-    expect(prompt.body).toBe('Mom and Priya are in your Vault and your wishes are used. One wish for each, or Occasio Pro for 24 cards a year.');
-    expect(prompt.actionLabel).toBe('See plans');
+    expect(prompt.body).toBe('Mom and Priya are in your Vault and your wishes are used. One wish for each.');
+    expect(prompt.actionLabel).toBe('Buy one wish');
     for (const text of [prompt.title, prompt.body, prompt.actionLabel]) {
       expect(text).not.toContain('!');
       expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
@@ -162,7 +162,7 @@ describe('asking for a sale', () => {
     const soon = choosePlanPrompt({ ...base, opportunities: none, birthdays: [{ id: 'x', name: 'Sam Rao', daysUntil: 3 }] })!;
     expect(soon.key).toBe('plan:birthday:x:2026');
     expect(soon.title).toBe("Sam's birthday is in 3 days");
-    expect(soon.body).toBe('Your wishes are used. One wish is enough for Sam, or Occasio Pro for 24 cards a year.');
+    expect(soon.body).toBe('Your wishes are used. One wish is enough for Sam.');
     expect(choosePlanPrompt({ ...base, opportunities: none, birthdays: [{ id: 'x', name: 'Sam', daysUntil: 9 }] })).toBeNull();
     expect(choosePlanPrompt({ ...base, opportunities: none, birthdays: [{ id: 'x', name: 'Sam', daysUntil: 0 }] })!.title).toBe("Sam's birthday is today");
   });

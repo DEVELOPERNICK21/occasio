@@ -66,7 +66,7 @@ export function useSavePerson(options: Options) {
       if (!canAddPerson(currentCount, tier)) {
         setState({
           isSaving: false,
-          error: 'Person limit reached on your plan. Upgrade to save more.',
+          error: 'Your Vault is full. Remove someone to add another.',
         });
         return null;
       }

@@ -219,7 +219,7 @@ describe('WishBalanceCard', () => {
     const json = JSON.stringify(renderer.toJSON());
     expect(json).toContain('2 wishes ready');
     expect(json).toContain('2 extra wishes');
-    expect(json).not.toContain('See plans');
+    expect(json).not.toContain('Buy one wish');
   });
 
   it('opens the profile when tapped', async () => {
@@ -240,7 +240,7 @@ describe('WishBalanceCard', () => {
     const json = JSON.stringify(renderer.toJSON());
     expect(json).toContain('No wishes left');
     expect(json).toContain('Your free card is used.');
-    const more = renderer.root.findAll((n) => n.props.accessibilityLabel === 'See plans')[0]!;
+    const more = renderer.root.findAll((n) => n.props.accessibilityLabel === 'Buy one wish')[0]!;
     await act(async () => {
       more.props.onPress();
     });

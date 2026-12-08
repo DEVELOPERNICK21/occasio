@@ -23,8 +23,9 @@ import {
 } from '../../domain/experienceMode';
 import { INVITATION_TEMPLATE } from '../../domain/invitation';
 import { invitationTier, invitePassCopy, type InvitePassCopy } from '../../domain/invitePass';
-import { freeQuotaNotice, PRO_YEARLY_CARD_LIMIT } from '../../domain/quota';
-import { PACKAGE_SINGLE_WISH } from '../../../billing/domain/entitlements';
+import { freeQuotaNotice } from '../../domain/quota';
+import { useWishOffer } from '../../application/useWishOffer';
+import { WishOfferSheet } from '../components/WishOfferSheet';
 import { CardPreviewStage } from '../components/CardPreviewStage';
 import { InvitationSummary } from '../components/InvitationSummary';
 import { InviteProgress } from '../components/InviteProgress';
@@ -53,7 +54,6 @@ export function PreviewScreen({ navigation }: Props) {
     useAuth();
   const { getById } = useTemplateCatalog();
   const {
-    open: openPaywall,
     isConfigured,
     tier,
     plans,
@@ -61,8 +61,10 @@ export function PreviewScreen({ navigation }: Props) {
     resolveExtraWish,
     hasEventPass,
     eventPassPrice,
+    weddingLinksLeft,
     buyEventPass,
   } = usePaywall();
+  const wishOffer = useWishOffer({ plans, tier, purchase });
   const billingNotice = useBillingNotice();
   // The server's count of free cards, not local History rows, which can lag or fail to sync.
   const { used: freeCardsUsed, refresh: resolveFreeCardsUsed } = useFreeCardsUsed(
@@ -93,6 +95,20 @@ export function PreviewScreen({ navigation }: Props) {
         freeQuotaNotice(cardsCreated, tier, user ? user.viaGoogleOrApple === true : true);
   /** The pay-once-or-free-card ask for an invitation; null while it is not showing. */
   const [passAsk, setPassAsk] = useState<InvitePassCopy | null>(null);
+  /** Unused wedding kit links, said before a new invitation spends one. */
+  const [kitLinks, setKitLinks] = useState(0);
+  const newInvitation = invitation !== null && !isEditing;
+
+  useEffect(() => {
+    if (!newInvitation || !weddingLinksLeft) return undefined;
+    let current = true;
+    void weddingLinksLeft().then((left) => {
+      if (current) setKitLinks(left);
+    });
+    return () => {
+      current = false;
+    };
+  }, [newInvitation, weddingLinksLeft]);
 
   useEffect(() => {
     trackEvent(AnalyticsEvents.previewOpened, {
@@ -125,57 +141,9 @@ export function PreviewScreen({ navigation }: Props) {
       });
     };
 
-    // A Pro member out of yearly cards already owns Pro; selling it again is a dead end.
-    if (tier !== 'free') {
-      const wish = plans.find((p) => p.id.toLowerCase().includes(PACKAGE_SINGLE_WISH));
-      if (!wish) {
-        Alert.alert(
-          'No cards left this year',
-          `Your plan includes ${PRO_YEARLY_CARD_LIMIT} cards a year, and they are used. One more wish is not available right now — try again soon.`,
-          [{ text: 'OK', onPress: reset }],
-          { cancelable: true, onDismiss: reset },
-        );
-        return;
-      }
-      Alert.alert(
-        'No cards left this year',
-        `Your plan includes ${PRO_YEARLY_CARD_LIMIT} cards a year, and they are used. Buy one more wish for ${wish.priceLabel}?`,
-        [
-          { text: 'Not now', style: 'cancel', onPress: reset },
-          {
-            text: 'Buy one wish',
-            onPress: () => {
-              reset();
-              void purchase(wish.id).then((bought) => {
-                if (bought) openShare();
-              });
-            },
-          },
-        ],
-        { cancelable: true, onDismiss: reset },
-      );
-      return;
-    }
-
-    void openPaywall().then((result) => {
-      reset();
-      if (result === 'purchased' || result === 'restored') {
-        openShare();
-      }
-    });
-  }, [
-    paywallRequired,
-    isEditing,
-    isConfigured,
-    openPaywall,
-    tier,
-    plans,
-    purchase,
-    reset,
-    generate,
-    draft,
-    navigation,
-  ]);
+    reset();
+    wishOffer.ask('preview', openShare);
+  }, [paywallRequired, isEditing, isConfigured, wishOffer, reset, generate, draft, navigation]);
 
   useEffect(() => {
     if (!eventPassRequired || isEditing) return;
@@ -213,12 +181,13 @@ export function PreviewScreen({ navigation }: Props) {
     void createLink();
   };
 
-  const showPlans = async () => {
+  /** From the free card sheet, when this account cannot use its free card. */
+  const showOffer = () => {
     if (!isConfigured) {
       alertPlansUnavailable();
       return;
     }
-    await openPaywall();
+    wishOffer.ask('preview', () => void finishLink(), true);
   };
 
   /** Asks to pay once for the event, offering the free card too while it is there. */
@@ -232,7 +201,7 @@ export function PreviewScreen({ navigation }: Props) {
 
   const createLink = async () => {
     if (paywallRequired && !isEditing) {
-      await showPlans();
+      wishOffer.ask('preview', () => void finishLink());
       return;
     }
     // A new invitation: a pass already bought for it is used without asking; otherwise ask once.
@@ -342,6 +311,11 @@ export function PreviewScreen({ navigation }: Props) {
             : 'Your link will be private and unlisted — only people you share it with can open it.'}
       </Text>
       {quotaNotice ? <Text style={styles.hint}>{quotaNotice}</Text> : null}
+      {kitLinks > 0 ? (
+        <Text style={styles.hint}>
+          Your wedding kit has {kitLinks} {kitLinks === 1 ? 'link' : 'links'} left.
+        </Text>
+      ) : null}
       <CreateProblemSheet message={error} onRetry={() => void createLink()} onClose={reset} />
       <FreeCardSheet
         reason={freeCardBlocked}
@@ -350,8 +324,9 @@ export function PreviewScreen({ navigation }: Props) {
         signInApple={signInApple}
         onSeePlans={() => {
           reset();
-          // An invitation is bought for its event, not with the plans.
-          void (invitation ? askForPass(false) : showPlans());
+          // An invitation is bought for its event, not as a single card.
+          if (invitation) void askForPass(false);
+          else showOffer();
         }}
         onSignedIn={() => {
           reset();
@@ -360,6 +335,7 @@ export function PreviewScreen({ navigation }: Props) {
         }}
         onClose={reset}
       />
+      <WishOfferSheet copy={wishOffer.copy} onBuy={wishOffer.buy} onClose={wishOffer.close} />
       <InvitePassSheet
         copy={passAsk}
         onBuy={buyPass}

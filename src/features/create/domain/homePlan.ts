@@ -1,4 +1,3 @@
-import { PRO_YEARLY_CARD_LIMIT } from '../../billing/domain/wishBalance';
 import { dayTitle, namesLine, type CoachState, type Opportunity } from './festivalCoach';
 
 /**
@@ -131,24 +130,22 @@ function allowed(key: string, state: CoachState, now: Date): boolean {
 
 const first = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
-/** What a plan is, in the same breath as what the free path is. Home and the share screen say it the same way. */
+/** What is needed and no more. Home and the share screen say it the same way. */
 export function wishesUsedBody(names: readonly string[]): string {
-  const pro = `Occasio Pro for ${PRO_YEARLY_CARD_LIMIT} cards a year`;
   if (names.length === 1) {
     const one = first(names[0]!);
-    return `${one} is in your Vault and your wishes are used. One wish is enough for ${one}, or ${pro}.`;
+    return `${one} is in your Vault and your wishes are used. One wish is enough for ${one}.`;
   }
-  return `${namesLine(names)} are in your Vault and your wishes are used. One wish for each, or ${pro}.`;
+  return `${namesLine(names)} are in your Vault and your wishes are used. One wish for each.`;
 }
 
 /**
- * A plan, offered at a moment of real need and not otherwise: the person is signed in, is not on Pro, has no wish
+ * A wish, offered at a moment of real need and not otherwise: the person is signed in, is not on Pro, has no wish
  * left, and there is something they would obviously spend one on. The words say what is on offer and nothing more.
  */
 export function choosePlanPrompt(input: PromptInput): PlanPrompt | null {
   const { isPro, signedIn, wishesReady, opportunities, birthdays, state, now } = input;
   if (isPro || !signedIn || wishesReady !== 0) return null;
-  const pro = `Occasio Pro for ${PRO_YEARLY_CARD_LIMIT} cards a year`;
 
   const festival = opportunities.find(
     (o) =>
@@ -165,7 +162,7 @@ export function choosePlanPrompt(input: PromptInput): PlanPrompt | null {
       holidayId: festival.holiday.id,
       title: dayTitle(festival.holiday.label, festival.daysUntil),
       body: wishesUsedBody(festival.suggested.map((s) => s.person.name)),
-      actionLabel: 'See plans',
+      actionLabel: 'Buy one wish',
     };
   }
 
@@ -180,8 +177,8 @@ export function choosePlanPrompt(input: PromptInput): PlanPrompt | null {
       kind: 'birthday',
       holidayId: null,
       title: `${name}'s birthday is ${when}`,
-      body: `Your wishes are used. One wish is enough for ${name}, or ${pro}.`,
-      actionLabel: 'See plans',
+      body: `Your wishes are used. One wish is enough for ${name}.`,
+      actionLabel: 'Buy one wish',
     };
   }
   return null;

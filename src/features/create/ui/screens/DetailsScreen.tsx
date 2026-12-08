@@ -22,7 +22,7 @@ import { Screen } from '../../../../shared/ui/Screen';
 import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { CreateNudge, CreateProgress } from '../components/CreateProgress';
-import { MAX_REASONS, REASON_MAX_CHARS } from '../../domain/creationRules';
+import { MAX_REASONS, nameHint, REASON_MAX_CHARS } from '../../domain/creationRules';
 import { messageStarters } from '../../domain/messageStarters';
 
 type Props = NativeStackScreenProps<CreateStackParamList, 'Details'>;
@@ -83,20 +83,15 @@ export function DetailsScreen({ navigation }: Props) {
     >
       <CreateNudge stage="details" />
       <View style={styles.form}>
-        <Field
-          label="To"
-          hint={
-            isEditing
-              ? 'A link is for one person — spelling fixes only'
-              : undefined
-          }
-        >
+        <Field label="To" hint={nameHint(isEditing)}>
           <TextInput
             placeholder="Recipient name"
             placeholderTextColor={colors.muted}
+            accessibilityLabel="Recipient name"
             value={draft.recipientName}
             onChangeText={setRecipientName}
-            style={styles.input}
+            editable={!isEditing}
+            style={[styles.input, isEditing && styles.inputLocked]}
             autoCapitalize="words"
           />
         </Field>
@@ -307,6 +302,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     fontSize: typography.sizeMd,
     color: colors.ink,
+  },
+  inputLocked: {
+    backgroundColor: colors.sidebar,
+    color: colors.muted,
   },
   textArea: {
     minHeight: 132,

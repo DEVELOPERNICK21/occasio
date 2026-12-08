@@ -19,6 +19,7 @@ import {
 } from '../domain/billingNotice';
 import { PACKAGE_SINGLE_WISH } from '../domain/entitlements';
 import { eventPassToSpend, type EventTier } from '../domain/eventPasses';
+import type { StorePrice } from '../domain/launchPrice';
 import type { SubscriptionTier } from '../domain/types';
 import {
   addCustomerInfoListener,
@@ -75,8 +76,10 @@ type BillingContextValue = {
   resolveExtraWish: () => Promise<ExtraWishAccess>;
   /** Fresh check: has this person bought a pass, not yet spent, that pays for an event of this size? */
   hasEventPass: (tier: EventTier) => Promise<boolean>;
-  /** The store's price for a pass of this size ("₹499"), or null when it is not on sale. */
-  eventPassPrice: (tier: EventTier) => Promise<string | null>;
+  /** The store's price for a pass of this size, or null when it is not on sale. */
+  eventPassPrice: (tier: EventTier) => Promise<StorePrice | null>;
+  /** Links still unused from wedding kits, so the person is told before one is spent. */
+  weddingLinksLeft: () => Promise<number>;
   /** Buys one pass. True once it is paid for; otherwise `notice` says why not (nothing when cancelled). */
   buyEventPass: (tier: EventTier) => Promise<boolean>;
 };
@@ -350,6 +353,18 @@ export function BillingProvider({ children }: { children: ReactNode }) {
 
   const eventPassPrice = useCallback((size: EventTier) => fetchEventPassPrice(size), []);
 
+  const weddingLinksLeft = useCallback(async (): Promise<number> => {
+    if (!canUseRevenueCat() || !userId) {
+      return 0;
+    }
+    try {
+      const [purchased, used] = await Promise.all([fetchPurchasedEventPasses(), readEventPassesUsed(userId)]);
+      return Math.max(0, purchased.wedding - used.wedding);
+    } catch {
+      return 0;
+    }
+  }, [userId]);
+
   const buyEventPass = useCallback(async (size: EventTier): Promise<boolean> => {
     const planId = `event_${size}`;
     setIsPurchasing(true);
@@ -396,6 +411,7 @@ export function BillingProvider({ children }: { children: ReactNode }) {
       resolveExtraWish,
       hasEventPass,
       eventPassPrice,
+      weddingLinksLeft,
       buyEventPass,
     }),
     [
@@ -417,6 +433,7 @@ export function BillingProvider({ children }: { children: ReactNode }) {
       resolveExtraWish,
       hasEventPass,
       eventPassPrice,
+      weddingLinksLeft,
       buyEventPass,
     ],
   );
