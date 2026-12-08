@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     lineHeight: typography.sizeMd * 1.45,
     color: colors.inkSoft,
   },
-  // Two tiles a row: widths are 48%, so the row gap is vertical only (a horizontal gap would push the second tile onto the next row).
+  // Tiles set their own percentage width, so the row gap is vertical only (a horizontal gap would wrap the last tile of a row).
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md, justifyContent: 'space-between' },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
   cta: { width: '100%' },

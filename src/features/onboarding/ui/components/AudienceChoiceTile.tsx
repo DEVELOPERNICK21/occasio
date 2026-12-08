@@ -6,10 +6,12 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Text } from '../../../../shared/ui/Text';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
-import { audienceIcon, audienceTone } from '../../../../shared/ui/audienceStyle';
+import { audienceArt } from '../../../../shared/ui/art/audienceArt';
+import { AudiencePicture } from '../../../../shared/ui/AudiencePicture';
+import { audienceTone } from '../../../../shared/ui/audienceStyle';
 import type { Audience } from '../../../create/domain/templateSchema';
 
 const SPRING = { damping: 18, stiffness: 420, mass: 0.6 };
@@ -25,12 +27,17 @@ type Props = {
   onPress: () => void;
 };
 
-/** A selectable twin of the Create-home audience card: same colours and icons, with a chosen state. */
+/**
+ * A selectable twin of the Create-home audience card: same picture and colours, with a chosen state.
+ * Smaller and without the cue on screen, so all six fit on the first run without scrolling.
+ */
 export function AudienceChoiceTile({ audience, label, cue, index, selected, onPress }: Props) {
   const tone = audienceTone(audience);
-  const Icon = audienceIcon(audience);
+  const { backdrop } = audienceArt(audience);
   const scale = useSharedValue(1);
   const check = useSharedValue(selected ? 1 : 0);
+  const [held, setHeld] = useState(false);
+  const [burst, setBurst] = useState(0);
 
   useEffect(() => {
     check.value = withSpring(selected ? 1 : 0, SPRING);
@@ -56,34 +63,37 @@ export function AudienceChoiceTile({ audience, label, cue, index, selected, onPr
       style={styles.slot}
     >
       <Pressable
+        style={styles.fill}
         accessibilityRole="radio"
         accessibilityState={{ selected }}
         accessibilityLabel={`${label}. ${cue}`}
-        onPress={onPress}
+        onPress={() => {
+          setBurst((count) => count + 1);
+          onPress();
+        }}
         onPressIn={() => {
           scale.value = withSpring(0.96, SPRING);
+          setHeld(true);
         }}
         onPressOut={() => {
           scale.value = withSpring(selected ? 1.03 : 1, SPRING);
+          setHeld(false);
         }}
       >
         <Animated.View
           style={[
             styles.card,
-            { backgroundColor: tone.soft, borderColor: selected ? tone.tile : IDLE_BORDER },
+            { backgroundColor: backdrop, borderColor: selected ? tone.tile : IDLE_BORDER },
             selected && styles.cardSelected,
             cardStyle,
           ]}
         >
-          <View style={[styles.icon, { backgroundColor: tone.tile }]}>
-            <Icon size={20} color={tone.iconColor} strokeWidth={2.2} absoluteStrokeWidth />
+          <AudiencePicture audience={audience} index={index} leaning={held || selected} burst={burst} />
+          <View style={styles.body}>
+            <Text style={styles.label} numberOfLines={2}>
+              {label}
+            </Text>
           </View>
-          <Text style={styles.label} numberOfLines={1}>
-            {label}
-          </Text>
-          <Text style={styles.cue} numberOfLines={2}>
-            {cue}
-          </Text>
           <Animated.View style={[styles.badge, { backgroundColor: tone.tile }, checkStyle]}>
             <Check size={13} color={tone.iconColor} strokeWidth={3} />
           </Animated.View>
@@ -94,42 +104,39 @@ export function AudienceChoiceTile({ audience, label, cue, index, selected, onPr
 }
 
 const styles = StyleSheet.create({
-  slot: { width: '48%' },
+  // Three a row.
+  slot: { width: '31.5%' },
+  // The row stretches its tiles to the tallest, so a name that wraps does not leave the row uneven.
+  fill: { flexGrow: 1 },
   card: {
-    minHeight: 112,
+    flexGrow: 1,
     borderWidth: 1.5,
     borderRadius: radius.lg,
-    padding: spacing.sm + 2,
-    gap: 3,
+    overflow: 'hidden',
   },
   cardSelected: { borderWidth: 2.5 },
-  icon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
+  body: {
+    paddingHorizontal: spacing.xs,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
   },
   label: {
-    fontSize: typography.sizeMd,
-    lineHeight: typography.sizeMd * 1.25,
+    fontSize: typography.sizeSm,
+    lineHeight: typography.sizeSm * 1.25,
     fontWeight: typography.weightSemibold,
     color: colors.ink,
+    textAlign: 'center',
   },
-  cue: {
-    fontSize: typography.sizeXs,
-    lineHeight: typography.sizeXs * 1.35,
-    fontWeight: typography.weightMedium,
-    color: colors.inkSoft,
-  },
+  // Ringed in white so it still reads on top of the picture.
   badge: {
     position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    top: spacing.xs,
+    right: spacing.xs,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },

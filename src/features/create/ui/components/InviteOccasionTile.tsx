@@ -1,98 +1,126 @@
-import {
-  Baby,
-  Cake,
-  GraduationCap,
-  Heart,
-  House,
-  PartyPopper,
-  Sparkles,
-  Gem,
-  type LucideIcon,
-} from '../../../../shared/ui/icons/lucide';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
+import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { colors, radius, shadow, spacing, typography } from '../../../../shared/theme/tokens';
 import { Text } from '../../../../shared/ui/Text';
+import { TilePicture } from '../../../../shared/ui/TilePicture';
 import { OCCASION_INFO, type InvitationOccasion } from '../../domain/invitation';
+import { INVITE_ART } from './inviteArt';
 
-const ICONS: Record<InvitationOccasion, LucideIcon> = {
-  wedding: Heart,
-  engagement: Gem,
-  anniversary: Sparkles,
-  birthday: Cake,
-  baby_shower: Baby,
-  housewarming: House,
-  graduation: GraduationCap,
-  party: PartyPopper,
-};
-
-/** The soft background behind each icon, from the app's celebration colours. */
-const WASH: Record<InvitationOccasion, string> = {
-  wedding: colors.roseSoft,
-  engagement: colors.amberSoft,
-  anniversary: colors.roseSoft,
-  birthday: colors.butterSoft,
-  baby_shower: colors.sageSoft,
-  housewarming: colors.amberSoft,
-  graduation: colors.sageSoft,
-  party: colors.butterSoft,
-};
+const PRESS_SPRING = { damping: 20, stiffness: 520, mass: 0.6 };
+/** A finger that starts scrolling within this time never counts as touching the tile. */
+const PRESS_DELAY_MS = 80;
+/** The paintings are square. */
+const SHAPE = 1;
+/** A deep fade, so there is no line between the painting and the words. */
+const FADE_HEIGHT = 36;
 
 type Props = {
   occasion: InvitationOccasion;
+  /** Grid position: staggers the entrance and the drift. */
+  index: number;
   onPress: () => void;
 };
 
-/** One kind of invitation on the home screen: an icon, its name and one line about it. */
-export function InviteOccasionTile({ occasion, onPress }: Props) {
+/** One kind of invitation on the home screen: its painting, its name and one line about it. */
+export function InviteOccasionTile({ occasion, index, onPress }: Props) {
   const info = OCCASION_INFO[occasion];
-  const Icon = ICONS[occasion];
+  const art = INVITE_ART[occasion];
+  const scale = useSharedValue(1);
+  const [held, setHeld] = useState(false);
+  const [burst, setBurst] = useState(0);
+
+  const pressStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${info.label} invitation. ${info.blurb}`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-    >
-      <View style={[styles.icon, { backgroundColor: WASH[occasion] }]}>
-        <Icon size={22} color={colors.accentHover} strokeWidth={2} absoluteStrokeWidth />
-      </View>
-      <Text style={styles.label}>{info.label}</Text>
-      <Text style={styles.blurb} numberOfLines={3}>
-        {info.blurb}
-      </Text>
-    </Pressable>
+    <Animated.View entering={FadeInDown.delay(80 + index * 60).springify().damping(14)} style={styles.slot}>
+      <Pressable
+        style={styles.fill}
+        accessibilityRole="button"
+        accessibilityLabel={`${info.label} invitation. ${info.blurb}`}
+        unstable_pressDelay={PRESS_DELAY_MS}
+        onPress={onPress}
+        onPressIn={() => {
+          scale.value = withSpring(0.97, PRESS_SPRING);
+          setHeld(true);
+          setBurst((count) => count + 1);
+        }}
+        onPressOut={() => {
+          scale.value = withSpring(1, PRESS_SPRING);
+          setHeld(false);
+        }}
+      >
+        {/* Two views because iOS drops a shadow from a view that clips its contents. */}
+        <Animated.View style={[styles.shadowShell, { backgroundColor: art.backdrop }, pressStyle]}>
+          <View style={[styles.card, { borderColor: held ? colors.accentSoft : colors.white }]}>
+            <TilePicture
+              art={art}
+              id={`invite-${occasion}`}
+              shape={SHAPE}
+              fadeHeight={FADE_HEIGHT}
+              index={index}
+              // One slow breath on arriving, then still: eight endless ones slowed the scroll.
+              breaths={1}
+              leaning={held}
+              burst={burst}
+            />
+            <View style={styles.body}>
+              <Text style={styles.label} numberOfLines={1}>
+                {info.label}
+              </Text>
+              <Text style={styles.blurb} numberOfLines={3}>
+                {info.blurb}
+              </Text>
+            </View>
+          </View>
+        </Animated.View>
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  tile: {
+  slot: {
     flexGrow: 1,
     flexBasis: '47%',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.lg,
+  },
+  // The row stretches both tiles to the taller one, so a short and a long line still end level.
+  fill: {
+    flexGrow: 1,
+  },
+  shadowShell: {
+    flexGrow: 1,
+    borderRadius: radius.xl,
+    ...shadow.card,
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 1,
+  },
+  card: {
+    flexGrow: 1,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
   },
-  pressed: {
-    opacity: 0.85,
-  },
-  icon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
+  body: {
+    paddingHorizontal: spacing.sm + 2,
+    paddingBottom: spacing.md,
+    gap: spacing.xs,
   },
   label: {
     fontSize: typography.sizeMd,
+    lineHeight: typography.sizeMd * 1.25,
     fontWeight: typography.weightSemibold,
     color: colors.ink,
+    textAlign: 'center',
   },
   blurb: {
-    fontSize: typography.sizeSm,
-    lineHeight: typography.sizeSm * 1.4,
-    color: colors.muted,
+    fontSize: typography.sizeXs,
+    lineHeight: typography.sizeXs * 1.4,
+    color: colors.inkSoft,
+    textAlign: 'center',
   },
 });

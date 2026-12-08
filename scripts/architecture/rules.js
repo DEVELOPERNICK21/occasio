@@ -46,6 +46,8 @@ const isViewPackage = (name) => VIEW_PACKAGES.has(name) || name.startsWith('@rea
 const COLOUR_ARTWORK = {
   'src/shared/theme/tokens.ts': 'the tokens themselves',
   'src/shared/ui/Pip.tsx': 'the mascot is artwork',
+  'src/shared/ui/art/audienceArt.ts': 'each colour is the background of the picture it sits beside',
+  'src/features/create/ui/components/inviteArt.ts': 'each colour is the background of the picture it sits beside',
   'src/features/create/domain/templateTheme.ts': 'template palettes are product data, kept here so domain stays pure',
   'src/features/create/ui/components/effects/PremiumScreenEffect.tsx': 'celebration artwork',
   'src/features/create/ui/components/effects/GlossyBalloon.tsx': 'celebration artwork',

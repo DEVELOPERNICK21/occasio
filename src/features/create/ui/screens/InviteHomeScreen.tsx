@@ -44,10 +44,11 @@ export function InviteHomeScreen({ navigation }: Props) {
 
       <Text style={styles.sectionLabel}>{unfinished ? 'Or start a new one' : 'What are you inviting people to?'}</Text>
       <View style={styles.grid}>
-        {INVITATION_OCCASIONS.map((occasion) => (
+        {INVITATION_OCCASIONS.map((occasion, index) => (
           <InviteOccasionTile
             key={occasion}
             occasion={occasion}
+            index={index}
             onPress={() => {
               startInvitation(occasion);
               // A ceremony chooses how it looks first; every other occasion has the one look.
