@@ -7,7 +7,7 @@ import { androidIntentLink, appInviteLink, playStoreLink, type MakeYoursAsk } fr
 
 type Platform = 'android' | 'ios' | 'other';
 
-function platformOf(userAgent: string): Platform {
+export function platformOf(userAgent: string): Platform {
   if (/android/i.test(userAgent)) return 'android';
   if (/iphone|ipad|ipod/i.test(userAgent)) return 'ios';
   return 'other';
