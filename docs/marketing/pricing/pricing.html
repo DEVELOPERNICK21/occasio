@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Occasio prices</title>
+<!--
+  The one-page price list to share with buyers, rendered to occasio-pricing.png (1080x1350, 2x).
+  Rebuild:  swift docs/marketing/pricing/make-qr.swift     (only if a store link changes)
+            node docs/marketing/pricing/render.mjs
+  Where the numbers come from (change this page when they change):
+    limits and link lifetimes  docs-site/src/lib/cardAllowance.ts
+    launch and later prices    src/features/billing/domain/launchPrice.ts
+  The launch prices end on 31 January 2027: remove the crossed prices and the dates after that.
+  The wedding kit needs the app release that counts 5 links per purchase.
+-->
+<style>
+  @font-face { font-family: Fraunces; src: url('../../../docs-site/src/app/fonts/fraunces.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: Jakarta; src: url('../../../docs-site/src/app/fonts/plus-jakarta-sans.woff2') format('woff2'); font-weight: 200 800; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1350px; overflow: hidden; background: #FDF6F2; color: #2A2220;
+    font-family: Jakarta, system-ui, sans-serif; padding: 32px 56px 30px; display: flex; flex-direction: column; }
+  h1, .serif { font-family: Fraunces, Georgia, serif; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 600; color: #7A1E2C; }
+  .brand img { width: 60px; height: 60px; border-radius: 15px; }
+  .free-pill { font-size: 28px; font-weight: 800; color: #FFFFFF; background: #7A1E2C; border-radius: 999px; padding: 14px 28px; }
+  h1 { margin-top: 16px; font-size: 70px; line-height: 1.02; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { margin-top: 8px; font-size: 29px; color: #4D4340; font-weight: 500; }
+  .label { margin: 26px 0 12px; font-size: 22px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #A33B2F; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #FFFFFF;
+    border: 2px solid #EDD5CA; border-radius: 24px; padding: 0 34px; height: 150px; margin-bottom: 12px; }
+  .row b { display: block; font-size: 38px; font-weight: 700; }
+  .row .what { display: block; margin-top: 4px; font-size: 22px; line-height: 1.35; color: #6B5F5B; font-weight: 500; }
+  .deal { flex: none; text-align: right; }
+  .deal .line { display: flex; align-items: baseline; justify-content: flex-end; gap: 18px; }
+  .deal s { font-size: 34px; font-weight: 600; color: #8B7E79; }
+  .deal .price { font-family: Fraunces, Georgia, serif; font-size: 72px; line-height: 1.05; font-weight: 600; color: #7A1E2C; }
+  .deal .save { display: inline-block; margin-top: 4px; font-size: 21px; font-weight: 800; color: #233C33;
+    background: #DCEBE4; border-radius: 999px; padding: 4px 16px; }
+  .row.hero { background: #5A1824; border-color: #5A1824; color: #FBF3E4; height: 214px; }
+  .row.hero b { font-size: 48px; }
+  .row.hero .what { color: #E9CFC4; font-size: 24px; }
+  .row.hero s { color: #C9A59C; }
+  .row.hero .price { color: #F4D58D; font-size: 90px; }
+  .tag { display: inline-block; margin-bottom: 10px; font-size: 20px; font-weight: 800; color: #5A1824; background: #F4D58D;
+    border-radius: 999px; padding: 5px 18px; }
+  .gets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 10px 4px 0; font-size: 25px; font-weight: 700; }
+  .gets div::before { content: '✓'; color: #5B7A6E; font-weight: 800; margin-right: 12px; }
+  footer { margin-top: auto; padding-top: 14px; }
+  .get { display: flex; align-items: center; gap: 18px; background: #DCEBE4; border-radius: 24px; padding: 14px 18px 8px 30px; color: #233C33; }
+  .get-text { flex: 1; padding-bottom: 8px; }
+  .get-text b { display: block; font-size: 36px; line-height: 1.2; font-weight: 800; }
+  .get-text p { margin-top: 8px; font-size: 22px; line-height: 1.4; font-weight: 600; }
+  .get-text span { display: block; margin-top: 10px; font-size: 23px; font-weight: 800; color: #7A1E2C; }
+  figure { text-align: center; }
+  figure img { display: block; width: 184px; height: 184px; background: #FFFFFF; border-radius: 14px; padding: 4px; }
+  figcaption { margin-top: 4px; font-size: 25px; font-weight: 800; }
+  .fine { margin-top: 12px; font-size: 18px; line-height: 1.45; color: #6B5F5B; font-weight: 500; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand serif"><img src="../../store-assets/tools/src/brand/app-icon-shipped-1024.png" alt="">Occasio</div>
+    <div class="free-pill">First one free</div>
+  </header>
+
+  <h1>One link for every guest</h1>
+  <p class="sub">Invitations and wishes that open on any phone. Guests need no app.</p>
+
+  <p class="label">Launch prices until 31 January · pay once</p>
+  <div class="row hero">
+    <div>
+      <span class="tag">Best value</span>
+      <b>Wedding kit</b>
+      <span class="what">5 links: save the date, invitation<br>and 3 more, like mehendi or reception</span>
+    </div>
+    <div class="deal">
+      <div class="line"><s>₹799</s><span class="price">₹299</span></div>
+      <span class="save">Save ₹500</span>
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <b>Any other invitation</b>
+      <span class="what">Birthday, engagement, anniversary,<br>baby shower, housewarming and more</span>
+    </div>
+    <div class="deal">
+      <div class="line"><s>₹399</s><span class="price">₹99</span></div>
+      <span class="save">Save ₹300</span>
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <b>One wish card</b>
+      <span class="what">1 greeting card for someone you love.<br>Its link works for 30 days</span>
+    </div>
+    <div class="deal">
+      <div class="line"><s>₹149</s><span class="price">₹49</span></div>
+      <span class="save">Save ₹100</span>
+    </div>
+  </div>
+
+  <p class="label">Every paid invitation</p>
+  <div class="gets">
+    <div>Link works for 1 year</div>
+    <div>Change date or venue any time</div>
+    <div>Share with all your guests</div>
+    <div>No Occasio line at the end</div>
+  </div>
+
+  <footer>
+    <div class="get">
+      <div class="get-text">
+        <b>Scan to get the app.<br>Try it free.</b>
+        <p>Your first card or invitation,<br>with a link for 30 days.</p>
+        <span>occasio-greetings.vercel.app</span>
+      </div>
+      <figure><img src="qr-iphone.svg" alt="QR code for the iPhone app"><figcaption>iPhone</figcaption></figure>
+      <figure><img src="qr-android.svg" alt="QR code for the Android app"><figcaption>Android</figcaption></figure>
+    </div>
+    <p class="fine">From 1 February: wedding kit ₹799, invitation ₹399, wish card ₹149. Prices in India; the app shows the exact price before you pay. The names on a link stay the same. The free one needs a Google or Apple sign-in, and a free invitation ends with an Occasio line.</p>
+  </footer>
+</body>
+</html>
