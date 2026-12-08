@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { ExpiredCardPage } from '@/components/ExpiredCardPage';
 import { PasscodeGate } from '@/components/PasscodeGate';
 import { RecipientCardView } from '@/components/RecipientCardView';
+import { withPhotoAddresses } from '@/lib/cardPhotos';
 import { recordCardView } from '@/lib/creationsServer';
 import { fetchRecipientCard } from '@/lib/fetchRecipientCard';
 import { teaserInputForCard } from '@/lib/og/cardTeaser';
@@ -12,6 +14,9 @@ import { shareUrlForSlug } from '@/lib/shareBase';
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+/** The title and the page both need the card; one read of the database serves both. */
+const loadCard = cache(fetchRecipientCard);
 
 /**
  * Card links are private: shared with one person, never meant for search results.
@@ -23,7 +28,7 @@ const PRIVATE: Metadata['robots'] = { index: false, follow: false };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const result = await fetchRecipientCard(slug);
+  const result = await loadCard(slug);
   const pageUrl = shareUrlForSlug(slug);
 
   // Link previews are the first thing a recipient sees in chat. Tease, never
@@ -50,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function RecipientCardPage({ params }: Props) {
   const { slug } = await params;
-  const result = await fetchRecipientCard(slug);
+  const result = await loadCard(slug);
 
   if (result.kind === 'expired') {
     return <ExpiredCardPage />;
@@ -65,5 +70,5 @@ export default async function RecipientCardPage({ params }: Props) {
   // Best effort: a render is a view. Never let counting break the page.
   void recordCardView(slug).catch(() => undefined);
 
-  return <RecipientCardView card={result.card} slug={slug} />;
+  return <RecipientCardView card={withPhotoAddresses(result.card, slug)} slug={slug} />;
 }

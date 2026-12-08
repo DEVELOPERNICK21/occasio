@@ -205,6 +205,10 @@ Recipient view metadata (no auth).
 
 **Errors:** `NOT_FOUND` 404 · `EXPIRED` 410
 
+## `GET /c/:slug/photo/:index` (public, web page only)
+
+One photo of an open card, as an image. The recipient page uses these addresses in place of the stored `data:` text, so the page itself stays small (`docs-site/src/lib/cardPhotos.ts`). `index` is the photo's place in `mediaUrls`; `?v=` changes with the photo. Cached by the guest's own browser for a day (`Cache-Control: private`). **404** for a locked, expired or missing card, or no such photo; **429** past the rate limit. `GET /v1/cards/:slug` and the unlock route still return `mediaUrls` as stored.
+
 ## `POST /v1/cards/:slug/events` (public)
 
 Anonymous funnel counters: `{ "type": "opened" | "finished" | "replayed" | "cta" | "story_share" | "store" }`. `cta` is a tap on "Make an invitation like this" (or the card's own call to action); `store` is a guest going on from the `/make` page to the app or a store (added 1 Dec 2026; an older server answers `400` for it). Demo cards send nothing.

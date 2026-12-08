@@ -418,6 +418,20 @@ scroll trap on phones, and is the tap that lets the sample play its sound. When 
 hides the "Report this card" links and the "Make one on Occasio" block so the site never nests inside itself, and
 hides its scrollbar.
 
+## How fast a link opens (8 Dec 2026)
+
+- **The website runs in Mumbai** (`vercel.json` `regions: ["bom1"]`), beside the database (`asia-south1`). It ran in the
+  US, so every open crossed to America and the database call crossed back. If the database ever moves, move this too.
+- **Photos are not inside the page.** They are stored as `data:` text in the card, and were written into the page twice.
+  The page now names each by address (`lib/cardPhotos.ts`, `/c/[slug]/photo/[index]`). A measured Temple bells card with
+  one photo was 297,000 characters of page, 261,000 of them that photo.
+- **One database read per open** for the title and the page (it was one each).
+- **The entrance picture is asked for first** (`FIRST_PICTURE` in `InvitationPlayer.tsx`); add a line there when a new
+  look opens on a big picture. Pictures further down should be `loading="lazy"`.
+- **Pictures and music are kept by the phone for a day** (`next.config.ts`).
+- Not done: every invitation still downloads the code and styles of all six looks, and the gate photographs (430 to
+  490 KB) were left alone, because re-encoding them saved only about 5%.
+
 ## Behavior-design rules (do not break these)
 
 Persuasive design is welcome; deceptive design is not.

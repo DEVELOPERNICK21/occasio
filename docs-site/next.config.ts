@@ -14,6 +14,17 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: appDir,
   },
+  // Without this a phone asks about every picture and tune again on each visit, and guests reopen an
+  // invitation for the venue. A file replaced under the same name can take a day to be seen.
+  async headers() {
+    const keepADay = [
+      { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+    ];
+    return [
+      { source: '/invitation/:file*', headers: keepADay },
+      { source: '/sounds/:file*', headers: keepADay },
+    ];
+  },
 };
 
 export default nextConfig;

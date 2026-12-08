@@ -77,8 +77,9 @@ export function CoupleRide({ className }: { className?: string }) {
 
   return (
     <span ref={spot} className={`${styles.rideSpot} ${className ?? ''}`} data-phase={phase} aria-hidden>
+      {/* Far down the page, so it must not compete with the entrance for the connection. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.ride} src={CEREMONY_ART.couple} alt="" draggable={false} decoding="async" />
+      <img className={styles.ride} src={CEREMONY_ART.couple} alt="" draggable={false} decoding="async" loading="lazy" />
     </span>
   );
 }

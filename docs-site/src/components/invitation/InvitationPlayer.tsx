@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useRef, type ComponentType, type CSSProperties } from 'react';
+import { preload } from 'react-dom';
 import { ReportCardLink } from '@/components/ReportCardLink';
 import { invitationSongType } from '@/lib/experience/occasionSongs';
 import { OCCASION_INFO, type Invitation } from '@/lib/invitation';
@@ -34,6 +35,18 @@ const SCENES: Record<Look, ComponentType<{ ctx: SceneContext }>> = {
 };
 
 /**
+ * The big picture on each look's first screen. A stylesheet names it, so a phone would only learn of it
+ * after the styles had arrived; asking for it with the page gets the entrance on screen sooner.
+ */
+const FIRST_PICTURE: Partial<Record<Look, string>> = {
+  regal: '/invitation/baraat-car.webp',
+  sage: '/invitation/garden-gate.webp',
+  palace: '/invitation/palace-gate.webp',
+  mandir: '/invitation/mandir-gate-wall.webp',
+  calendar: '/invitation/std-frame.webp',
+};
+
+/**
  * An invitation as an experience rather than a page. The player owns what every look shares: the
  * theme, the game state, the confetti and the report link. The scene it picks (`SCENES`) is the
  * story: the entrance you open yourself and everything that happens as you scroll.
@@ -50,6 +63,9 @@ export function InvitationPlayer({ card, slug }: Props) {
   const root = useRef<HTMLDivElement>(null);
 
   useReveal(root);
+
+  const firstPicture = FIRST_PICTURE[theme.look];
+  if (firstPicture) preload(firstPicture, { as: 'image', fetchPriority: 'high' });
 
   const Scene = SCENES[theme.look];
   // Save the date is one short card; every other invitation is read by scrolling, once its entrance has gone.
