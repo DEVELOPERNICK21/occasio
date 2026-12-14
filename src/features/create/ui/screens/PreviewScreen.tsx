@@ -177,7 +177,7 @@ export function PreviewScreen({ navigation }: Props) {
       requestAuth('create_link', () => void createLink());
       return;
     }
-    void createLink();
+    return createLink();
   };
 
   /** From the free card sheet, when this account cannot use its free card. */

@@ -78,6 +78,7 @@ export function DetailsScreen({ navigation }: Props) {
     <Screen
       title="Your words"
       subtitle="Their name and a line from you."
+      keyboardAware
       progress={<CreateProgress stage="details" />}
       onBack={() => navigation.goBack()}
       footer={

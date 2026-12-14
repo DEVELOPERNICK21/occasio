@@ -45,6 +45,7 @@ export function Button({
 
   return (
     <Pressable
+      {...rest}
       accessibilityRole="button"
       disabled={isDisabled}
       onPress={handlePress}
@@ -57,7 +58,6 @@ export function Button({
         isDisabled && styles.disabled,
         typeof style === 'function' ? style({ pressed }) : style,
       ]}
-      {...rest}
     >
       {loading ? (
         <ActivityIndicator

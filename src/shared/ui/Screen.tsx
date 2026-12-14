@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { ScrollView as ScrollViewType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing, typography } from '../theme/tokens';
@@ -56,7 +56,7 @@ export function Screen({
     { paddingBottom: scrollBottomPadding },
   ];
 
-  return (
+  const column = (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       {hideHeader ? null : (
         <View style={styles.header}>
@@ -112,6 +112,19 @@ export function Screen({
       ) : null}
     </View>
   );
+
+  if (keyboardAware && footer) {
+    return (
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        {column}
+      </KeyboardAvoidingView>
+    );
+  }
+
+  return column;
 }
 
 const styles = StyleSheet.create({
