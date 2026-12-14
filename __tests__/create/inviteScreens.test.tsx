@@ -165,7 +165,9 @@ describe('the design choice', () => {
     const tree = await render(<InviteDesignScreen navigation={navigation} route={route} />);
     const links = tree.root.findAll((node) => node.props.accessibilityRole === 'link' && typeof node.props.onPress === 'function');
     expect(links).toHaveLength(5);
-    await act(async () => tree.root.findAll((node) => node.props.label === 'Continue')[0]!.props.onPress());
+    expect(tree.root.findAll((node) => node.props.label === 'Continue')).toHaveLength(0);
+    expect(nextAction(tree.root).props.label).toBe('Next');
+    await act(async () => nextAction(tree.root).props.onPress());
     expect(navigate).toHaveBeenCalledWith('InviteDetails');
   });
 

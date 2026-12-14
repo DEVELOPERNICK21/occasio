@@ -1,8 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StyleSheet, View } from 'react-native';
-import { Button } from '../../../../shared/ui/Button';
 import { Screen } from '../../../../shared/ui/Screen';
-import { ScreenActions } from '../../../../shared/ui/ScreenActions';
+import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
 import { Text } from '../../../../shared/ui/Text';
 import { colors, spacing, typography } from '../../../../shared/theme/tokens';
 import type { InviteStackParamList } from '../../../../shared/navigation/types';
@@ -29,6 +28,12 @@ export function InviteDesignScreen({ navigation }: Props) {
       title="Choose a design"
       subtitle={`Guests get the same plan for your ${OCCASION_INFO[invitation.occasion].label.toLowerCase()} in the look you pick. Open an example to see it move.`}
       onBack={() => navigation.goBack()}
+      headerAction={
+        <ScreenHeaderAction
+          label="Next"
+          onPress={() => navigation.navigate('InviteDetails')}
+        />
+      }
     >
       <View style={styles.list} accessibilityRole="radiogroup">
         {INVITATION_DESIGNS.map((design) => (
@@ -41,9 +46,6 @@ export function InviteDesignScreen({ navigation }: Props) {
           />
         ))}
       </View>
-      <ScreenActions>
-        <Button label="Continue" onPress={() => navigation.navigate('InviteDetails')} />
-      </ScreenActions>
       <Text style={styles.note}>You can change the design later from the next screen.</Text>
     </Screen>
   );
