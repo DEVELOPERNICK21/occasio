@@ -9,7 +9,7 @@ type Props = {
   title: string;
   subtitle?: string;
   children: ReactNode;
-  /** Prefer `headerAction` or inline `ScreenActions` over sticky footers. */
+  /** Prefer sticky `footer` + `ScreenFooterCta` for form continue; use `headerAction` for compact list actions (e.g. Vault Add). */
   footer?: ReactNode;
   /** Trailing header CTA — compact accent action (Continue, Sign in, Save). */
   headerAction?: ReactNode;

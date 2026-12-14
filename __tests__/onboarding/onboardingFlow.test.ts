@@ -15,6 +15,7 @@ import {
   progressLabel,
   readyUrgency,
   recipientLine,
+  SOURCE_OPTIONS,
   stepCopy,
   ticketName,
   trustLine,
@@ -27,8 +28,8 @@ const OCCASIONS: Occasion[] = ['birthday', 'anniversary'];
 const NOW = new Date(2026, 5, 10, 15, 30);
 
 describe('onboarding funnel — flow rules', () => {
-  it('goes who → when → dream → fear → ready: dream first, and nothing to buy at the end', () => {
-    expect(ONBOARDING_STEPS).toEqual(['who', 'when', 'dream', 'fear', 'ready']);
+  it('goes who → when → source → dream → fear → ready: dream first, and nothing to buy at the end', () => {
+    expect(ONBOARDING_STEPS).toEqual(['who', 'when', 'source', 'dream', 'fear', 'ready']);
     expect(ONBOARDING_STEPS.indexOf('dream')).toBeLessThan(ONBOARDING_STEPS.indexOf('fear'));
     expect(ONBOARDING_STEPS.indexOf('fear')).toBeLessThan(ONBOARDING_STEPS.indexOf('ready'));
     expect(ONBOARDING_STEPS[ONBOARDING_STEPS.length - 1]).toBe('ready');
@@ -40,7 +41,7 @@ describe('onboarding funnel — flow rules', () => {
     expect(canContinue('when', EMPTY_ONBOARDING_ANSWERS)).toBe(false);
     expect(canContinue('when', { ...EMPTY_ONBOARDING_ANSWERS, dateText: '31/04/1990' })).toBe(false);
     expect(canContinue('when', { ...EMPTY_ONBOARDING_ANSWERS, dateText: '14/08/1962' })).toBe(true);
-    for (const step of ['dream', 'fear', 'ready'] as const) {
+    for (const step of ['source', 'dream', 'fear', 'ready'] as const) {
       expect(canContinue(step, EMPTY_ONBOARDING_ANSWERS)).toBe(true);
     }
   });
@@ -80,7 +81,25 @@ describe('onboarding funnel — flow rules', () => {
     expect(continueLabel('who')).toBe('Continue');
     expect(continueLabel('fear')).toBe("I won't forget");
     expect(continueLabel('ready')).toBe('Create your first card');
-    expect(progressLabel(1)).toBe('Step 2 of 5');
+    expect(progressLabel(1)).toBe('Step 2 of 6');
+  });
+});
+
+describe('onboarding funnel — how did you hear about us', () => {
+  it('is one optional question with plain choices and no name or number in them', () => {
+    expect(stepCopy('source', { audience: null, occasion: null }).title).toBe('How did you hear about Occasio?');
+    expect(SOURCE_OPTIONS.map((option) => option.id)).toEqual(['store', 'social', 'search', 'card', 'friend', 'other']);
+    expect(new Set(SOURCE_OPTIONS.map((option) => option.id)).size).toBe(SOURCE_OPTIONS.length);
+    for (const option of SOURCE_OPTIONS) {
+      expect(option.label.length).toBeGreaterThan(3);
+      expect(option.detail.length).toBeGreaterThan(3);
+    }
+    expect(trustLine('source')).toBe('Optional, and never tied to your name.');
+  });
+
+  it('never goes to the Create flow with the first card', () => {
+    const intent = intentFrom({ audience: 'mom', occasion: 'birthday', dateText: '', source: 'friend' });
+    expect(Object.keys(intent ?? {}).sort()).toEqual(['audience', 'occasion']);
   });
 });
 

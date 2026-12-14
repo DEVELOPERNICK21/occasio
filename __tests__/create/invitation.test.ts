@@ -59,9 +59,9 @@ describe('the occasions', () => {
     }
   });
 
-  it('treats the three ceremonies as couples and the rest as one name', () => {
+  it('treats the ceremonies and their functions as couples and the rest as one name', () => {
     const couples = INVITATION_OCCASIONS.filter((id) => OCCASION_INFO[id].couple);
-    expect(couples).toEqual(['wedding', 'engagement', 'anniversary']);
+    expect(couples).toEqual(['wedding', 'mehendi', 'sangeet', 'engagement', 'anniversary']);
   });
 
   it('gives a blank invitation the occasion and a country code, and nothing else', () => {
@@ -84,7 +84,7 @@ describe('the designs', () => {
     expect(DEFAULT_DESIGN).toBe('regal');
   });
 
-  it('asks for a design only for the occasions that are a couple', () => {
+  it('asks for a design only for a couple\'s ceremony: a mehendi and a sangeet have one look each', () => {
     expect(INVITATION_OCCASIONS.filter(offersDesigns)).toEqual(['wedding', 'engagement', 'anniversary']);
   });
 

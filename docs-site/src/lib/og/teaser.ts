@@ -5,7 +5,7 @@
  * personal at all from a locked card.
  */
 
-import { OCCASION_INFO, formatDay, invitationTitle, type Invitation } from '../invitation';
+import { OCCASION_INFO, WEDDING_FUNCTIONS, formatDay, invitationTitle, type Invitation } from '../invitation';
 
 export type TeaserInput =
   | { kind: 'card'; greeting: string; recipientName: string; fromName: string | null }
@@ -75,7 +75,8 @@ export function teaserFor(input: TeaserInput): Teaser {
         ? `You are invited to the ${info.noun} of ${short}`
         : `You are invited to ${short}'s ${info.noun}`,
       description: day ? `Join us on ${day}. Tap to open the invitation.` : 'Tap to open the invitation.',
-      eyebrow: 'YOU ARE INVITED',
+      // A family sends several of these, so the preview of a function says which one it is.
+      eyebrow: WEDDING_FUNCTIONS.includes(invitation.occasion) ? `THE ${info.label.toUpperCase()}` : 'YOU ARE INVITED',
       headline: title,
       line: day ? `${weekday}, ${day}` : `A ${info.noun} invitation`,
       cta: 'Tap to open the invitation',

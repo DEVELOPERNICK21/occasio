@@ -1,4 +1,4 @@
-import { DEFAULT_DESIGN, type InvitationDesign, type Occasion } from './invitation';
+import { DEFAULT_DESIGN, offersDesigns, type InvitationDesign, type Occasion } from './invitation';
 
 /**
  * How each occasion looks and what its small games are called. Pure data, shared by the invitation
@@ -10,8 +10,11 @@ import { DEFAULT_DESIGN, type InvitationDesign, type Occasion } from './invitati
 
 export type Family = 'regal' | 'party';
 
-/** Which set of artwork and which entrance an invitation uses. `party` is the one look of every non-ceremony. */
-export type Look = InvitationDesign | 'party';
+/**
+ * Which set of artwork and which entrance an invitation uses. `party` is the one look of every
+ * non-ceremony; a mehendi and a sangeet each have their own.
+ */
+export type Look = InvitationDesign | 'party' | 'mehendi' | 'sangeet';
 
 export type Palette = {
   /** The page. */
@@ -61,8 +64,8 @@ const REGAL_COPY: Copy = {
   tokens: 'garlands',
   tokenDo: 'Hang',
   tokenUndo: 'Take down',
-  tokenIntro: 'Honk at each stop to hang a garland over the car',
-  tokenDone: 'The car is dressed in marigolds. Thank you for being part of this.',
+  tokenIntro: 'Honk at each stop to hang its garland',
+  tokenDone: 'Every stop has its garland. Thank you for being part of this.',
   showerHint: 'Tap the car to honk',
   passTitle: 'Baraat pass',
 };
@@ -82,6 +85,32 @@ const PARTY_COPY: Copy = {
 
 const MARIGOLD_CONFETTI = ['#F29A1F', '#F6C945', '#E36F8F', '#A3231B', '#FFF3D6'];
 
+const MEHENDI_COPY: Copy = {
+  gateEyebrow: 'You are invited',
+  gateHint: 'Press and hold to deepen the mehendi',
+  token: 'bangle',
+  tokens: 'bangles',
+  tokenDo: 'Slip on',
+  tokenUndo: 'Take off',
+  tokenIntro: 'Slip on a bangle for each part of the day',
+  tokenDone: 'Your wrist is full. See you in the courtyard.',
+  showerHint: 'Tap the bangles as you read the plan',
+  passTitle: 'Mehendi pass',
+};
+
+const SANGEET_COPY: Copy = {
+  gateEyebrow: 'You are invited',
+  gateHint: 'Play the dhol three times',
+  token: 'beat',
+  tokens: 'beats',
+  tokenDo: 'Add',
+  tokenUndo: 'Remove',
+  tokenIntro: 'Add a beat for each part of the night',
+  tokenDone: 'The rhythm is complete. Bring your dancing shoes.',
+  showerHint: 'Tap the beats as you read the plan',
+  passTitle: 'Dance pass',
+};
+
 export const THEMES: Record<Occasion, InvitationTheme> = {
   wedding: {
     family: 'regal',
@@ -99,6 +128,44 @@ export const THEMES: Record<Occasion, InvitationTheme> = {
       ink: '#2b2118',
       muted: '#6e6250',
       confetti: MARIGOLD_CONFETTI,
+    },
+  },
+  // Henna afternoon: leaf green and marigold on cream.
+  mehendi: {
+    family: 'regal',
+    look: 'mehendi',
+    copy: MEHENDI_COPY,
+    palette: {
+      bg: '#fbf6e3',
+      paper: '#fffcef',
+      primary: '#3f5e1f',
+      primaryDeep: '#27400f',
+      accent: '#b8902f',
+      accentSoft: '#eedd9f',
+      pop: '#e8941a',
+      alert: '#8c3b1e',
+      ink: '#2a2110',
+      muted: '#665a3c',
+      confetti: ['#E8941A', '#F6C945', '#7A9A2E', '#8C3B1E', '#FFF3D6'],
+    },
+  },
+  // A night of music: deep plum and magenta, lit by gold.
+  sangeet: {
+    family: 'regal',
+    look: 'sangeet',
+    copy: SANGEET_COPY,
+    palette: {
+      bg: '#fbf1f6',
+      paper: '#fffafc',
+      primary: '#5b1e6e',
+      primaryDeep: '#2c1250',
+      accent: '#c79a3e',
+      accentSoft: '#f0dcae',
+      pop: '#d6246e',
+      alert: '#a3231b',
+      ink: '#24143a',
+      muted: '#6a5778',
+      confetti: ['#D6246E', '#F6C445', '#7B3FB0', '#F29A1F', '#FFF3FA'],
     },
   },
   engagement: {
@@ -251,7 +318,7 @@ const PALACE_COPY: Copy = {
   tokenUndo: 'Close',
   tokenIntro: 'Open each window to see the plan',
   tokenDone: 'Every window is open. Thank you for being part of this.',
-  showerHint: 'Tap the monogram for a shower of petals',
+  showerHint: 'Tap the photo for a shower of petals',
   passTitle: 'Palace pass',
 };
 
@@ -364,8 +431,7 @@ export const DESIGN_THEMES: Record<Exclude<InvitationDesign, 'regal'>, Invitatio
  * occasion has the one look it was made with, whatever design is asked for.
  */
 export function themeFor(occasion: Occasion, design: InvitationDesign = DEFAULT_DESIGN): InvitationTheme {
-  const base = THEMES[occasion];
-  if (base.family !== 'regal' || design === 'regal') return base;
+  if (!offersDesigns(occasion) || design === 'regal') return THEMES[occasion];
   return DESIGN_THEMES[design];
 }
 

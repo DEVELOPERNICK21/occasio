@@ -192,6 +192,18 @@
   color: var(--muted);
 }
 
+/* The venue without a picture: a gold arch with a pin in it. */
+.venueMark {
+  width: 86px;
+  height: 100px;
+  margin: 8px 0 6px;
+  fill: none;
+  stroke: #b98a2f;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* ------------------------------------------------------------------ the farewell */
 
 .farewell {
@@ -205,7 +217,7 @@
   overflow: hidden;
   text-align: center;
   color: #fff6e6;
-  background: var(--primary-deep);
+  background: var(--farewell, var(--primary-deep));
 }
 .farewellPhoto {
   position: absolute;
@@ -221,11 +233,11 @@
   inset: 0;
   z-index: -1;
   background: linear-gradient(
-    var(--primary-deep) 0%,
+    var(--farewell, var(--primary-deep)) 0%,
     rgba(26, 10, 20, 0.1) 18%,
     rgba(26, 10, 20, 0.22) 46%,
-    color-mix(in srgb, var(--primary-deep) 90%, transparent) 80%,
-    var(--primary-deep) 100%
+    color-mix(in srgb, var(--farewell, var(--primary-deep)) 90%, transparent) 80%,
+    var(--farewell, var(--primary-deep)) 100%
   );
 }
 .farewellText {

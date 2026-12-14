@@ -34,11 +34,7 @@ import { UpcomingOccasionCard } from '../components/UpcomingOccasionCard';
 import { VaultNudgeCard } from '../components/VaultNudgeCard';
 import { getTemplateTheme } from '../../domain/templateTheme';
 import { AUDIENCE_OPTIONS } from '../../domain/audienceOccasion';
-import {
-  audienceForRelationship,
-  namesLine,
-  type Opportunity,
-} from '../../domain/festivalCoach';
+import { audienceForRelationship, type CoachPerson } from '../../domain/festivalCoach';
 import type { Holiday } from '../../domain/holidays';
 import { freeQuotaNotice } from '../../domain/quota';
 import type { Audience } from '../../domain/templateSchema';
@@ -56,6 +52,8 @@ type Props = CompositeScreenProps<
 >;
 
 const birthdayTheme = getTemplateTheme('birthday');
+/** A festival this close, with saved people to wish, is shown ahead of the next one on the calendar. */
+const LEAD_WITHIN_DAYS = 14;
 /** A birthday this close counts as coming up for the plan. */
 const BIRTHDAYS_SOON_DAYS = 14;
 
@@ -107,15 +105,18 @@ export function CreateHomeScreen({ navigation }: Props) {
     isPro,
     birthdays,
   });
-  const festivals = useMemo(() => coach.opportunities.slice(0, 6), [coach.opportunities]);
-  const festivalHints = useMemo(() => {
-    const hints: Record<string, string> = {};
-    for (const opportunity of festivals) {
-      const line = namesLine(opportunity.suggested.map((s) => s.person.name));
-      if (line) hints[opportunity.holiday.id] = `For ${line}`;
-    }
-    return hints;
-  }, [festivals]);
+  // The strip reads as a calendar, soonest first; the coach's ranking only decides which one is shown large.
+  const festivals = useMemo(
+    () => [...coach.opportunities].sort((a, b) => a.daysUntil - b.daysUntil).slice(0, 6),
+    [coach.opportunities],
+  );
+  const leadFestivalId = coach.opportunities.find(
+    (o) => o.daysUntil >= 0 && o.daysUntil <= LEAD_WITHIN_DAYS && o.suggested.length > 0,
+  )?.holiday.id;
+  const festivalPeople = useMemo(
+    () => Object.fromEntries(festivals.map((o) => [o.holiday.id, o.suggested.map((s) => s.person)])),
+    [festivals],
+  );
   const { celebrating, dismiss: dismissCelebration } = useBadgeCelebration(
     isSignedIn ? (user?.uid ?? null) : null,
     journey.badges,
@@ -179,26 +180,27 @@ export function CreateHomeScreen({ navigation }: Props) {
     navigation.navigate('AddPhotos');
   };
 
-  /** Starts a festival card, for the first person the coach suggests when it has one. */
-  const startFestival = (holiday: Holiday, opportunity: Opportunity | undefined, source: string) => {
+  /** Starts a festival card, addressed to the person picked when there is one. */
+  const startFestival = (holiday: Holiday, person: CoachPerson | undefined, source: string) => {
     triggerCardHaptic();
-    const first = opportunity?.suggested[0]?.person;
     startFromHoliday(
       holiday.id,
       false,
-      first ? { recipientName: first.name, audience: audienceForRelationship(first.relationship) } : undefined,
+      person ? { recipientName: person.name, audience: audienceForRelationship(person.relationship) } : undefined,
     );
     trackEvent(AnalyticsEvents.holidaySelected, { holiday: holiday.id, group: holiday.group, source });
     navigation.navigate('AddPhotos');
   };
 
-  const handleStartFestival = (holiday: Holiday) =>
-    startFestival(holiday, festivals.find((o) => o.holiday.id === holiday.id), 'create_home');
+  const handleStartFestival = (holiday: Holiday, personId: string | null) => {
+    const suggested = festivals.find((o) => o.holiday.id === holiday.id)?.suggested;
+    startFestival(holiday, suggested?.find((s) => s.person.id === personId)?.person, 'create_home');
+  };
 
   const handleNudgeStart = () => {
     if (!coach.nudge) return;
     trackEvent(AnalyticsEvents.festivalNudgeTapped, { holiday: coach.nudge.opportunity.holiday.id });
-    startFestival(coach.nudge.opportunity.holiday, coach.nudge.opportunity, 'festival_nudge');
+    startFestival(coach.nudge.opportunity.holiday, coach.nudge.opportunity.suggested[0]?.person, 'festival_nudge');
   };
 
   const handlePlanPromptTap = () => {
@@ -246,6 +248,12 @@ export function CreateHomeScreen({ navigation }: Props) {
 
   const nudge = coach.nudge;
   const prompt = coach.planPrompt;
+  // A card above that already names a festival leaves the block below to the next one.
+  const namedAbove = plan.includes('nudge')
+    ? nudge?.opportunity.holiday.id
+    : plan.includes('plan_prompt')
+      ? prompt?.holidayId
+      : null;
   const blocks: Record<HomeBlock, ReactNode> = {
     plan_prompt: prompt ? (
       <ReminderCard
@@ -278,7 +286,9 @@ export function CreateHomeScreen({ navigation }: Props) {
         key="festivals"
         items={festivals}
         now={today}
-        hints={festivalHints}
+        people={festivalPeople}
+        leadId={leadFestivalId}
+        skipId={namedAbove}
         onPick={handleStartFestival}
         onSeeAll={handleSeeFestivals}
       />

@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { triggerSuccessHaptic } from '../../../../shared/platform/haptics';
 import { Text } from '../../../../shared/ui/Text';
@@ -26,6 +26,7 @@ import { AUTO_SEND_LIVE } from '../../../vault/domain/autoSendStatus';
 import { useHistory, useDeleteHistory } from '../../application/useHistory';
 import { LINK_STILL_ACTIVE_NOTICE } from '../../domain/deleteOutcome';
 import { INVITATION_TEMPLATE } from '../../../create/domain/invitation';
+import { qrPageUrl } from '../../../create/domain/shareLink';
 import { templateLabel } from '../../../create/domain/templates';
 import {
   formatHistoryDate,
@@ -111,6 +112,13 @@ export function HistoryDetailScreen({ navigation, route }: Props) {
     } catch {
       Alert.alert('Could not copy', 'Long-press the link to copy manually.');
     }
+  };
+
+  const handleQrCode = () => {
+    const url = qrPageUrl(entry.shareUrl);
+    Linking.openURL(url).catch(() => {
+      Alert.alert('Could not open the QR code', `Open this address in your browser:\n${url}`);
+    });
   };
 
   const busy = isDeleting || isLoadingEdit;
@@ -279,6 +287,9 @@ export function HistoryDetailScreen({ navigation, route }: Props) {
                 />
               ) : null}
             </View>
+            {entry.templateType === INVITATION_TEMPLATE ? (
+              <Button label="QR code for a printed card" variant="ghost" onPress={handleQrCode} disabled={busy} />
+            ) : null}
           </>
         )}
         {/* Hidden while auto-send is coming soon: the card would be saved for something that never goes. */}

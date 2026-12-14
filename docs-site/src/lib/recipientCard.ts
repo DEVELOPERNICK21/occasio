@@ -68,6 +68,8 @@ function titleCase(parts: string[]): string {
 
 const DEMO_INVITATION_NOTES: Record<Occasion, string> = {
   wedding: "We would be honoured to have you with us as we begin our life together.",
+  mehendi: "Come sit with us, get your hands painted and sing a little.",
+  sangeet: "An evening of songs, family performances and very loud dancing.",
   engagement: "Your blessings mean the world to us as we begin this journey.",
   anniversary: "Twenty-five years, and we would love to celebrate them with you.",
   birthday: "Come hungry, come loud, and stay for the cake.",
@@ -102,8 +104,8 @@ function demoInvitationCard(occasion: Occasion, design: InvitationDesign, withPh
  *                                      or any festival (diwali, holi, halloween, eid_al_fitr...)
  *  - `demo-classic-<name>-<code>`    → classic (non-interactive) card
  *  - `demo-locked-<name>-<code>`     → passcode lock (unlock code 1408)
- *  - `demo-invite-<occasion>-<code>` → a sample invitation (wedding, engagement, anniversary,
- *                                      birthday, baby_shower, housewarming, graduation, party)
+ *  - `demo-invite-<occasion>-<code>` → a sample invitation (wedding, mehendi, sangeet, engagement,
+ *                                      anniversary, birthday, baby_shower, housewarming, graduation, party)
  *  - `demo-invite-wedding-sage-<code>` → the same ceremony in another design (regal, sage, palace)
  */
 export function parseDemoSlug(slug: string): RecipientCard | null {

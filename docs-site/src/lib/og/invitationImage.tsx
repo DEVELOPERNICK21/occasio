@@ -95,7 +95,7 @@ export function InvitationImage({ teaser, invitation }: Props) {
   const theme = themeFor(invitation.occasion, invitation.design);
   const { palette, look } = theme;
   // The ceremony's marigold garland, also for a design whose photograph is not there or did not load.
-  const regal = look === 'regal' || look === 'mandir' || look === 'calendar';
+  const regal = theme.family === 'regal' && look !== 'sage' && look !== 'palace';
   const party = look === 'party';
   const sage = look === 'sage';
   const palace = look === 'palace';

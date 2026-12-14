@@ -38,7 +38,7 @@ describe('the ask before an invitation link is made', () => {
   const wedding = { ...emptyInvitation('wedding'), date: '2027-02-23' };
   const kit = { label: '₹299', amount: 299, currency: 'INR' };
 
-  it('offers the free card while it is there, and says when a free link would stop', () => {
+  it('sells the wedding as a kit and never offers the free card for it', () => {
     const copy = invitePassCopy({ invitation: wedding, price: kit, freeLeft: true, today });
     expect(copy.title).toBe('Your wedding invitation');
     expect(copy.buyLabel).toBe('Buy for ₹299');
@@ -49,20 +49,33 @@ describe('the ask before an invitation link is made', () => {
       saving: 'Save ₹500',
       note: 'Launch price until 31 January. ₹799 from 1 February.',
     });
+    expect(copy.freeDetail).toBeNull();
+    expect(copy.message).not.toContain('free link');
+    expect(copy.benefits).toHaveLength(4);
+    expect(copy.benefits[0]).toContain('5 links');
+    expect(copy.buyDetail).toBe('One payment. Not a subscription. Nothing renews.');
+  });
+
+  it('offers the free card for any other invitation while it is there, and says when a free link would stop', () => {
+    const birthday = { ...emptyInvitation('birthday'), date: '2027-02-23' };
+    const copy = invitePassCopy({ invitation: birthday, price: { label: '₹99' }, freeLeft: true, today });
+    expect(copy.title).toBe('Your birthday invitation');
+    expect(copy.benefits).toContain('The link lasts a full year');
     expect(copy.freeDetail).toBe('The link works for 30 days, until 31 Dec 2026, and ends with the Occasio line');
-    expect(copy.message).toContain('The wedding is on 23 Feb 2027, after a free link would stop working.');
+    expect(copy.message).toContain('The birthday is on 23 Feb 2027, after a free link would stop working.');
   });
 
   it('says nothing about the free card once it is used, or when the day comes first', () => {
-    expect(invitePassCopy({ invitation: wedding, price: null, freeLeft: false, today }).freeDetail).toBeNull();
+    const birthday = { ...emptyInvitation('birthday'), date: '2027-02-23' };
+    expect(invitePassCopy({ invitation: birthday, price: null, freeLeft: false, today }).freeDetail).toBeNull();
     expect(invitePassCopy({ invitation: wedding, price: null, freeLeft: false, today }).buyLabel).toBe('Buy the wedding kit');
-    const soon = invitePassCopy({ invitation: { ...wedding, date: '2026-12-20' }, price: kit, freeLeft: true, today });
+    const soon = invitePassCopy({ invitation: { ...birthday, date: '2026-12-20' }, price: kit, freeLeft: true, today });
     expect(soon.message).not.toContain('after a free link');
   });
 
   it('keeps its words calm', () => {
-    const copy = invitePassCopy({ invitation: wedding, price: kit, freeLeft: true, today });
-    for (const text of [copy.title, copy.message, copy.buyLabel, copy.buyDetail, copy.freeDetail ?? '']) {
+    const copy = invitePassCopy({ invitation: { ...emptyInvitation('birthday'), date: '2027-02-23' }, price: kit, freeLeft: true, today });
+    for (const text of [copy.title, copy.message, copy.buyLabel, copy.buyDetail, copy.freeDetail ?? '', ...copy.benefits]) {
       expect(text).not.toMatch(/!|hurry|only today|last chance/i);
     }
   });

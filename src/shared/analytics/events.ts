@@ -37,6 +37,7 @@ export const AnalyticsEvents = {
   onboardingGiftOpened: 'onboarding_gift_opened',
   onboardingDateSet: 'onboarding_date_set',
   onboardingDateSkipped: 'onboarding_date_skipped',
+  onboardingSourcePicked: 'onboarding_source_picked',
   onboardingPledged: 'onboarding_pledged',
   onboardingPlanSelected: 'onboarding_plan_selected',
   onboardingRestoreTapped: 'onboarding_restore_tapped',

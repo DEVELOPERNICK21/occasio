@@ -3,15 +3,14 @@ import { PublicShell } from "@/components/PublicShell";
 
 export const metadata: Metadata = {
   title: {
-    default: "Occasio — Never miss what matters",
+    default: "Occasio: invitations and wishes on one link",
     template: "%s · Occasio",
   },
   description:
-    "Save the people who matter once. Make a personalized digital wish for birthdays, anniversaries and every occasion, and share it as a link. Sending it for you on the day is coming soon.",
+    "Make a wedding or party invitation, or a personal wish, on your phone and share it as one link. No app needed to open it.",
   openGraph: {
-    title: "Occasio — Never miss what matters",
-    description:
-      "Personalized digital wishes for the right day. Save people once, never forget again.",
+    title: "Occasio: invitations and wishes on one link",
+    description: "Invitations and personal wishes that open on any phone.",
     type: "website",
   },
 };

@@ -17,6 +17,8 @@ export const INVITATION_TEMPLATE = 'invitation';
 
 export const OCCASIONS = [
   'wedding',
+  'mehendi',
+  'sangeet',
   'engagement',
   'anniversary',
   'birthday',
@@ -51,6 +53,22 @@ export const OCCASION_INFO: Record<Occasion, OccasionInfo> = {
     eyebrow: 'Together with their families',
     lead: 'invite you to celebrate the wedding of',
     entry: 'Wedding',
+  },
+  mehendi: {
+    label: 'Mehendi',
+    noun: 'mehendi',
+    couple: true,
+    eyebrow: 'Together with their families',
+    lead: 'invite you to the mehendi of',
+    entry: 'Mehendi',
+  },
+  sangeet: {
+    label: 'Sangeet',
+    noun: 'sangeet',
+    couple: true,
+    eyebrow: 'Together with their families',
+    lead: 'invite you to the sangeet of',
+    entry: 'Sangeet',
   },
   engagement: {
     label: 'Engagement',
@@ -129,7 +147,7 @@ export const DESIGN_INFO: Record<InvitationDesign, { label: string; blurb: strin
   },
   palace: {
     label: 'Pink City palace',
-    blurb: 'Pull the rings on a golden gate. The arch fills with plum satin and your photograph rests at its foot.',
+    blurb: 'Pull the rings on a golden gate. The doors open on a plum satin arch with your names and photograph.',
   },
   mandir: {
     label: 'Temple bells',
@@ -142,6 +160,17 @@ export const DESIGN_INFO: Record<InvitationDesign, { label: string; blurb: strin
 };
 
 export const DEFAULT_DESIGN: InvitationDesign = 'regal';
+
+/**
+ * The functions before a wedding that have an invitation of their own, for their own guest list. Each
+ * has one look made for it, so although it is a couple's, it offers no choice of design.
+ */
+export const WEDDING_FUNCTIONS: readonly Occasion[] = ['mehendi', 'sangeet'];
+
+/** Whether a design can be chosen: only for a couple's ceremony. */
+export function offersDesigns(occasion: Occasion): boolean {
+  return OCCASION_INFO[occasion].couple && !WEDDING_FUNCTIONS.includes(occasion);
+}
 
 export function isDesign(value: unknown): value is InvitationDesign {
   return typeof value === 'string' && (DESIGNS as readonly string[]).includes(value);
@@ -331,7 +360,7 @@ export function parseInvitation(input: unknown): InvitationResult {
     ok: true,
     invitation: {
       occasion,
-      design: couple && isDesign(raw.design) ? raw.design : DEFAULT_DESIGN,
+      design: offersDesigns(occasion) && isDesign(raw.design) ? raw.design : DEFAULT_DESIGN,
       nameOne,
       nameTwo,
       parentsOne: couple ? clean(raw.parentsOne, LIMITS.parents) : '',
@@ -664,6 +693,33 @@ const DEMO_PLANS: Record<Occasion, DemoPlan> = {
     blessing: 'mahaganapati',
     dressCode: 'Festive Indian',
   },
+  mehendi: {
+    nameOne: 'Aarav',
+    nameTwo: 'Priya',
+    venueName: 'The Grand Courtyard',
+    venueAddress: 'Civil Lines, Jaipur, Rajasthan',
+    inDays: 117,
+    events: [
+      ['Mehendi', 0, '16:00', 'The courtyard lawn'],
+      ['Snacks and folk music', 0, '18:00', 'The courtyard lawn'],
+    ],
+    blessing: 'ganesh',
+    dressCode: 'Shades of yellow and green',
+  },
+  sangeet: {
+    nameOne: 'Aarav',
+    nameTwo: 'Priya',
+    venueName: 'The Grand Courtyard',
+    venueAddress: 'Civil Lines, Jaipur, Rajasthan',
+    inDays: 118,
+    events: [
+      ['Cocktails', 0, '19:00', 'The Mirror Hall'],
+      ['Sangeet and dancing', 0, '20:00', 'The Mirror Hall'],
+      ['Dinner', 0, '22:00', 'The Mirror Hall'],
+    ],
+    blessing: 'ganesh',
+    dressCode: 'Jewel tones, shoes you can dance in',
+  },
   engagement: {
     nameOne: 'Kabir',
     nameTwo: 'Ananya',
@@ -755,7 +811,7 @@ export function demoInvitation(
   const plan = DEMO_PLANS[occasion];
   return {
     occasion,
-    design: OCCASION_INFO[occasion].couple ? design : DEFAULT_DESIGN,
+    design: offersDesigns(occasion) ? design : DEFAULT_DESIGN,
     nameOne: plan.nameOne,
     nameTwo: plan.nameTwo ?? '',
     parentsOne: plan.parentsOne ?? '',

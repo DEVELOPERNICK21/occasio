@@ -75,12 +75,13 @@ describe('InvitePassSheet', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
+  const birthday = { ...emptyInvitation('birthday'), date: '2027-02-23' };
   const wedding = { ...emptyInvitation('wedding'), date: '2027-02-23' };
   const today = new Date(2026, 11, 1);
 
-  async function render(freeLeft: boolean) {
+  async function render(freeLeft: boolean, invitation = birthday) {
     const props = {
-      copy: invitePassCopy({ invitation: wedding, price: { label: '₹499' }, freeLeft, today }),
+      copy: invitePassCopy({ invitation, price: { label: '₹499' }, freeLeft, today }),
       onBuy: jest.fn(),
       onUseFree: jest.fn(),
       onClose: jest.fn(),
@@ -101,12 +102,22 @@ describe('InvitePassSheet', () => {
 
   it('offers to buy the event and, while it is there, the free card', async () => {
     const { renderer, props } = await render(true);
-    expect(JSON.stringify(renderer.toJSON())).toContain('Your wedding invitation');
+    const text = JSON.stringify(renderer.toJSON());
+    expect(text).toContain('Your birthday invitation');
+    // What the price includes, and the one thing people check first, sit right by the button.
+    expect(text).toContain('Ends without the Occasio line');
+    expect(text).toContain('One payment. Not a subscription. Nothing renews.');
     expect(find(renderer, /Buy for ₹499/)).toHaveLength(1);
     await act(async () => find(renderer, /Use my free card/)[0]!.props.onPress());
     await settle();
     expect(props.onUseFree).toHaveBeenCalledTimes(1);
     expect(props.onBuy).not.toHaveBeenCalled();
+  });
+
+  it('offers only the purchase for a wedding, even with the free card left', async () => {
+    const { renderer } = await render(true, wedding);
+    expect(find(renderer, /Use my free card/)).toHaveLength(0);
+    expect(find(renderer, /Buy for ₹499/)).toHaveLength(1);
   });
 
   it('offers only the purchase once the free card is used', async () => {

@@ -1,0 +1,562 @@
+/* The front page. A phone first: the four tiles sit inside the first screen. */
+
+.hero {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 1.5rem;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent-hover);
+}
+
+.title {
+  max-width: 34rem;
+  margin: 0.5rem auto 0;
+  font-family: var(--font-display-serif), serif;
+  font-size: clamp(1.75rem, 7.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.lead {
+  max-width: 30rem;
+  margin: 0.6rem auto 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: var(--ink-soft);
+}
+
+.season {
+  margin-top: 0.9rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.season span {
+  font-weight: 600;
+  color: var(--accent-hover);
+}
+
+.ask {
+  margin-top: 1.1rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 1 / 0.92;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: var(--sidebar);
+  text-align: left;
+  box-shadow: var(--shadow-card);
+  transition: transform 160ms ease;
+}
+
+.tile img {
+  object-fit: cover;
+}
+
+.tile:active {
+  transform: scale(0.97);
+}
+
+/* The ring is drawn over the picture, so it shows on any colour. */
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.tile[aria-pressed='true']::after {
+  box-shadow:
+    inset 0 0 0 3px var(--accent),
+    inset 0 0 0 5px #fff;
+}
+
+.tileText {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 2rem 0.75rem 0.65rem;
+  background: linear-gradient(180deg, transparent, rgba(30, 16, 16, 0.86) 62%);
+  color: #fff;
+}
+
+.tileName {
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tilePrice {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.tilePrice s {
+  font-size: 0.8rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.note {
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ---- the picked one ---- */
+
+.shelf {
+  scroll-margin-top: 4.5rem;
+  padding: 1.75rem 0 2.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.shelfHead {
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.shelfHead h2,
+.inner h2 {
+  font-family: var(--font-display-serif), serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.shelfHead p,
+.bandLead {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.samples {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding: 0.25rem 1rem 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+
+.samples li {
+  flex: 0 0 56%;
+  max-width: 12.5rem;
+  scroll-snap-align: start;
+}
+
+.sample {
+  display: block;
+  color: var(--ink);
+}
+
+.shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--sidebar);
+  box-shadow: var(--shadow-card);
+}
+
+.shot img {
+  object-fit: cover;
+}
+
+.try {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(30, 16, 16, 0.78);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.sampleName {
+  display: block;
+  margin-top: 0.55rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.sampleLine {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.buy {
+  max-width: 26rem;
+  margin: 0.75rem auto 0;
+  padding: 1.1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg);
+  text-align: center;
+}
+
+.buyPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.5rem;
+  color: var(--ink);
+}
+
+.buyPrice strong {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.buyPrice s {
+  color: var(--muted);
+}
+
+.buyPrice span {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.buyNote {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.gets {
+  display: inline-block;
+  margin-top: 0.8rem;
+  text-align: left;
+}
+
+.gets li {
+  position: relative;
+  padding-left: 1.4rem;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.gets li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.free {
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* ---- prices and the rest ---- */
+
+.band,
+.section {
+  scroll-margin-top: 4.5rem;
+  padding: 2.5rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.band {
+  background: var(--sidebar);
+}
+
+.inner {
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.prices {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.1rem;
+  text-align: left;
+}
+
+.prices button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: left;
+  color: var(--ink);
+}
+
+.priceName {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.priceName small {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.priceFigure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.priceFigure s {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.priceGo {
+  color: var(--accent-hover);
+}
+
+.fine {
+  margin-top: 1rem;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.steps {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+  text-align: left;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding: 0.9rem 1rem 0.9rem 3.4rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0.95rem;
+  left: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.steps h3 {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.steps p {
+  margin-top: 0.15rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.questions {
+  margin-top: 1rem;
+  text-align: left;
+}
+
+.questions details {
+  border-bottom: 1px solid var(--border);
+}
+
+.questions summary {
+  padding: 0.85rem 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.questions p {
+  padding-bottom: 0.9rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.closing {
+  padding: 2.75rem 1rem;
+}
+
+.closing p {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.closing .received {
+  margin-top: 1.25rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ---- the bar that follows on a phone ---- */
+
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 -6px 20px rgba(42, 34, 32, 0.1);
+}
+
+.bar p {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.bar strong {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.bar s {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .hero {
+    padding-top: 2.75rem;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  .tile {
+    aspect-ratio: 4 / 5;
+  }
+
+  .tile:hover {
+    transform: translateY(-3px);
+  }
+
+  .samples {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 68rem;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .samples li {
+    flex-basis: 11.5rem;
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .steps li {
+    padding: 3.4rem 1rem 1rem;
+  }
+
+  .bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+}

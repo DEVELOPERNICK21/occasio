@@ -14,6 +14,7 @@ import {
   invitationArtUrl,
   invitationTitle,
   isSaveTheDate,
+  isWeddingFunction,
   offersDesigns,
   type InvitationDraft,
 } from '../../domain/invitation';
@@ -26,8 +27,9 @@ type Props = {
   note?: string;
 };
 
-/** The design's colours, or the one party look for an occasion that has no choice of design. */
+/** The design's colours; a mehendi and a sangeet have their own, and every other occasion the party look. */
 export function paletteFor(invitation: Pick<InvitationDraft, 'occasion' | 'design'>): InviteArtPalette {
+  if (isWeddingFunction(invitation.occasion)) return inviteArt[invitation.occasion];
   return offersDesigns(invitation.occasion) ? inviteArt[invitation.design] : inviteArt.party;
 }
 

@@ -78,11 +78,12 @@ function typeDate(r: Renderer, text: string) {
   });
 }
 
-/** who → Mom (a birthday), when → the date. Ends on the dream step. */
+/** who → Mom (a birthday), when → the date, source → left empty. Ends on the dream step. */
 function walkToDream(r: Renderer, daysAway = 23) {
   press(r, /^Mom\./);
   press(r, /^Continue$/);
   typeDate(r, dateInDays(daysAway));
+  press(r, /^Continue$/);
   press(r, /^Continue$/);
 }
 
@@ -137,6 +138,26 @@ describe('onboarding funnel screen', () => {
     expect(screenText(renderer)).toContain("When is your partner's birthday?");
     press(renderer, /^Back$/);
     expect(screenText(renderer)).toContain('Who do you never want to forget?');
+  });
+
+  it('asks how they heard about us, counts the answer, and lets them go on without one', () => {
+    const { renderer } = setup();
+    press(renderer, /^Mom\./);
+    press(renderer, /^Continue$/);
+    typeDate(renderer, dateInDays(23));
+    press(renderer, /^Continue$/);
+
+    const text = screenText(renderer);
+    expect(text).toContain('How did you hear about Occasio?');
+    expect(text).toContain('A card someone sent me');
+    expect(text).toContain('Optional, and never tied to your name.');
+    // Optional: Continue is open before anything is picked.
+    expect(pressable(renderer, /^Continue$/).props.disabled).toBe(false);
+
+    press(renderer, /^Family or a friend\./);
+    expect(trackEvent).toHaveBeenCalledWith('onboarding_source_picked', { source: 'friend' });
+    press(renderer, /^Continue$/);
+    expect(screenText(renderer)).toContain('Picture Mom opening this.');
   });
 
   it('the dream: the gift opens on tap, and Pip and the card show what the other person feels', () => {
@@ -194,6 +215,8 @@ describe('onboarding funnel screen', () => {
     press(renderer, /^Continue$/);
     press(renderer, /^I'll add the date later$/);
     expect(trackEvent).toHaveBeenCalledWith('onboarding_date_skipped');
+    expect(screenText(renderer)).toContain('How did you hear about Occasio?');
+    press(renderer, /^Continue$/);
     expect(screenText(renderer)).toContain('Picture Mom opening this.');
 
     press(renderer, /^Open the gift$/);
@@ -219,7 +242,7 @@ describe('onboarding funnel screen', () => {
     expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'MainTabs' }] });
     expect(takePendingOnboardingIntent()).toEqual({ audience: 'mom', occasion: 'birthday' });
     expect(trackEvent).toHaveBeenCalledWith('onboarding_completed', {
-      steps: 5,
+      steps: 6,
       hasIntent: true,
       hasDate: true,
     });

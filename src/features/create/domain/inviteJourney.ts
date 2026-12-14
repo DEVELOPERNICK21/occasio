@@ -18,6 +18,8 @@ import {
 /** How the first question is put, for each occasion. */
 const WHO_QUESTION: Record<InvitationOccasion, string> = {
   wedding: 'Who is getting married?',
+  mehendi: 'Whose mehendi is it?',
+  sangeet: 'Whose sangeet is it?',
   engagement: 'Who is getting engaged?',
   anniversary: 'Whose anniversary is it?',
   birthday: 'Whose birthday is it?',

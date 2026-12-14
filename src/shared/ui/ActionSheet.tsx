@@ -23,6 +23,11 @@ export type SheetAction = {
   icon?: ComponentType<LucideProps>;
   /** `danger` for something that removes or cannot be undone. */
   tone?: 'default' | 'danger';
+  /**
+   * `primary` draws the one thing we hope they do as a full-width button, with the description as a
+   * quiet line under it. Everything else stays a row.
+   */
+  emphasis?: 'primary';
   onPress: () => void;
 };
 
@@ -32,6 +37,8 @@ type Props = {
   message?: string;
   /** Anything that belongs above the title, such as Pip. */
   header?: ReactNode;
+  /** Anything that belongs between the message and the choices, such as what a purchase includes. */
+  body?: ReactNode;
   actions: readonly SheetAction[];
   cancelLabel?: string;
   /**
@@ -62,6 +69,7 @@ export function ActionSheet({
   title,
   message,
   header,
+  body,
   actions,
   cancelLabel = 'Cancel',
   onClose,
@@ -108,6 +116,9 @@ export function ActionSheet({
   );
   const dismiss = useCallback(() => onClose('dismiss'), [onClose]);
 
+  const primary = actions.find((action) => action.emphasis === 'primary');
+  const rows = actions.filter((action) => action !== primary);
+
   if (!mounted) return null;
 
   return (
@@ -133,10 +144,26 @@ export function ActionSheet({
             {title}
           </Text>
           {message ? <Text style={styles.message}>{message}</Text> : null}
+          {body}
 
-          {actions.length > 0 ? (
+          {primary ? (
+            <View style={styles.primaryBlock}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={primary.description ? `${primary.label}. ${primary.description}` : primary.label}
+                onPress={() => choose(primary)}
+                android_ripple={{ color: colors.accentHover }}
+                style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed]}
+              >
+                <Text style={styles.primaryLabel}>{primary.label}</Text>
+              </Pressable>
+              {primary.description ? <Text style={styles.primaryNote}>{primary.description}</Text> : null}
+            </View>
+          ) : null}
+
+          {rows.length > 0 ? (
           <View style={styles.list}>
-            {actions.map((action) => {
+            {rows.map((action) => {
               const danger = action.tone === 'danger';
               const Icon = action.icon;
               return (
@@ -224,6 +251,32 @@ const styles = StyleSheet.create({
     fontSize: typography.sizeSm,
     lineHeight: typography.sizeSm * 1.45,
     color: colors.inkSoft,
+  },
+  primaryBlock: {
+    marginTop: spacing.xs,
+    gap: spacing.xs,
+  },
+  primary: {
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.md,
+    backgroundColor: colors.accent,
+  },
+  primaryPressed: {
+    backgroundColor: colors.accentHover,
+  },
+  primaryLabel: {
+    fontSize: typography.sizeMd,
+    fontWeight: typography.weightSemibold,
+    color: colors.white,
+  },
+  primaryNote: {
+    fontSize: typography.sizeXs + 1,
+    lineHeight: (typography.sizeXs + 1) * 1.35,
+    color: colors.muted,
+    textAlign: 'center',
   },
   list: {
     marginTop: spacing.xs,

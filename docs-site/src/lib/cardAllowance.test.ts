@@ -223,7 +223,13 @@ describe('invitations sold per event', () => {
   it('asks RevenueCat first, so a bought pass is spent before the free card', () => {
     expect(decideCreateAllowance({}, NOW, null, 'wedding')).toBe('needs_billing');
     expect(decideCreateAllowance({}, NOW, passes({ wedding: 1 }), 'wedding')).toBe('event');
-    expect(decideCreateAllowance({}, NOW, noBilling, 'wedding')).toBe('free');
+    expect(decideCreateAllowance({}, NOW, noBilling, 'gathering')).toBe('free');
+  });
+
+  it('never lets the free card pay for a wedding', () => {
+    expect(decideCreateAllowance({}, NOW, noBilling, 'wedding')).toBe('none');
+    expect(decideCreateAllowance({ freeCardsUsed: 0 }, NOW, passes({ gathering: 1 }), 'wedding')).toBe('none');
+    expect(decideCreateAllowance({}, NOW, noBilling, 'ceremony')).toBe('free');
   });
 
   it('is never paid with Pro or a single wish', () => {

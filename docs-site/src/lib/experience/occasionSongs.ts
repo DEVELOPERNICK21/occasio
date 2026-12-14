@@ -12,14 +12,21 @@ const SONGS: Record<ScreenEffectId, Song> = {
   celebration: { file: '/sounds/sparkles.mp3', loop: true },
 };
 
+/** The instrumental for a wedding and the days around it (made for Occasio; see docs/recipient-experience.md). */
+const WEDDING_SONG: Song = { file: '/sounds/wedding.mp3', loop: true };
+const WEDDING_OCCASIONS: readonly string[] = ['wedding', 'engagement', 'anniversary', 'mehendi', 'sangeet'];
+
 export function songFor(templateType: string): Song {
+  if (templateType === 'wedding') return WEDDING_SONG;
   return SONGS[effectForTemplateType(templateType)];
 }
 
 /**
  * Which invitations play music once they are opened, given as the template type whose song they
- * borrow. A birthday invitation plays the birthday cards' song; the others stay quiet.
+ * play. A wedding and the days around it play the wedding instrumental, a birthday invitation the
+ * birthday cards' song; the others stay quiet.
  */
 export function invitationSongType(occasion: string): string | null {
-  return occasion === 'birthday' ? 'birthday' : null;
+  if (occasion === 'birthday') return 'birthday';
+  return WEDDING_OCCASIONS.includes(occasion) ? 'wedding' : null;
 }

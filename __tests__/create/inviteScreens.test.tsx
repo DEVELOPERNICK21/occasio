@@ -6,7 +6,7 @@ jest.mock('../../src/features/create/application/CreateDraftContext', () => ({
   useCreateDraftContext: () => mockDraftContext(),
 }));
 
-import { ScreenHeaderAction } from '../../src/shared/ui/ScreenHeaderAction';
+import { Button } from '../../src/shared/ui/Button';
 import { InvitationSummary } from '../../src/features/create/ui/components/InvitationSummary';
 import { InviteDesignScreen } from '../../src/features/create/ui/screens/InviteDesignScreen';
 import { InviteDetailsScreen } from '../../src/features/create/ui/screens/InviteDetailsScreen';
@@ -58,7 +58,8 @@ async function render(element: React.ReactElement) {
 const byLabel = (root: ReactTestInstance, label: string) =>
   root.findAll((node) => node.props.accessibilityLabel === label && typeof node.props.onPress === 'function');
 
-const nextAction = (root: ReactTestInstance) => root.findByType(ScreenHeaderAction);
+const nextAction = (root: ReactTestInstance) =>
+  root.findAllByType(Button).find((node) => node.props.label === 'Next')!;
 
 const textOf = (root: ReactTestInstance) =>
   root
@@ -75,10 +76,11 @@ describe('the Invitations home', () => {
   it('offers every occasion', async () => {
     setContext(draftWith(null));
     const tree = await render(<InviteHomeScreen navigation={navigation} route={route} />);
-    for (const label of ['Wedding', 'Engagement', 'Anniversary', 'Birthday', 'Baby shower', 'Housewarming', 'Graduation', 'Party']) {
+    const labels = ['Wedding', 'Mehendi', 'Sangeet', 'Engagement', 'Anniversary', 'Birthday', 'Baby shower', 'Housewarming', 'Graduation', 'Party'];
+    for (const label of labels) {
       expect(textOf(tree.root)).toContain(label);
     }
-    expect(INVITATION_OCCASIONS).toHaveLength(8);
+    expect(INVITATION_OCCASIONS).toHaveLength(labels.length);
   });
 
   it('starts that occasion and goes to the first step when one is tapped', async () => {

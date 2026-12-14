@@ -21,8 +21,8 @@ const sharp = createRequire(join(root, 'docs-site', 'package.json'))('sharp');
 const folder = join(root, 'docs-site', 'public', 'invitation');
 
 const SOFT = [
-  // Baraat: the car behind the whole page (`.backdrop`, cover, scaled 1.12).
-  { source: 'baraat-car', width: 480, blur: 22, shownWidth: 1363, brightness: 0.6, saturation: 1.15 },
+  // Baraat: the road behind the whole page (`.backdrop`, cover, scaled 1.12).
+  { source: 'baraat-road', width: 270, blur: 18, shownWidth: 511, brightness: 0.55, saturation: 1.1 },
   // Garden: the canopy over the garden (`.sky::before`, 280% of the stage).
   { source: 'garden-fountain', width: 440, blur: 12, shownWidth: 1260, brightness: 0.72, saturation: 1.1 },
   // Palace: the wall of the room you walk through (`.wall`, 300% of the screen's height).

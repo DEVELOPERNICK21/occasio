@@ -8,6 +8,7 @@ import { AUTO_SEND_LIVE, COMING_SOON } from '../../vault/domain/autoSendStatus';
  *
  *   who      the one person they would hate to let down (a real choice, not a form)
  *   when     their date, so everything after it is about a real day
+ *   source   how they found Occasio: one optional tap, only so we can see what is working
  *   dream    open the gift: feel what the other person feels
  *   fear     picture the day it is forgotten: the cost of doing nothing
  *   ready    the relief: how Occasio makes sure it does not happen, then straight to the free card
@@ -18,11 +19,12 @@ import { AUTO_SEND_LIVE, COMING_SOON } from '../../vault/domain/autoSendStatus';
  * guard in __tests__/onboarding keeps it that way. Every step can be skipped
  * and has Back.
  */
-export type OnboardingStepId = 'who' | 'when' | 'dream' | 'fear' | 'ready';
+export type OnboardingStepId = 'who' | 'when' | 'source' | 'dream' | 'fear' | 'ready';
 
 export const ONBOARDING_STEPS: readonly OnboardingStepId[] = [
   'who',
   'when',
+  'source',
   'dream',
   'fear',
   'ready',
@@ -36,17 +38,34 @@ export const DATE_OCCASIONS: readonly { id: DateOccasion; label: string }[] = [
   { id: 'anniversary', label: 'Anniversary' },
 ] as const;
 
+/** How the person found Occasio. One tap, optional, and never tied to a name. */
+export type SourceId = 'store' | 'social' | 'search' | 'card' | 'friend' | 'other';
+
+export type SourceOption = { id: SourceId; label: string; detail: string };
+
+export const SOURCE_OPTIONS: readonly SourceOption[] = [
+  { id: 'store', label: 'App Store or Google Play', detail: 'Searching or browsing' },
+  { id: 'social', label: 'Instagram, Facebook or YouTube', detail: 'A post, a video or an ad' },
+  { id: 'search', label: 'Google', detail: 'Searching or asking' },
+  { id: 'card', label: 'A card someone sent me', detail: 'I opened it and wanted to make one' },
+  { id: 'friend', label: 'Family or a friend', detail: 'Word of mouth' },
+  { id: 'other', label: 'Somewhere else', detail: 'Anywhere not listed' },
+] as const;
+
 export type OnboardingAnswers = {
   audience: Audience | null;
   occasion: Occasion | null;
   /** The text of the date field, `dd/mm/yyyy` or empty. The year is ignored: only the day repeats. */
   dateText: string;
+  /** Where they heard about Occasio; null when they did not say. Counted only, never handed to Create. */
+  source?: SourceId | null;
 };
 
 export const EMPTY_ONBOARDING_ANSWERS: OnboardingAnswers = {
   audience: null,
   occasion: null,
   dateText: '',
+  source: null,
 };
 
 /** What the person picked, handed to the Create flow when onboarding ends. */
@@ -212,6 +231,11 @@ export function stepCopy(
         title: `When is ${day}?`,
         body: "I'll count the days for you.",
       };
+    case 'source':
+      return {
+        title: 'How did you hear about Occasio?',
+        body: 'One tap. It only helps us see what is working. You can skip it.',
+      };
     case 'dream':
       return {
         title: `Picture ${audiencePhrase(audience)} opening this.`,
@@ -281,6 +305,8 @@ export function trustLine(step: OnboardingStepId): string {
       return 'No account needed to start.';
     case 'when':
       return 'Only used to count the days. It stays on this phone.';
+    case 'source':
+      return 'Optional, and never tied to your name.';
     case 'dream':
       return 'Only people with your link can open it.';
     case 'fear':
@@ -322,6 +348,7 @@ export function allCopyFor(audience: Audience, occasion: Occasion = 'birthday'):
     REMEMBER_TRUST_LINE,
     ...ONBOARDING_STEPS.map(trustLine),
     ...ONBOARDING_STEPS.map(continueLabel),
+    ...SOURCE_OPTIONS.flatMap((option) => [option.label, option.detail]),
     autoSendToggleLabel(audience),
     recipientLine(audience),
     countdownLine(audience, occasion, 0),

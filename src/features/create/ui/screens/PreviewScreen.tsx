@@ -33,10 +33,9 @@ import { CreateProblemSheet } from '../components/CreateProblemSheet';
 import { FreeCardSheet } from '../components/FreeCardSheet';
 import { InvitePassSheet } from '../components/InvitePassSheet';
 import type { CreateStackParamList } from '../../../../shared/navigation/types';
-import { Button } from '../../../../shared/ui/Button';
 import { PipLoader } from '../../../../shared/ui/PipLoader';
 import { Screen } from '../../../../shared/ui/Screen';
-import { ScreenActions } from '../../../../shared/ui/ScreenActions';
+import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { colors, spacing, typography } from '../../../../shared/theme/tokens';
 import { CreateNudge, CreateProgress } from '../components/CreateProgress';
 
@@ -261,6 +260,15 @@ export function PreviewScreen({ navigation }: Props) {
       }
       progress={invitation ? <InviteProgress stage="review" invitation={invitation} /> : <CreateProgress stage="preview" />}
       onBack={() => navigation.goBack()}
+      footer={
+        <ScreenFooterCta
+          label={primaryLabel}
+          disabled={isLoading || photosShort > 0}
+          loading={isLoading}
+          hint={photosShort > 0 && photoSlots !== null ? framePhotosMessage(photosShort, photoSlots) : undefined}
+          onPress={handleGenerate}
+        />
+      }
     >
       {invitation ? null : <CreateNudge stage="preview" />}
       {invitation ? (
@@ -289,14 +297,6 @@ export function PreviewScreen({ navigation }: Props) {
           <NoticeCard {...billingNotice} />
         </View>
       ) : null}
-
-      <ScreenActions>
-        <Button
-          label={primaryLabel}
-          disabled={isLoading || photosShort > 0}
-          onPress={handleGenerate}
-        />
-      </ScreenActions>
 
       {isInteractiveExperience(draft.templateType) &&
       resolveDraftExperienceMode(draft.templateType, draft.experienceMode) ===

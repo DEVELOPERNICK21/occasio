@@ -116,6 +116,9 @@ const textOf = (root: ReactTestInstance) =>
     .findAll((n) => (n.type as unknown) === 'Text')
     .map((n) => n.children.join(''))
     .join('\n');
+/** Whether the block of festivals coming up is on the page. */
+const hasFestivals = (root: ReactTestInstance) =>
+  root.findAll((n) => n.props.accessibilityLabel === 'Festivals coming up').length > 0;
 /** Where in the page a piece of text first appears, so order can be checked. */
 const at = (text: string, needle: string) => text.indexOf(needle);
 /** Taps what is labelled for a screen reader, or else the button whose text is this. */
@@ -146,17 +149,20 @@ afterEach(() => jest.useRealTimers());
 describe('Home for someone new', () => {
   it('shows a guest the festivals, who it is for and the quick wish, and nothing that is empty', async () => {
     world({ signedIn: false, ready: null });
-    const text = textOf((await render()).root);
-    expect(text).toContain('Festivals coming up');
+    const tree = await render();
+    const text = textOf(tree.root);
+    expect(hasFestivals(tree.root)).toBe(true);
     expect(text).toContain('Who is it for?');
-    expect(at(text, 'Festivals coming up')).toBeLessThan(at(text, 'Who is it for?'));
+    expect(at(text, 'Send wish')).toBeGreaterThan(-1);
+    expect(at(text, 'Send wish')).toBeLessThan(at(text, 'Who is it for?'));
     for (const empty of ['Coming up', 'badge', 'Wishes left', 'Save to Vault']) expect(text).not.toContain(empty);
   });
 
   it('adds the wish balance for a new member, still with no journey and no Vault section', async () => {
     world({ ready: 1 });
-    const text = textOf((await render()).root);
-    expect(text).toContain('Festivals coming up');
+    const tree = await render();
+    const text = textOf(tree.root);
+    expect(hasFestivals(tree.root)).toBe(true);
     expect(text).toContain('Who is it for?');
     expect(text).toContain('1 wish');
     for (const empty of ['Your wish journey', 'Save to Vault', 'Next badge']) expect(text).not.toContain(empty);
@@ -177,16 +183,18 @@ describe('Home for someone who has made cards', () => {
 
   it('shows someone who has been away no progress to feel behind on', async () => {
     world({ entries: [entry(120), entry(150), entry(200)], people: [mom], ready: 5 });
-    const text = textOf((await render()).root);
-    expect(text).toContain('Festivals coming up');
+    const tree = await render();
+    const text = textOf(tree.root);
+    expect(hasFestivals(tree.root)).toBe(true);
     expect(text.toLowerCase()).not.toContain('badge');
     expect(text.toLowerCase()).not.toContain('streak');
   });
 
   it('waits for the history instead of showing an order it would have to change', async () => {
     world({ historyLoading: true, entries: [] });
-    const text = textOf((await render()).root);
-    expect(text).not.toContain('Festivals coming up');
+    const tree = await render();
+    const text = textOf(tree.root);
+    expect(hasFestivals(tree.root)).toBe(false);
     expect(text).not.toContain('Who is it for?');
   });
 });

@@ -29,6 +29,8 @@ const DRIFT_SHAPE: Record<Look, string> = {
   sage: styles.driftLeaf,
   mandir: styles.driftPetal,
   calendar: styles.driftPetal,
+  mehendi: styles.driftLeaf,
+  sangeet: styles.driftPetal,
 };
 
 /** Floating confetti behind everything, once the invitation is open. Fixed, so it costs nothing on scroll. */

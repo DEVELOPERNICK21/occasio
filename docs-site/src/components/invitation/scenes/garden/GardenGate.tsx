@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { formatDay } from '@/lib/invitation';
 import { haptic } from '../../scroll';
 import type { SceneContext } from '../context';
 import { useScrollLock } from '../useOpenGesture';
@@ -13,8 +14,9 @@ const DOORS_MS = 1300;
 const CURTAINS_MS = 1700;
 
 /**
- * The green gate of the City Palace in Jaipur, a photograph. Tap the seal and the two golden doors
- * swing open on their hinges to show champagne satin curtains, which then draw back to either side
+ * The green gate of the City Palace in Jaipur, a photograph, with the two names over its arch and a
+ * wax seal with their initials across the doors. Tap the seal and the two golden doors swing open on
+ * their hinges to show ivory satin curtains, which then draw back to either side
  * and leave the doorway open on the garden, which the whole front then moves towards. The page
  * behind has been waiting the whole time, so the garden is there the moment the cloth moves.
  *
@@ -81,7 +83,19 @@ export function GardenGate({ ctx }: { ctx: SceneContext }) {
           </defs>
         </svg>
 
-        <p className={styles.gateNames}>{ctx.title}</p>
+        <div className={styles.gateHead}>
+          <p className={styles.gateEyebrow}>{ctx.theme.copy.gateEyebrow}</p>
+          <p className={styles.gateNames}>
+            <span>{ctx.invitation.nameOne}</span>
+            {ctx.invitation.nameTwo ? (
+              <>
+                <span className={styles.gateAmp}>&amp;</span>
+                <span>{ctx.invitation.nameTwo}</span>
+              </>
+            ) : null}
+          </p>
+          <p className={styles.gateDate}>{formatDay(ctx.invitation.date)}</p>
+        </div>
         <button
           type="button"
           className={styles.seal}
@@ -89,7 +103,11 @@ export function GardenGate({ ctx }: { ctx: SceneContext }) {
           onClick={(event) => begin(event.currentTarget)}
         >
           <span className={styles.sealHalo} />
-          <span className={styles.sealDot} />
+          <span className={styles.sealWax}>
+            <span className={styles.sealLetters} aria-hidden>
+              {Array.from(ctx.initials).join('\u2009·\u2009')}
+            </span>
+          </span>
         </button>
         <p className={styles.gateHint}>{ctx.theme.copy.gateHint}</p>
       </div>

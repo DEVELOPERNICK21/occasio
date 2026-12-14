@@ -15,6 +15,7 @@ import { BaraatScene } from './scenes/baraat/BaraatScene';
 import { GardenScene } from './scenes/garden/GardenScene';
 import { MandirScene } from './scenes/mandir/MandirScene';
 import { PalaceScene } from './scenes/palace/PalaceScene';
+import { PreWeddingScene } from './scenes/prewedding/PreWeddingScene';
 import { PartyScene } from './scenes/PartyScene';
 import { SaveTheDateScene } from './scenes/savedate/SaveTheDateScene';
 import type { SceneContext } from './scenes/context';
@@ -32,6 +33,8 @@ const SCENES: Record<Look, ComponentType<{ ctx: SceneContext }>> = {
   palace: PalaceScene,
   mandir: MandirScene,
   calendar: SaveTheDateScene,
+  mehendi: PreWeddingScene,
+  sangeet: PreWeddingScene,
 };
 
 /**
@@ -39,7 +42,9 @@ const SCENES: Record<Look, ComponentType<{ ctx: SceneContext }>> = {
  * after the styles had arrived; asking for it with the page gets the entrance on screen sooner.
  */
 const FIRST_PICTURE: Partial<Record<Look, string>> = {
-  regal: '/invitation/baraat-car.webp',
+  regal: '/invitation/baraat-road.webp',
+  mehendi: '/invitation/mehendi-courtyard.webp',
+  sangeet: '/invitation/sangeet-stage.webp',
   sage: '/invitation/garden-gate.webp',
   palace: '/invitation/palace-gate.webp',
   mandir: '/invitation/mandir-gate-wall.webp',

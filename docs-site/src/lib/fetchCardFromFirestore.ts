@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { allowCardRead, recordCardMiss } from '@/lib/cardReadLimit';
-import { lookupCardBySlug } from '@/lib/creationsServer';
+import { lookupCardBySlug, lookupLinkEnd, type CardLinkEnd } from '@/lib/creationsServer';
 import type { RecipientCard } from '@/lib/recipientCard';
 
 export type CardFetchResult =
@@ -9,10 +9,11 @@ export type CardFetchResult =
   | { status: 'expired' }
   | { status: 'not_found' };
 
-/** Fetch card via Firebase Admin (server-only). */
-export async function fetchCardFromFirestore(slug: string): Promise<CardFetchResult> {
-  // The public page reads here directly, not through the API route, so the same
-  // per-IP limit applies. Outside a request (build, tests) there is no IP to limit.
+/**
+ * Public pages read the database directly, not through the API route, so the same per-IP limit
+ * applies. Outside a request (build, tests) there is no IP to limit.
+ */
+async function limitedRead<T extends { status: string }>(read: () => Promise<T>): Promise<T | { status: 'not_found' }> {
   let ip: string | null = null;
   try {
     const incoming = await headers();
@@ -25,12 +26,22 @@ export async function fetchCardFromFirestore(slug: string): Promise<CardFetchRes
   }
 
   try {
-    const result = await lookupCardBySlug(slug);
+    const result = await read();
     if (ip && result.status === 'not_found') recordCardMiss(ip);
     return result;
   } catch {
     return { status: 'not_found' };
   }
+}
+
+/** Fetch card via Firebase Admin (server-only). */
+export async function fetchCardFromFirestore(slug: string): Promise<CardFetchResult> {
+  return limitedRead(() => lookupCardBySlug(slug));
+}
+
+/** For the QR page: whether the link works and until when. */
+export async function fetchLinkEnd(slug: string): Promise<CardLinkEnd> {
+  return limitedRead(() => lookupLinkEnd(slug));
 }
 
 /** @deprecated Use fetchCardFromFirestore — returns card only when found. */

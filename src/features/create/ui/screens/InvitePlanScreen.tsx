@@ -5,7 +5,7 @@ import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Plus } from '../../../../shared/ui/icons/lucide';
 import { Field } from '../../../../shared/ui/Field';
 import { Screen } from '../../../../shared/ui/Screen';
-import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
+import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { Text } from '../../../../shared/ui/Text';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import type { InviteStackParamList } from '../../../../shared/navigation/types';
@@ -87,7 +87,14 @@ function PlanTimeline({ invitation, note, update, onBack, onNext }: TimelineProp
       progress={<InviteProgress stage="plan" invitation={invitation} />}
       onBack={onBack}
       keyboardAware
-      headerAction={<ScreenHeaderAction label="Next" disabled={problem !== null} onPress={onNext} />}
+      footer={
+        <ScreenFooterCta
+          label="Next"
+          disabled={problem !== null}
+          hint={problem}
+          onPress={onNext}
+        />
+      }
     >
       <InviteLiveCard invitation={invitation} note={note} />
 

@@ -43,7 +43,13 @@ describe('the ask for one more card', () => {
     expect(singleWishPlan([pro])).toBeNull();
     const copy = wishOfferCopy({ plan, outOfPlanCards: false, today: during });
     expect(copy.buyLabel).toBe('Buy for ₹49');
-    expect(copy.message).toBe('Your free card is used. Pay once for one card. Its link works for 30 days.');
+    expect(copy.message).toBe('Your free card is used. Pay once for one more card.');
+    expect(copy.benefits).toEqual([
+      'The link works for 30 days',
+      'Change the message or photo any time',
+      'They open it in a browser, no app needed',
+    ]);
+    expect(copy.note).toBe('One payment. Not a subscription. Nothing renews.');
     expect(copy.deal?.regular).toBe('₹149');
   });
 
@@ -53,12 +59,13 @@ describe('the ask for one more card', () => {
 
   it('does not call the free card used when it is only blocked', () => {
     const copy = wishOfferCopy({ plan, outOfPlanCards: false, freeCardBlocked: true, today: during });
-    expect(copy.message).toBe('Pay once for one card. Its link works for 30 days.');
+    expect(copy.message).toBe('Pay once for one more card.');
   });
 
   it('offers nothing to tap when the store has nothing to sell', () => {
     const copy = wishOfferCopy({ plan: null, outOfPlanCards: false, today: during });
     expect(copy.buyLabel).toBeNull();
+    expect(copy.benefits).toEqual([]);
     expect(copy.price).toBeNull();
   });
 

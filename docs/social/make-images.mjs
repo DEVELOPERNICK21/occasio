@@ -1,5 +1,5 @@
-// Builds the five social post images (1080x1350, 4:5) for Threads and Reddit.
-//   node docs/social/make-images.mjs            all five
+// Builds the social post images (1080x1350, 4:5) for Threads and Reddit.
+//   node docs/social/make-images.mjs            all of them
 //   node docs/social/make-images.mjs 3 4        only posts 3 and 4
 // Reuses the store-asset design kit (palette, phone frame, headline) and the real app screens in
 // docs/store-assets/tools/src/screens. Needs Node 22+ and Chrome / Brave / Edge (see cdp.mjs). Fonts load from Google Fonts.
@@ -112,6 +112,22 @@ const POSTS = [
         label('1 · Pick it', 190, 740, d) +
         label('2 · Write it', 660, 670, d) +
         label('3 · They open it', 1085, 740, d)
+      );
+    },
+  },
+  {
+    id: '6-wedding-functions',
+    hue: 'marigold',
+    seed: 66,
+    build: (hue) => {
+      const d = HUES[hue].deep;
+      return (
+        head(hue, 'Before the wedding', 'Mehendi and sangeet,<br>each with its <em>own</em> link', 'Press the henna or play the dhol to get in.<br>No app. No account.', 108) +
+        phone({ img: S('mehendi-gate'), w: 480, x: -70, y: 800, rot: -3, z: 4, statusColor: '#fff' }) +
+        phone({ img: S('mehendi-hero'), w: 480, x: 395, y: 730, rot: 0, z: 6, statusColor: '#fff' }) +
+        phone({ img: S('sangeet-gate'), w: 480, x: 860, y: 800, rot: 3, z: 4, statusColor: '#fff' }) +
+        label('Mehendi', 190, 740, d) +
+        label('Sangeet', 1100, 740, d)
       );
     },
   },

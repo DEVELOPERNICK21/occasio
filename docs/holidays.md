@@ -6,12 +6,12 @@ festival's greeting, colours, celebration effect and opening lines already set.
 
 ## What a person sees
 
-- **Home** puts "Festivals coming up" at the very top, under the greeting: a swipeable row of cards, each with
-  the festival, how soon it is ("Tomorrow", "In 12 days", "Yesterday") and its date. Tap a card to start a wish
-  for it; "See all" opens the whole list. It shows the widely celebrated festivals (the "On Home" column below) in
-  the next 60 days, soonest first, up to six, and keeps yesterday's festival for a late wish. With nothing coming
-  up it is just a "Festivals and holidays" link.
-- **"What's the moment?"** (the step after choosing who it is for) has the same row above the five everyday
+- **Home** puts the festivals coming up under the greeting, compactly: one festival as a single row (drawing, name,
+  "In 11 days · Fri 25 Dec", and a button), with a row of small chips beneath, soonest first, up to six. A chip swaps
+  the row; "All" opens the whole list. The button says "Wish Mom" when the Vault has someone for it, with other people
+  as pills beside it, so a wish starts in one tap. The row shows the next festival, unless one within two weeks has
+  saved people to wish. With nothing coming up it is just a "Festivals and holidays" link.
+- **"What's the moment?"** (the step after choosing who it is for) has the same block above the five everyday
   moments, so a festival is one tap away there too, and it keeps who the card is for.
 - **Festivals and holidays** (the full list) opens from "See all". It leads with *Coming up* (every festival in
   the next 60 days, not only the well-known ones) and then lists all of them in groups, each with its date.
@@ -24,6 +24,20 @@ festival's greeting, colours, celebration effect and opening lines already set.
 
 A festival is a card type, like `birthday`, so it is stored, searched in History ("new year" finds it), edited
 and re-shared the same way, and keeps working after the day has passed.
+
+### Ready wishes (Christmas, New Year's Eve, New Year)
+
+These three are sent to the most people at once, so besides the three openers they offer complete wishes under
+*Your words*: "Or send a ready wish." Each has a short tag for who it suits (family, a friend, a partner, someone far
+away, colleagues, plus a blessing or a short one, and one in Hinglish for Christmas and New Year). One tap puts the
+whole wish in the message box to change as the sender likes. The row stays on show while the text is still an
+unchanged wish, so another can be tried, and goes away once the sender has made it their own.
+
+The wishes are in `src/features/create/domain/festivalWishes.ts`, keyed by card id, so another festival gets
+wishes by adding its id there. They do not say "Merry Christmas" or the name (the card already does), stay under
+220 characters (the box holds 280) and keep the calm voice: no emoji, no exclamation marks. The tests in
+`__tests__/create/festivalWishes.test.ts` hold all of that. The app has to be released for them to reach people;
+the recipient page is not involved, since the wish is stored in the card.
 
 ## The list
 

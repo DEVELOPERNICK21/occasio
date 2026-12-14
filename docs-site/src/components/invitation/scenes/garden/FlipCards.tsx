@@ -2,8 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { formatDay, formatTime, type InvitationEvent } from '@/lib/invitation';
-import { CEREMONY_ART } from '../ceremony/art';
-import { EventArt } from '../ceremony/Ceremony';
+import { EventPhoto } from '../ceremony/Ceremony';
 import { useInvitationTheme } from '../../theme';
 import styles from './garden.module.css';
 
@@ -14,8 +13,9 @@ type Props = {
 };
 
 /**
- * The events as a deck of cards on a lawn. Each shows its name and a small picture; turn it over
- * and the back gives the day, the time and the place. Turning every card is the small game.
+ * The events as a deck of cards on a lawn. Each shows a photograph of the celebration with its name
+ * and when it is; turn it over and the back gives the day, the time and the place. Turning every card
+ * is the small game.
  */
 export function FlipCards({ entries, lit, onToggle }: Props) {
   const { copy } = useInvitationTheme();
@@ -24,8 +24,6 @@ export function FlipCards({ entries, lit, onToggle }: Props) {
 
   return (
     <section className={styles.deckSection} aria-labelledby="cards-title">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.signpost} src={CEREMONY_ART.signpost} alt="" aria-hidden draggable={false} loading="lazy" data-reveal="up" />
       <p className={styles.script} id="cards-title" data-reveal="up">
         {total > 1 ? 'The celebrations' : 'The day'}
       </p>
@@ -50,9 +48,12 @@ export function FlipCards({ entries, lit, onToggle }: Props) {
               <div className={styles.scene}>
                 <span className={styles.flipInner}>
                   <span className={`${styles.face} ${styles.front}`}>
-                    <span className={styles.cornerLeaf} aria-hidden />
-                    <EventArt title={event.title} className={styles.faceArt} />
+                    <EventPhoto title={event.title} className={styles.facePhoto} />
                     <span className={styles.faceTitle}>{event.title}</span>
+                    <span className={styles.faceWhen}>
+                      {formatDay(event.date, 'short')}
+                      {event.time ? ` · ${formatTime(event.time)}` : ''}
+                    </span>
                     <span className={styles.faceHint}>Tap to turn</span>
                   </span>
                   <span className={`${styles.face} ${styles.back}`}>

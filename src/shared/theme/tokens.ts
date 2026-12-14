@@ -115,6 +115,8 @@ export const inviteArt = {
   mandir: { paper: '#FFF5E8', ink: '#6B1F1F', accent: '#D98A2B', soft: '#F8DDB8' },
   calendar: { paper: '#FDF1E7', ink: '#8E3B46', accent: '#C76F6A', soft: '#DCEADF' },
   party: { paper: '#FFF8EF', ink: '#2A2220', accent: '#E8615D', soft: '#FDEBD0' },
+  mehendi: { paper: '#FBF6E3', ink: '#27400F', accent: '#B8902F', soft: '#EEDD9F' },
+  sangeet: { paper: '#FBF1F6', ink: '#2C1250', accent: '#B23A7A', soft: '#F3D6EA' },
 } as const;
 
 export type InviteArtPalette = (typeof inviteArt)[keyof typeof inviteArt];

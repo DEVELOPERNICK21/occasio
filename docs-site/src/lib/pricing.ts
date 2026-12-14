@@ -90,7 +90,7 @@ const ENTRIES: Entry[] = [
 
 const FINE_PRINT: string[] = [
   'Prices in India. The app shows your exact price before you pay.',
-  `Your first card or invitation is free, with a link for ${FREE_LINK_TTL_DAYS} days. It needs a Google or Apple sign-in.`,
+  `Your first card or invitation is free, with a link for ${FREE_LINK_TTL_DAYS} days. It needs a Google or Apple sign-in. A wedding is always paid.`,
   'A free invitation ends with an Occasio line. A paid one does not.',
   'One purchase makes one link, and the names on it stay the same.',
   'Guests and the people you wish need no app.',

@@ -89,6 +89,14 @@ describe('HistoryDetailScreen', () => {
     expect(output).not.toContain('Edit card');
   });
 
+  it('offers a QR code for a printed card on an invitation, and not on a wish', () => {
+    mockEntries.current = [entry({ templateType: 'invitation' })];
+    expect(renderDetail()).toContain('QR code for a printed card');
+
+    mockEntries.current = [entry({})];
+    expect(renderDetail()).not.toContain('QR code for a printed card');
+  });
+
   it('says so when the card no longer exists', () => {
     mockEntries.current = [];
     const output = renderDetail();

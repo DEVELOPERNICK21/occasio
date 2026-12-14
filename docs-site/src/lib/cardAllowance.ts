@@ -4,7 +4,8 @@
  * counters here live on `users/{uid}`, which clients cannot write.
  *
  * Plan: one free card or invitation per person, ever. A wish card is paid with a
- * single-wish credit. An invitation is paid with an event pass or the free card only.
+ * single-wish credit. An invitation is paid with an event pass or the free card only,
+ * except a wedding, which is always paid with the kit.
  * Pro is no longer sold; whoever still has it keeps 24 wish cards in any rolling 365 days.
  */
 import { createHash } from 'node:crypto';
@@ -148,7 +149,8 @@ export function decideCreateAllowance(
     if (eventPassToSpend(event, billing.eventPasses ?? NO_EVENT_PASSES, eventPassesUsed(doc))) {
       return 'event';
     }
-    return freeCardsUsed(doc) < FREE_CARD_LIMIT ? 'free' : 'none';
+    // The free card covers a wish or any invitation except a wedding.
+    return event !== 'wedding' && freeCardsUsed(doc) < FREE_CARD_LIMIT ? 'free' : 'none';
   }
   if (freeCardsUsed(doc) < FREE_CARD_LIMIT) {
     return 'free';

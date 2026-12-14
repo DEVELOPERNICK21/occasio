@@ -111,6 +111,31 @@ export function playTempleBell(strength = 1, pitch = 1): void {
   tone(c, base * 6.1, t, 0.05, { type: 'triangle', gain: 0.03 * hit });
 }
 
+/**
+ * One beat on a dhol: the low skin booming and falling in pitch, with the stick's sharp tap on top.
+ * `pitch` lifts it a little from one beat to the next.
+ */
+export function playDhol(pitch = 1): void {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime;
+  tone(c, 130 * pitch, t, 0.42, { type: 'sine', gain: 0.5, to: 52 * pitch });
+  tone(c, 196 * pitch, t, 0.2, { type: 'triangle', gain: 0.18, to: 96 * pitch });
+  tone(c, 900, t, 0.04, { type: 'square', gain: 0.05, lowpass: 2400 });
+}
+
+/** An old car's horn, twice: two notes a third apart, muffled a little. For the baraat. */
+export function playHorn(strength = 1): void {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime;
+  [0, 0.26].forEach((at, i) => {
+    const length = i === 0 ? 0.17 : 0.36;
+    tone(c, 370, t + at, length, { type: 'square', gain: 0.07 * strength, lowpass: 1500 });
+    tone(c, 466, t + at, length, { type: 'square', gain: 0.06 * strength, lowpass: 1500 });
+  });
+}
+
 /** Bright rising arpeggio: "yes!" and the finale. */
 export function playTada(): void {
   const c = audio();

@@ -1,6 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { InvitationDesign } from '../invitation';
+import type { Look } from '../invitationTheme';
+
+/** Every look that has a photograph of its own; `party` is drawn. */
+type PhotoLook = Exclude<Look, 'party'>;
 
 type Spec = {
   /** The file in `public/invitation/`. */
@@ -18,12 +21,16 @@ type Spec = {
  * uploaded, so they are safe to put in a preview that other services copy. A design without one falls
  * back to the drawn preview.
  */
-export const DESIGN_PHOTOS: Partial<Record<InvitationDesign, Spec>> = {
+export const DESIGN_PHOTOS: Partial<Record<PhotoLook, Spec>> = {
+  // The swing in the courtyard and the lit stage, both set in the same gold arch.
+  mehendi: { file: 'mehendi-courtyard.webp', crop: { left: 0, top: 0.2, width: 1, height: 0.776 }, width: 400, height: 552 },
+  sangeet: { file: 'sangeet-stage.webp', crop: { left: 0, top: 0.12, width: 1, height: 0.776 }, width: 400, height: 552 },
   palace: { file: 'palace-gate.webp', crop: { left: 0, top: 0.17, width: 1, height: 0.69 }, width: 400, height: 552 },
   // The aisle at dusk, from the spire down to the lamps, so the mandap and its fire sit in the arch.
   mandir: { file: 'mandir-aisle.webp', crop: { left: 0.04, top: 0.2, width: 0.92, height: 0.56 }, width: 400, height: 552 },
   sage: { file: 'garden-fountain.webp', crop: { left: 0, top: 0.2, width: 1, height: 0.787 }, width: 1200, height: 630 },
-  regal: { file: 'baraat-car.webp', crop: { left: 0, top: 0, width: 1, height: 1 }, width: 500, height: 334 },
+  // The dressed car and the marigold arches behind it.
+  regal: { file: 'baraat-road.webp', crop: { left: 0, top: 0.49, width: 1, height: 0.375 }, width: 500, height: 334 },
 };
 
 type Sharp = import('sharp').SharpConstructor;
@@ -40,7 +47,7 @@ async function defaultLoadSharp(): Promise<Sharp> {
 }
 
 /** Cuts the design's photograph to fit the preview. The renderer cannot draw WebP, so it is re-encoded as JPEG. */
-export async function cutDesignPhoto(design: InvitationDesign, options: Options = {}): Promise<string | null> {
+export async function cutDesignPhoto(design: PhotoLook, options: Options = {}): Promise<string | null> {
   const spec = DESIGN_PHOTOS[design];
   if (!spec) return null;
   try {
@@ -64,10 +71,10 @@ export async function cutDesignPhoto(design: InvitationDesign, options: Options 
   }
 }
 
-const made = new Map<InvitationDesign, Promise<string | null>>();
+const made = new Map<PhotoLook, Promise<string | null>>();
 
 /** The design's photograph as a data URL for the preview, or null. Cut once per process. */
-export function designPhotoDataUrl(design: InvitationDesign): Promise<string | null> {
+export function designPhotoDataUrl(design: PhotoLook): Promise<string | null> {
   let url = made.get(design);
   if (!url) {
     url = cutDesignPhoto(design);

@@ -32,8 +32,19 @@ describe('invitationSongType', () => {
     expect(songFor(invitationSongType('birthday')!).file).toBe('/sounds/balloons.mp3');
   });
 
+  it('plays the wedding instrumental on a wedding and the days around it', () => {
+    for (const occasion of ['wedding', 'mehendi', 'sangeet', 'engagement', 'anniversary']) {
+      expect(songFor(invitationSongType(occasion)!).file).toBe('/sounds/wedding.mp3');
+    }
+  });
+
+  it('only points an invitation at a file that exists', () => {
+    const files = new Set(readdirSync(join(__dirname, '../../../public/sounds')));
+    expect(files.has(songFor('wedding').file.replace('/sounds/', ''))).toBe(true);
+  });
+
   it('keeps the other invitations quiet', () => {
-    for (const occasion of ['wedding', 'engagement', 'baby_shower', 'housewarming', 'graduation', 'party']) {
+    for (const occasion of ['baby_shower', 'housewarming', 'graduation', 'party']) {
       expect(invitationSongType(occasion)).toBeNull();
     }
   });

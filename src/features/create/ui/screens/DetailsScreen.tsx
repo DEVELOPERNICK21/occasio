@@ -19,16 +19,18 @@ import {
 } from '../../domain/experienceMode';
 import type { CreateStackParamList } from '../../../../shared/navigation/types';
 import { Screen } from '../../../../shared/ui/Screen';
-import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
+import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { CreateNudge, CreateProgress } from '../components/CreateProgress';
 import { MAX_REASONS, nameHint, REASON_MAX_CHARS } from '../../domain/creationRules';
+import { readyWishes } from '../../domain/festivalWishes';
 import { messageStarters } from '../../domain/messageStarters';
 
 type Props = NativeStackScreenProps<CreateStackParamList, 'Details'>;
 
 const MESSAGE_MAX = 280;
 const STARTER_WIDTH = 236;
+const WISH_WIDTH = 272;
 
 export function DetailsScreen({ navigation }: Props) {
   const { user } = useAuth();
@@ -62,6 +64,11 @@ export function DetailsScreen({ navigation }: Props) {
   const [lockOn, setLockOn] = useState(draft.passcode.length > 0);
   const messageRef = useRef<TextInputHandle>(null);
   const starters = messageStarters(draft.occasion, draft.templateType);
+  const wishes = readyWishes(draft.templateType);
+  // Stay on show while the message is still a ready wish, so someone can try another.
+  const showWishes =
+    wishes.length > 0 &&
+    (draft.message.trim().length === 0 || wishes.some((wish) => wish.text === draft.message));
   const balloonWords = draft.balloonLine
     .trim()
     .split(/\s+/)
@@ -73,10 +80,11 @@ export function DetailsScreen({ navigation }: Props) {
       subtitle="Their name and a line from you."
       progress={<CreateProgress stage="details" />}
       onBack={() => navigation.goBack()}
-      headerAction={
-        <ScreenHeaderAction
+      footer={
+        <ScreenFooterCta
           label="Preview"
           disabled={!draft.recipientName.trim()}
+          hint={!draft.recipientName.trim() ? 'Add their name' : undefined}
           onPress={() => navigation.navigate('Preview')}
         />
       }
@@ -133,6 +141,37 @@ export function DetailsScreen({ navigation }: Props) {
                       <PenLine size={14} color={colors.accentHover} strokeWidth={2} absoluteStrokeWidth />
                       <Text style={styles.starterText} numberOfLines={2}>
                         {starter.trim()}…
+                      </Text>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              </View>
+            ) : null}
+            {showWishes ? (
+              <View style={styles.starters}>
+                <Text style={styles.startersLabel}>Or send a ready wish. Change any word you like.</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={styles.starterRow}
+                >
+                  {wishes.map((wish) => (
+                    <Pressable
+                      key={wish.text}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Use this wish ${wish.for.toLowerCase()}: ${wish.text}`}
+                      accessibilityState={{ selected: draft.message === wish.text }}
+                      onPress={() => setMessage(wish.text)}
+                      style={({ pressed }) => [
+                        styles.wish,
+                        draft.message === wish.text && styles.wishChosen,
+                        pressed && styles.starterPressed,
+                      ]}
+                    >
+                      <Text style={styles.wishFor}>{wish.for}</Text>
+                      <Text style={styles.wishText} numberOfLines={5}>
+                        {wish.text}
                       </Text>
                     </Pressable>
                   ))}
@@ -360,6 +399,29 @@ const styles = StyleSheet.create({
   },
   starterText: {
     flex: 1,
+    fontSize: typography.sizeSm,
+    lineHeight: typography.sizeSm * 1.35,
+    color: colors.inkSoft,
+  },
+  wish: {
+    width: WISH_WIDTH,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  wishChosen: {
+    borderColor: colors.accent,
+  },
+  wishFor: {
+    fontSize: typography.sizeXs,
+    fontWeight: '600',
+    color: colors.accentHover,
+  },
+  wishText: {
     fontSize: typography.sizeSm,
     lineHeight: typography.sizeSm * 1.35,
     color: colors.inkSoft,

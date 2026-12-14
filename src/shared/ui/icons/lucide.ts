@@ -66,6 +66,7 @@ export { default as Search } from 'lucide-react-native/icons/search';
 export { default as Settings } from 'lucide-react-native/icons/settings';
 export { default as Share2 } from 'lucide-react-native/icons/share-2';
 export { default as Shield } from 'lucide-react-native/icons/shield';
+export { default as Smartphone } from 'lucide-react-native/icons/smartphone';
 export { default as Sparkles } from 'lucide-react-native/icons/sparkles';
 export { default as Sprout } from 'lucide-react-native/icons/sprout';
 export { default as Star } from 'lucide-react-native/icons/star';

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -21,13 +22,32 @@ export function Button({
   style,
   disabled,
   loading = false,
+  onPress,
   ...rest
 }: Props) {
   const isDisabled = disabled || loading;
+  const locked = useRef(false);
+
+  const handlePress: PressableProps['onPress'] = (event) => {
+    if (isDisabled || locked.current) return;
+    locked.current = true;
+    const result = typeof onPress === 'function' ? onPress(event) : undefined;
+    Promise.resolve(result)
+      .catch(() => undefined)
+      .then(() => {
+        // Sync navigations settle immediately — keep a short lock against double-tap.
+        return new Promise<void>((r) => setTimeout(r, 400));
+      })
+      .finally(() => {
+        locked.current = false;
+      });
+  };
 
   return (
     <Pressable
+      accessibilityRole="button"
       disabled={isDisabled}
+      onPress={handlePress}
       style={({ pressed }) => [
         styles.base,
         variant === 'primary' && styles.primary,

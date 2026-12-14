@@ -1,7 +1,7 @@
 # Invitations
 
-One link for many guests: a wedding, engagement, anniversary, birthday, baby shower, housewarming, graduation or any
-party. It is a card with a different job, so it shares the card pipeline (upload, allowance, paywall, share link) and
+One link for many guests: a wedding, mehendi, sangeet, engagement, anniversary, birthday, baby shower, housewarming,
+graduation or any party. It is a card with a different job, so it shares the card pipeline (upload, allowance, paywall, share link) and
 differs only in what the host fills in and what a guest opens.
 
 What a guest sees is in [`recipient-experience.md`](./recipient-experience.md#invitations-templatetype-invitation). The
@@ -107,6 +107,23 @@ they are three different invitations, not three colour schemes. The full descrip
 | `sage` | Garden doors | Tap the brass boss: golden doors, then satin curtains | Walk into a photographed garden towards a fountain | Scratch a foil heart, turn cards |
 | `palace` | Pink City palace | Pull a door ring | The arch fills with plum satin, a monogram draws itself, the host's photograph rests at its foot | Open the windows |
 
+## Mehendi and sangeet (Dec 2026)
+
+Each is an occasion of its own, not a design of the wedding, so a family can send it to its own guest list and the page
+says "mehendi of" and not "wedding of". Each has one look and skips the Design step. Both are one scene,
+`scenes/prewedding/`, in its own colours, with its own entrance:
+
+| Occasion | Entrance | What a guest collects |
+|---|---|---|
+| `mehendi` | Press and hold (or tap three times) on the bride's hands: the henna deepens and the couple's initials come up in the palms | Bangles |
+| `sangeet` | Tap the dhol three times: each beat brings up more of the stage lights | Beats |
+
+Samples: `/c/demo-invite-mehendi-example`, `/c/demo-invite-sangeet-example`. They are priced as any other invitation
+(the `gathering` pass) and a wedding-kit link covers them.
+
+**QR code.** Any invitation link with `/qr` added is a page to download its QR code for a printed card
+(`docs-site/src/app/c/[slug]/qr/`). The app opens it from the share screen and from History.
+
 Live samples, which the app's "See an example" opens: `/c/demo-invite-wedding-regal-example`,
 `/c/demo-invite-wedding-sage-example`, `/c/demo-invite-wedding-palace-example` (also `engagement` and `anniversary`).
 Every other occasion has one look: `/c/demo-invite-birthday-example`.
@@ -118,5 +135,6 @@ Every other occasion has one look: `/c/demo-invite-birthday-example`.
 2. Give it a palette and a family in `docs-site/src/lib/invitationTheme.ts`, and a demo in `DEMO_PLANS`. A new design is a new
    scene: a folder in `docs-site/src/components/invitation/scenes/` with its entrance, art, stylesheet and game, a theme
    in `DESIGN_THEMES`, a line in `SCENES` (`InvitationPlayer.tsx`) and its name in both `DESIGN_INFO` tables.
-3. Mirror it in `INVITATION_OCCASIONS` and `OCCASION_INFO` in the app, plus its icon and wash in `InviteOccasionTile.tsx`.
+3. Mirror it in `INVITATION_OCCASIONS` and `OCCASION_INFO` in the app, its question in `inviteJourney.ts` and its tile
+   picture in `ui/components/inviteArt.ts`.
 4. The tests check that every occasion has a theme, a demo, a readable palette and a tile.

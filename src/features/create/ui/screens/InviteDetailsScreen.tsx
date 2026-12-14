@@ -5,7 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { DateField } from '../../../../shared/ui/DateField';
 import { Field } from '../../../../shared/ui/Field';
 import { Screen } from '../../../../shared/ui/Screen';
-import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
+import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { Text } from '../../../../shared/ui/Text';
 import type { TextInputHandle } from '../../../../shared/ui/TextInput';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
@@ -102,7 +102,14 @@ function DetailsQuestions({ invitation, note, namesLocked, update, onBack, onDes
       progress={<InviteProgress stage="day" invitation={invitation} />}
       onBack={onBack}
       keyboardAware
-      headerAction={<ScreenHeaderAction label="Next" disabled={problem !== null} onPress={onNext} />}
+      footer={
+        <ScreenFooterCta
+          label="Next"
+          disabled={problem !== null}
+          hint={problem}
+          onPress={onNext}
+        />
+      }
     >
       {offersDesigns(invitation.occasion) ? (
         <Pressable

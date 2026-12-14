@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeaderAppLink } from "@/components/landing/StoreButtons";
 import { contact } from "@/lib/contact";
 
 type Props = {
@@ -9,37 +10,31 @@ export function PublicShell({ children }: Props) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)]">
       <header className="landing-glass-nav sticky top-0 z-50 border-b border-[var(--border)]">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-6">
           <Link
             href="/"
             className="rounded-[var(--radius-md)] font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
             Occasio
           </Link>
-          <div className="flex items-center gap-3">
+          <nav className="flex items-center gap-1 sm:gap-3" aria-label="Main">
             <Link
-              href="/#frames"
+              href="/#samples"
               className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition-colors hover:text-[var(--ink)] sm:inline-flex"
             >
-              Frames
+              Samples
             </Link>
-            <a
-              href={contact.appStore}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+            <Link
+              href="/#prices"
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition-colors hover:text-[var(--ink)]"
             >
-              App Store
-            </a>
-            <a
-              href={contact.playStore}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden rounded-full border border-[var(--border)] px-4 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface)] sm:inline-flex"
-            >
-              Google Play
-            </a>
-          </div>
+              Prices
+            </Link>
+            <HeaderAppLink
+              playStore={`${contact.playStore}&referrer=${encodeURIComponent("utm_source=landing&utm_medium=web&utm_campaign=header")}`}
+              appStore={contact.appStore}
+            />
+          </nav>
         </div>
       </header>
 

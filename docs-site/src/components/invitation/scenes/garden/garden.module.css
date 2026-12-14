@@ -81,24 +81,36 @@
   inset: 0;
   clip-path: url(#gardenDoorway);
 }
-/*
- * Champagne satin: the fabric's own colour, folds in two widths so they do not repeat in step, and a
- * shadow that deepens towards the floor. The cloth is wider than half the doorway so it overlaps.
- */
+/* Ivory satin, drawn: broad folds of light and shade that fall the whole height, darker towards the floor. */
 .curtain {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 50.8%;
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 250, 232, 0.75) 6%, rgba(86, 52, 18, 0.5) 15%, rgba(255, 255, 255, 0) 26%, rgba(255, 255, 255, 0) 100%) 0 0 / calc(var(--u) * 37) 100% repeat-x,
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 250, 232, 0.5) 9%, rgba(86, 52, 18, 0.4) 20%, rgba(255, 255, 255, 0) 32%) calc(var(--u) * 11) 0 / calc(var(--u) * 61) 100% repeat-x,
-    linear-gradient(rgba(255, 244, 214, 0.28), rgba(50, 30, 8, 0.4)),
-    url('/invitation/satin.webp') 0 0 / calc(var(--u) * 240) auto,
-    #d6ab70;
-  background-blend-mode: normal, normal, normal, multiply, normal;
+    linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 30%, rgba(116, 74, 22, 0.34)),
+    repeating-linear-gradient(
+      90deg,
+      #fffaf0 0,
+      #f8ecd0 calc(var(--u) * 7),
+      #e0c791 calc(var(--u) * 16),
+      #f6e7c4 calc(var(--u) * 23),
+      #fffdf6 calc(var(--u) * 30)
+    );
+  box-shadow: inset 0 0 calc(var(--u) * 14) rgba(120, 76, 20, 0.35);
   transition: transform 1.7s cubic-bezier(0.6, 0, 0.25, 1);
   will-change: transform;
+}
+/* The pelmet over them, scalloped, with a gold edge. */
+.curtains::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: calc(var(--u) * 74);
+  background:
+    radial-gradient(circle at 50% 0, #fdf3da 0 58%, #c69c4a 59% 63%, transparent 64%) 0 calc(var(--u) * 26) / calc(var(--u) * 45) calc(var(--u) * 48) repeat-x,
+    linear-gradient(#e7cf9a, #fdf3da) 0 0 / 100% calc(var(--u) * 27) no-repeat;
 }
 .curtainLeft {
   left: 0;
@@ -156,43 +168,58 @@
 .gate:not([data-stage='closed']) .door::after {
   opacity: 0.9;
 }
-.gateNames {
+.gateHead {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--u) * 52);
-  margin: 0;
-  padding: 0 calc(var(--u) * 24);
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--u) * 46) calc(var(--u) * 24) calc(var(--u) * 58);
+  background: linear-gradient(rgba(9, 24, 10, 0.92) 0%, rgba(9, 24, 10, 0.82) 62%, rgba(9, 24, 10, 0) 100%);
   text-align: center;
+  color: #fff6d8;
+  pointer-events: none;
+}
+.gateEyebrow {
+  margin: 0;
+  font-size: max(10.5px, calc(var(--u) * 10.5));
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #ebc977;
+}
+.gateNames {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: calc(var(--u) * 8) 0 0;
   font-family: var(--font-hand), 'Segoe Script', cursive;
   font-weight: 400;
-  font-size: calc(var(--u) * 42);
-  line-height: 1.05;
-  color: #fff8de;
-  isolation: isolate;
-  text-shadow:
-    0 1px 0 rgba(30, 55, 28, 0.9),
-    0 3px 6px rgba(14, 28, 10, 0.85),
-    0 8px 18px rgba(14, 28, 10, 0.6);
+  font-size: calc(var(--u) * 56);
+  line-height: 0.96;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
   overflow-wrap: anywhere;
-  pointer-events: none;
 }
-/* The carved arch is busy; a soft shade behind the names keeps them easy to read. */
-.gateNames::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--u) * -26) 0 calc(var(--u) * -22);
-  z-index: -1;
-  background: radial-gradient(ellipse 62% 62% at 50% 50%, rgba(12, 26, 10, 0.62), rgba(12, 26, 10, 0));
-  pointer-events: none;
+.gateAmp {
+  font-size: 0.55em;
+  color: #ebc977;
 }
-/* A brass boss at the seam of the doors; tap it to open them. */
+.gateDate {
+  margin: calc(var(--u) * 10) 0 0;
+  padding-top: calc(var(--u) * 8);
+  border-top: 1px solid rgba(235, 201, 119, 0.7);
+  font-size: max(11px, calc(var(--u) * 11));
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+/* A wax seal with their initials across the two doors; tap it to open them. */
 .seal {
   position: absolute;
-  left: calc(var(--u) * 152);
-  top: calc(var(--u) * 474);
-  width: calc(var(--u) * 92);
-  height: calc(var(--u) * 92);
+  left: calc(var(--u) * 149);
+  top: calc(var(--u) * 469);
+  width: calc(var(--u) * 98);
+  height: calc(var(--u) * 98);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -202,23 +229,45 @@
 }
 .seal:focus-visible {
   outline: 3px solid #fff;
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
-.sealDot {
+.sealWax {
   position: absolute;
-  inset: calc(var(--u) * 31);
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, #fff3c2, #d4a840 52%, #7a5410);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%;
+  background: radial-gradient(circle at 36% 28%, #b33a4e, #7d1a2d 56%, #4c0c19);
   box-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.55),
-    inset 0 -2px 3px rgba(60, 36, 4, 0.5);
+    0 calc(var(--u) * 7) calc(var(--u) * 14) rgba(30, 10, 4, 0.55),
+    inset 0 calc(var(--u) * -4) calc(var(--u) * 7) rgba(40, 0, 8, 0.6),
+    inset 0 calc(var(--u) * 3) calc(var(--u) * 5) rgba(255, 180, 190, 0.3);
+}
+.sealWax::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * 9);
+  border: 1.5px solid rgba(243, 214, 141, 0.85);
+  border-radius: 50%;
+  box-shadow: inset 0 2px 5px rgba(40, 0, 8, 0.5);
+}
+.sealLetters {
+  position: relative;
+  font-family: var(--font-display-serif), Georgia, serif;
+  font-weight: 600;
+  font-size: calc(var(--u) * 27);
+  line-height: 1;
+  white-space: nowrap;
+  color: #f7dc9b;
+  text-shadow: 0 1px 2px rgba(30, 0, 6, 0.7);
 }
 .sealHalo {
   position: absolute;
-  inset: calc(var(--u) * 14);
-  border: 2px solid rgba(255, 246, 207, 0.95);
+  inset: calc(var(--u) * -6);
+  border: 2px solid rgba(255, 240, 190, 0.95);
   border-radius: 50%;
-  animation: halo 2.2s ease-out infinite;
+  animation: halo 2s ease-out infinite;
   pointer-events: none;
 }
 .gate:not([data-stage='closed']) .seal {
@@ -229,24 +278,25 @@
 .gateHint {
   position: absolute;
   left: 50%;
-  top: calc(var(--u) * 722);
+  top: calc(var(--u) * 706);
   translate: -50% 0;
   width: max-content;
   max-width: calc(var(--u) * 360);
   margin: 0;
-  padding: calc(var(--u) * 7) calc(var(--u) * 16);
+  padding: calc(var(--u) * 13) calc(var(--u) * 22);
+  border: 1px solid #ebc977;
   border-radius: 999px;
-  background: rgba(255, 252, 240, 0.86);
-  box-shadow: 0 2px 10px rgba(30, 50, 20, 0.25);
+  background: rgba(14, 38, 18, 0.93);
+  box-shadow: 0 8px 20px rgba(10, 24, 8, 0.4);
   text-align: center;
-  font-size: max(11px, calc(var(--u) * 10));
-  letter-spacing: 0.2em;
+  font-size: max(12px, calc(var(--u) * 11.5));
+  font-weight: 700;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #3a3012;
-  animation: pulse 1.8s ease-in-out infinite;
+  color: #fff6d8;
   pointer-events: none;
 }
-.gate:not([data-stage='closed']) .gateNames,
+.gate:not([data-stage='closed']) .gateHead,
 .gate:not([data-stage='closed']) .gateHint {
   opacity: 0;
   transition: opacity 0.4s ease;
@@ -263,12 +313,12 @@
   --p: 0;
   position: relative;
   /* Short enough that the garden never feels like scrolling through nothing. */
-  height: 210svh;
+  height: 168svh;
 }
 .sticky {
   /* The names fade first; the garden itself stays until the page takes over, so no scroll is blank. */
-  --out: clamp(0, calc((var(--p) - 0.5) / 0.22), 1);
-  --end: clamp(0, calc((var(--p) - 0.7) / 0.3), 1);
+  --out: clamp(0, calc((var(--p) - 0.66) / 0.26), 1);
+  --end: clamp(0, calc((var(--p) - 0.74) / 0.26), 1);
   position: sticky;
   top: 0;
   height: 100svh;
@@ -281,7 +331,7 @@
   inset: auto 0 0;
   z-index: 6;
   height: 42%;
-  background: linear-gradient(transparent, var(--bg) 88%);
+  background: linear-gradient(transparent, #1b3620 88%);
   opacity: var(--end);
   pointer-events: none;
 }
@@ -338,14 +388,14 @@
 .text {
   position: absolute;
   left: calc(var(--u) * 28);
-  top: calc(var(--u) * 78);
+  top: calc(var(--u) * 52);
   width: calc(var(--u) * 344);
   z-index: 4;
-  padding: calc(var(--u) * 20) calc(var(--u) * 14) calc(var(--u) * 18);
+  padding: calc(var(--u) * 16) calc(var(--u) * 14) calc(var(--u) * 16);
   border: 1px solid rgba(201, 166, 70, 0.7);
   border-radius: calc(var(--u) * 22);
-  background: rgba(253, 250, 236, 0.88);
-  box-shadow: 0 18px 34px rgba(50, 80, 40, 0.22);
+  background: rgba(253, 250, 236, 0.93);
+  box-shadow: 0 18px 34px rgba(10, 30, 8, 0.35);
   text-align: center;
   opacity: calc(1 - var(--out));
   transform: translate3d(0, calc(var(--out) * -50px), 0);
@@ -397,10 +447,10 @@
   color: #6f8a5f;
 }
 .host {
-  margin: calc(var(--u) * 10) 0 0;
+  margin: calc(var(--u) * 8) 0 0;
   font-size: calc(var(--u) * 11.5);
   letter-spacing: 0.1em;
-  color: #6b6f5e;
+  color: #55594a;
 }
 .cue {
   position: absolute;
@@ -433,31 +483,42 @@
 
 /* ------------------------------------------------------------------ scratch to reveal */
 
+/* Still in the garden, out of focus and darker, so the foil and the lettering stand out. */
 .scratchSection {
-  padding: 60px 20px 40px;
+  /* Up over the one-pixel marker above it, so no line of the page shows between the two greens. */
+  margin-top: -2px;
+  padding: 34px 20px 66px;
   text-align: center;
-  background: linear-gradient(var(--bg), #dce9cf 90px, var(--bg) 320px);
+  color: #fff6d8;
+  background:
+    linear-gradient(#1b3620 0, rgba(20, 44, 22, 0.5) 130px, rgba(20, 44, 22, 0.66)),
+    url('/invitation/garden-fountain-soft.webp') 50% 30% / cover,
+    #1b3620;
 }
 .script {
   margin: 0;
   font-family: var(--font-hand), 'Segoe Script', cursive;
   font-weight: 400;
-  font-size: 42px;
+  font-size: 46px;
   line-height: 1.1;
   color: var(--primary);
 }
+.scratchSection .script {
+  color: #fff6d8;
+}
 .scratchHint {
-  margin: 6px 0 24px;
+  margin: 6px 0 20px;
   font-size: 14px;
-  color: var(--muted);
+  font-weight: 600;
+  color: #f1d48c;
 }
 .heartWrap {
   position: relative;
   user-select: none;
   -webkit-user-select: none;
-  width: min(78vw, 300px);
+  width: min(80vw, 310px);
   aspect-ratio: 300 / 270;
-  margin: 0 auto 52px;
+  margin: 0 auto 50px;
 }
 .heartPane {
   position: absolute;
@@ -532,7 +593,7 @@
   background: none;
   transform: translateX(-50%);
   font-size: 13px;
-  color: var(--muted);
+  color: #fff6d8;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -561,9 +622,10 @@
   margin: 0 0 22px;
   font-family: var(--font-display-serif), Georgia, serif;
   font-style: italic;
-  font-weight: 500;
-  font-size: 26px;
-  color: var(--primary);
+  font-weight: 600;
+  font-size: 24px;
+  color: #fff6d8;
+  text-shadow: 0 2px 8px rgba(10, 30, 8, 0.7);
 }
 .actions {
   display: flex;
@@ -592,7 +654,8 @@
 }
 .ghost {
   border: 1.5px solid var(--accent);
-  color: var(--primary);
+  background: rgba(255, 252, 240, 0.95);
+  color: var(--primary-deep);
 }
 .solid:active,
 .ghost:active {
@@ -606,8 +669,13 @@
 
 /* ------------------------------------------------------------------ the cards */
 
+/* The page comes back up as a sheet of paper laid over the garden. */
 .deckSection {
+  position: relative;
+  margin-top: -28px;
   padding: 36px 20px 8px;
+  border-radius: 28px 28px 0 0;
+  background: var(--bg);
   text-align: center;
 }
 .deckIntro {
@@ -639,13 +707,14 @@
 }
 .flip:last-child:nth-child(odd) {
   grid-column: 1 / -1;
-  justify-self: center;
-  width: calc(50% - 7px);
+}
+.flip:last-child:nth-child(odd) .scene {
+  aspect-ratio: 3 / 2.3;
 }
 .scene {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 3.7;
+  aspect-ratio: 3 / 4.3;
   perspective: 900px;
 }
 .flipHit {
@@ -690,53 +759,63 @@
   box-shadow: 0 14px 24px rgba(50, 80, 40, 0.22);
   text-align: center;
 }
-/* The front of a card: thick handmade paper, a gold rule inside its edge. */
+/* The front of a card: the photograph, with its name and day on it and a gold rule inside its edge. */
 .front {
+  justify-content: flex-end;
+  gap: 2px;
+  overflow: hidden;
   border-color: #d9bd7c;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 50% 35%, #fffdf6, #f3ead3);
-  color: var(--primary);
-  box-shadow: 0 14px 24px rgba(50, 80, 40, 0.16);
+  background: #2c3d22;
+  color: #fff6d8;
+  box-shadow: 0 14px 24px rgba(30, 55, 25, 0.28);
+}
+.facePhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .front::before {
   content: '';
   position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(rgba(10, 20, 6, 0) 32%, rgba(10, 20, 6, 0.72) 62%, rgba(10, 20, 6, 0.94));
+}
+.front::after {
+  content: '';
+  position: absolute;
   inset: 7px;
-  border: 1px solid rgba(185, 146, 63, 0.55);
+  border: 1px solid rgba(243, 214, 141, 0.75);
   border-radius: 14px;
   pointer-events: none;
 }
-.cornerLeaf {
-  display: none;
-}
-.faceArt {
-  width: auto;
-  max-width: 88%;
-  height: 48%;
-  margin-bottom: 2px;
-}
-/* A flowered signpost over the heading: this way to the celebrations. */
-.signpost {
-  display: block;
-  width: auto;
-  height: 96px;
-  margin: 0 auto 6px;
-  filter: drop-shadow(0 6px 8px rgba(50, 60, 30, 0.18));
-}
 .faceTitle {
+  position: relative;
+  z-index: 2;
   font-family: var(--font-hand), 'Segoe Script', cursive;
   font-weight: 400;
-  font-size: 30px;
+  font-size: 36px;
   line-height: 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.faceWhen {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .faceHint {
-  margin-top: 4px;
-  font-size: 10.5px;
+  position: relative;
+  z-index: 2;
+  margin: 3px 0 2px;
+  font-size: 9.5px;
+  font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--muted);
-  animation: pulse 2.2s ease-in-out infinite;
+  color: #f1d48c;
 }
 .back {
   transform: rotateY(180deg);
@@ -781,6 +860,8 @@
   text-align: center;
 }
 .dressIcon {
+  display: block;
+  margin: 0 auto;
   width: 40px;
   height: 40px;
   color: var(--accent);
@@ -826,15 +907,6 @@
     opacity: 0;
   }
 }
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
-  }
-}
 @keyframes rise {
   from {
     opacity: 0;
@@ -874,8 +946,6 @@
     animation: none;
   }
   .sealHalo,
-  .gateHint,
-  .faceHint,
   .cueArrow {
     animation: none;
   }
@@ -900,7 +970,9 @@
   height: calc(var(--u) * 34);
 }
 .parents {
-  padding: 40px 22px 32px;
+  margin-top: calc(var(--u) * 10);
+  padding-top: calc(var(--u) * 10);
+  border-top: 1px solid rgba(201, 166, 70, 0.7);
 }
 
 /* The lettering wrapper (GardenScene): it adds no box of its own. */

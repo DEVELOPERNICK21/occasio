@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Share, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Share, StyleSheet, View } from 'react-native';
 import { AnalyticsEvents, trackEvent } from '../../../../shared/analytics/events';
 import { Text } from '../../../../shared/ui/Text';
 import { useRequireAuth, useAuth } from '../../../auth/application/useAuth';
@@ -14,7 +14,8 @@ import { useVaultPeople } from '../../../vault/application/useVaultPeople';
 import { AUTO_SEND_LIVE } from '../../../vault/domain/autoSendStatus';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import { useTemplateCatalog } from '../../application/useTemplateCatalog';
-import { shareMessage, storyCaption } from '../../domain/shareLink';
+import { INVITATION_TEMPLATE } from '../../domain/invitation';
+import { qrPageUrl, shareMessage, storyCaption } from '../../domain/shareLink';
 import { getTemplateTheme } from '../../domain/templateTheme';
 import { audienceForRelationship, suggestRecipients, type Suggestion } from '../../domain/festivalCoach';
 import { holidayById } from '../../domain/holidays';
@@ -150,6 +151,14 @@ export function ShareSuccessScreen({ navigation, route }: Props) {
     }
   };
 
+  const handleQrCode = () => {
+    const url = qrPageUrl(shareUrl);
+    trackEvent(AnalyticsEvents.cardShared, { channel: 'qr_code' });
+    Linking.openURL(url).catch(() => {
+      Alert.alert('Could not open the QR code', `Open this address in your browser:\n${url}`);
+    });
+  };
+
   const handleCopyCaption = () => {
     Clipboard.setString(storyCaption(draft.templateType, draft.recipientName, shareUrl));
     triggerSuccessHaptic();
@@ -268,6 +277,9 @@ export function ShareSuccessScreen({ navigation, route }: Props) {
           variant="secondary"
           onPress={handleCopyCaption}
         />
+        {draft.templateType === INVITATION_TEMPLATE ? (
+          <Button label="QR code for a printed card" variant="ghost" onPress={handleQrCode} />
+        ) : null}
       </ScreenActions>
 
       {festival ? (

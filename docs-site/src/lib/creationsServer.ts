@@ -374,7 +374,8 @@ export async function createCreation(
         (claim) => claim.exists && claim.data()?.uid !== uid,
       );
       const rules = applyFreeRules(doc, eligibility, claimedElsewhere);
-      freeHeldBack = rules.freeHeldBack;
+      // A wedding never uses the free card, so a missing Google or Apple sign-in is not why it is refused.
+      freeHeldBack = rules.freeHeldBack && eventTier !== 'wedding';
       const seen = rules.seen;
       const decided = relaxed || tester ? 'pro' : decideCreateAllowance(seen, nowMs, billing, eventTier);
       if (decided === 'needs_billing' || decided === 'none') {
@@ -502,6 +503,25 @@ export type CardLookupResult =
   | { status: 'locked'; hint: string | null }
   | { status: 'expired' }
   | { status: 'not_found' };
+
+export type CardLinkEnd = { status: 'live'; endsAt: Date | null } | { status: 'expired' } | { status: 'not_found' };
+
+/** Whether a link still works and until when, without reading anything the card says. */
+export async function lookupLinkEnd(slug: string): Promise<CardLinkEnd> {
+  if (!isFirebaseAdminConfigured()) {
+    return { status: 'not_found' };
+  }
+  const snapshot = await getAdminFirestore()
+    .collection('creations')
+    .where('shareSlug', '==', slug)
+    .limit(1)
+    .select('expiresAt')
+    .get();
+  if (snapshot.empty) return { status: 'not_found' };
+
+  const endsAt = (snapshot.docs[0]!.data().expiresAt as Timestamp | undefined)?.toDate() ?? null;
+  return endsAt && endsAt < new Date() ? { status: 'expired' } : { status: 'live', endsAt };
+}
 
 export async function lookupCardBySlug(slug: string): Promise<CardLookupResult> {
   if (!isFirebaseAdminConfigured()) {

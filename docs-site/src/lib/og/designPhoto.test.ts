@@ -22,7 +22,7 @@ describe('cutDesignPhoto', () => {
   );
 
   it('has a photograph for every ceremony design', () => {
-    expect(Object.keys(DESIGN_PHOTOS).sort()).toEqual(['mandir', 'palace', 'regal', 'sage']);
+    expect(Object.keys(DESIGN_PHOTOS).sort()).toEqual(['mandir', 'mehendi', 'palace', 'regal', 'sage', 'sangeet']);
   });
 
   it('goes without a photograph rather than failing when the file or sharp is missing', async () => {

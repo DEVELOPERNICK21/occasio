@@ -4,11 +4,11 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GANESH_BLESSING, OCCASION_INFO, formatDay, formatTime, type Invitation } from '@/lib/invitation';
 import { useCountdown } from '../../Countdown';
 import { CoupleParents, Invocation } from '../../Invocation';
-import { useScene } from '../../scroll';
 import { FooterBlock, ReplyBlock } from '../Closing';
 import { CEREMONY_ART } from '../ceremony/art';
 import { Farewell, HostPhotos, PictureVenue, ceremonyFonts } from '../ceremony/Ceremony';
 import type { SceneContext } from '../context';
+import { dateSpan } from '../dates';
 import { mandirFonts } from '../mandir/fonts';
 import { fitNameSize } from '../typography';
 import baseStyles from '../../invitation.module.css';
@@ -61,21 +61,20 @@ function PlaqueCountdown({ ctx }: { ctx: SceneContext }) {
 
 /**
  * The Pink City palace, built on photographs of the lotus gate at the City Palace in Jaipur. You
- * pull a ring and the two golden doors swing open on the room inside, where a shloka appears. As
- * you scroll the arch fills with plum satin, the monogram draws itself and the names and the
- * invitation arrive, with the host's own photograph in a small arch at the foot of it, above the
- * marble terrace. Then the events are windows to open, the countdown
- * is brass plates, and the reply closes the page.
+ * pull a ring and the two golden doors swing open on a lit hall. The page opens on a plum satin arch
+ * that holds the whole invitation at once: the invocation, the names, the days, the place and the
+ * host's own photograph in a small arch at its foot, above the marble terrace. Then the shloka and
+ * the families, the countdown in brass, the events as shuttered windows, and the reply.
  */
 export function PalaceScene({ ctx }: { ctx: SceneContext }) {
   const { invitation, opened, gateGone, hostLine } = ctx;
-  const stage = useScene<HTMLDivElement>('pin');
   const sentinel = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState(false);
-  const [showers, setShowers] = useState(0);
   const info = OCCASION_INFO[invitation.occasion];
   const blessing = invitation.blessing !== 'none';
-  const size = fitNameSize(ctx.title, 330, 24, 46);
+  const longest = invitation.nameOne.length >= invitation.nameTwo.length ? invitation.nameOne : invitation.nameTwo;
+  const size = fitNameSize(longest, 290, 34, 64, 0.42);
+  const picture = ctx.photos[0] ?? ctx.defaultPhoto;
 
   useEffect(() => {
     const reply = document.getElementById('rsvp');
@@ -95,93 +94,100 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
     return () => observer.disconnect();
   }, [opened]);
 
-  const wave = (event: React.MouseEvent<HTMLElement>) => {
-    ctx.fire(event.clientX, event.clientY, 'petals', 0.8);
-    setShowers((count) => count + 1);
-  };
+  const wave = (event: React.MouseEvent<HTMLElement>) => ctx.fire(event.clientX, event.clientY, 'petals', 0.8);
 
   const first = ctx.entries[0];
   const last = ctx.entries[ctx.entries.length - 1];
-  const dates =
-    first && last && first.date !== last.date
-      ? `${formatDay(first.date, 'short')} to ${formatDay(last.date, 'short')}`
-      : formatDay(invitation.date);
+  const dates = dateSpan(first?.date ?? invitation.date, last?.date ?? invitation.date);
 
   return (
     <div className={`${styles.fonts} ${ceremonyFonts} ${mandirFonts}`}>
       {ctx.gateGone ? null : <PalaceGate ctx={ctx} />}
 
       <main className={styles.page} aria-hidden={!opened} inert={!opened}>
-        <div ref={stage} className={styles.stage}>
-          <div className={styles.sticky}>
-            <div className={styles.wall} />
-            <div className={styles.box}>
-              <div className={styles.archWrap}>
-                <ArchFrame className={styles.archLine} />
-                <div className={styles.plum} />
-              </div>
+        <div className={styles.stage}>
+          <div className={styles.wall} />
+          <div className={styles.box}>
+            <div className={styles.archWrap}>
+              <ArchFrame className={styles.archLine} />
+              <div className={styles.plum} />
+            </div>
 
-              <div className={styles.blessing}>
+            <div className={styles.card}>
+              <div className={styles.rise} style={{ '--r': 0 } as CSSProperties}>
                 {blessing ? (
-                  <>
-                    <Invocation blessing={invitation.blessing} className={styles.shlokaHead} />
-                    <p className={styles.shloka}>{GANESH_BLESSING.verse}</p>
-                    <p className={styles.shlokaMeaning}>{GANESH_BLESSING.meaning}</p>
-                  </>
+                  <Invocation blessing={invitation.blessing} tone="light" className={styles.shlokaHead} />
                 ) : (
-                  <>
-                    <p className={styles.lotusMark} aria-hidden>
-                      &#10048;
-                    </p>
-                    <p className={styles.hostCaps}>{hostLine}</p>
-                    <p className={styles.leadItalic}>{info.lead}</p>
-                  </>
+                  <p className={styles.lotusMark} aria-hidden>
+                    &#10048;
+                  </p>
                 )}
               </div>
-
-              <button
-                type="button"
-                className={styles.monogram}
-                onClick={wave}
-                aria-label="Shower petals"
-              >
-                <span className={styles.monoRing} />
-                <span className={styles.monoText}>{ctx.initials}</span>
-              </button>
-              <p className={styles.monoNote} aria-live="polite">
-                {showers === 0 ? ctx.theme.copy.showerHint : `${showers} ${showers === 1 ? 'shower' : 'showers'} of petals`}
+              <p className={`${styles.rise} ${styles.inviteSmall}`} style={{ '--r': 1 } as CSSProperties}>
+                We cordially invite you to the
+              </p>
+              <p className={`${styles.rise} ${styles.inviteBig}`} style={{ '--r': 1 } as CSSProperties}>
+                {ceremonyName(invitation)}
+              </p>
+              <h1 className={`${styles.rise} ${styles.names}`} style={{ '--r': 2, '--ns': size } as CSSProperties} aria-label={ctx.title}>
+                <span aria-hidden>{invitation.nameOne}</span>
+                {invitation.nameTwo ? (
+                  <>
+                    <span className={styles.amp} aria-hidden>
+                      &amp;
+                    </span>
+                    <span aria-hidden>{invitation.nameTwo}</span>
+                  </>
+                ) : null}
+              </h1>
+              <p className={`${styles.rise} ${styles.inviteDate}`} style={{ '--r': 3 } as CSSProperties}>
+                {dates}
+              </p>
+              <p className={`${styles.rise} ${styles.inviteVenue}`} style={{ '--r': 3 } as CSSProperties}>
+                {invitation.venueName}
+                {ctx.entries.length === 1 && first?.time ? ` · ${formatTime(first.time)}` : ''}
               </p>
 
-              <h1 className={styles.names} style={{ '--ns': size } as CSSProperties} aria-label={ctx.title}>
-                <span aria-hidden>{ctx.title}</span>
-              </h1>
-
-              <div className={styles.invite}>
-                <p className={styles.inviteSmall}>We cordially invite you to the</p>
-                <p className={styles.inviteBig}>{ceremonyName(invitation)}</p>
-                <p className={styles.inviteDate}>{dates}</p>
-                <p className={styles.inviteVenue}>{invitation.venueName}</p>
-                {first?.time ? <p className={styles.inviteVenue}>{formatTime(first.time)}</p> : null}
-              </div>
-
-              {ctx.photos[0] || ctx.defaultPhoto ? (
-                <div className={styles.portrait} data-ours={ctx.photos[0] ? undefined : ''}>
+              {picture ? (
+                <button
+                  type="button"
+                  className={`${styles.rise} ${styles.portrait}`}
+                  style={{ '--r': 4 } as CSSProperties}
+                  data-ours={ctx.photos[0] ? undefined : ''}
+                  onClick={wave}
+                  aria-label="Shower petals"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={ctx.photos[0] ?? ctx.defaultPhoto!} alt="" draggable={false} />
-                </div>
+                  <img src={picture} alt="" draggable={false} />
+                </button>
               ) : null}
-
-              <div className={styles.terrace} />
             </div>
 
-            <div className={styles.cue} aria-hidden>
-              <span className={styles.cueText}>Scroll</span>
-              <span className={styles.cueArrow} />
-            </div>
+            <div className={styles.terrace} />
           </div>
         </div>
         <div ref={sentinel} className={baseStyles.sentinel} aria-hidden />
-        <CoupleParents invitation={invitation} className={styles.parents} />
+        <section className={styles.families}>
+          {blessing ? (
+            <>
+              <p className={styles.shloka} data-reveal="up">
+                {GANESH_BLESSING.verse}
+              </p>
+              <p className={styles.shlokaMeaning} data-reveal="up">
+                {GANESH_BLESSING.meaning}
+              </p>
+            </>
+          ) : null}
+          <p className={styles.hostCaps} data-reveal="up">
+            {hostLine}
+          </p>
+          <p className={styles.leadItalic} data-reveal="up">
+            {info.lead}
+          </p>
+          <div data-reveal="up">
+            <CoupleParents invitation={invitation} className={styles.parents} />
+          </div>
+        </section>
 
         <section className={styles.counting} aria-label="Countdown">
           <p className={styles.kicker} data-reveal="up">
@@ -209,11 +215,11 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
           </p>
         ) : null}
 
-        <PictureVenue ctx={ctx} picture={CEREMONY_ART.palaceGate} focus="50% 30%" />
+        <PictureVenue ctx={ctx} />
         {/* The first photo is already in the arch at the top. */}
         <HostPhotos ctx={ctx} skip={1} />
         <ReplyBlock ctx={ctx} />
-        <Farewell ctx={ctx} picture={CEREMONY_ART.palaceGate} focus="50% 62%" />
+        <Farewell ctx={ctx} picture={CEREMONY_ART.palaceGate} focus="50% 30%" couple={false} />
         <FooterBlock ctx={ctx} />
       </main>
 

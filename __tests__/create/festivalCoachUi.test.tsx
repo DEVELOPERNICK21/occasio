@@ -315,17 +315,31 @@ describe('the pieces of the coach on screen', () => {
     expect(textOf(fallback.root)).toContain('A name is all it takes to start.');
   });
 
-  it('says who a festival is for under its date on the Home strip', async () => {
+  it('starts a wish for the person picked on the Home strip, in one tap', async () => {
+    const onPick = jest.fn();
+    const diwaliFirst = [...comingUpHolidays(now)].sort(
+      (a, b) => Number(b.holiday.id === 'diwali') - Number(a.holiday.id === 'diwali'),
+    );
     const tree = await render(
       <UpcomingHolidays
-        items={comingUpHolidays(now)}
+        items={diwaliFirst}
         now={now}
-        hints={{ diwali: 'For Mom and Priya' }}
-        onPick={jest.fn()}
+        people={{ diwali: [{ id: 'm', name: 'Mom' }, { id: 'p', name: 'Priya Sharma' }] }}
+        onPick={onPick}
         onSeeAll={jest.fn()}
       />,
     );
-    expect(textOf(tree.root)).toContain('For Mom and Priya');
+    expect(textOf(tree.root)).toContain('Wish Mom');
+    const tap = async (start: string) => {
+      const target = tree.root.findAll(
+        (n) => n.props.accessibilityLabel?.startsWith?.(start) && typeof n.props.onPress === 'function',
+      )[0]!;
+      await act(async () => target.props.onPress());
+    };
+    await tap('Diwali.');
+    await tap('Wish Priya Sharma');
+    await tap('Wish someone else');
+    expect(onPick.mock.calls.map((call) => call[1])).toEqual(['m', 'p', null]);
   });
 
   it('draws a festival’s corner decorations, and nothing for any other card', async () => {

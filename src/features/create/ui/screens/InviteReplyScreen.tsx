@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { DateField } from '../../../../shared/ui/DateField';
 import { Screen } from '../../../../shared/ui/Screen';
-import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
+import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { Text } from '../../../../shared/ui/Text';
 import { Toggle } from '../../../../shared/ui/Toggle';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
@@ -63,7 +63,14 @@ export function InviteReplyScreen({ navigation }: Props) {
       progress={<InviteProgress stage="reply" invitation={invitation} />}
       onBack={() => navigation.goBack()}
       keyboardAware
-      headerAction={<ScreenHeaderAction label="Next" disabled={problem !== null} onPress={() => navigation.navigate('AddPhotos')} />}
+      footer={
+        <ScreenFooterCta
+          label="Next"
+          disabled={problem !== null}
+          hint={problem}
+          onPress={() => navigation.navigate('AddPhotos')}
+        />
+      }
     >
       <InviteLiveCard invitation={invitation} note={draft.message} />
       <View style={styles.form}>

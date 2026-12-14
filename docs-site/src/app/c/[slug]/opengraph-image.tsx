@@ -64,7 +64,7 @@ export default async function OpengraphImage({ params }: Props) {
     const look = themeFor(occasion, design).look;
     const photo = look === 'party' ? null : await designPhotoDataUrl(look);
     const image = photo && look !== 'party'
-      ? <InvitationPhotoImage teaser={teaser} invitation={{ ...card.invitation, design: look }} photo={photo} />
+      ? <InvitationPhotoImage teaser={teaser} invitation={card.invitation} look={look} photo={photo} />
       : <InvitationImage teaser={teaser} invitation={card.invitation} />;
     const headers = { 'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' };
     const rendered = new ImageResponse(image, { ...size, headers });

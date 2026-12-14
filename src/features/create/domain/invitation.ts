@@ -24,6 +24,8 @@ export const INVITATION_LIMITS = {
 
 export const INVITATION_OCCASIONS = [
   'wedding',
+  'mehendi',
+  'sangeet',
   'engagement',
   'anniversary',
   'birthday',
@@ -109,6 +111,34 @@ export const OCCASION_INFO: Record<InvitationOccasion, InvitationOccasionInfo> =
     taglineHint: 'Optional, shown under the names',
     taglinePlaceholder: 'Together forever',
     eventSuggestions: ['Mehendi', 'Sangeet', 'Haldi', 'Wedding', 'Reception'],
+    offersBlessing: true,
+  },
+  mehendi: {
+    id: 'mehendi',
+    label: 'Mehendi',
+    blurb: 'Its own link. Guests deepen the henna to get in.',
+    couple: true,
+    nameLabel: 'First name',
+    nameTwoLabel: 'Second name',
+    namePlaceholder: 'Aarav',
+    nameTwoPlaceholder: 'Priya',
+    taglineHint: 'Optional, shown under the names',
+    taglinePlaceholder: 'Come get your hands painted',
+    eventSuggestions: ['Mehendi', 'Lunch', 'Dinner'],
+    offersBlessing: true,
+  },
+  sangeet: {
+    id: 'sangeet',
+    label: 'Sangeet',
+    blurb: 'Its own link. Guests play the dhol to get in.',
+    couple: true,
+    nameLabel: 'First name',
+    nameTwoLabel: 'Second name',
+    namePlaceholder: 'Aarav',
+    nameTwoPlaceholder: 'Priya',
+    taglineHint: 'Optional, shown under the names',
+    taglinePlaceholder: 'A night of songs',
+    eventSuggestions: ['Sangeet', 'Cocktails', 'Dinner'],
     offersBlessing: true,
   },
   engagement: {
@@ -322,9 +352,19 @@ export type InvitationPayload = {
 
 export const DEFAULT_COUNTRY_CODE = '91';
 
-/** Whether the host is asked to choose a design: only for the occasions that are a couple. */
+/**
+ * The functions before a wedding that have an invitation of their own. Each has one look made for it,
+ * so although it is a couple's, it offers no choice of design.
+ */
+export type WeddingFunction = 'mehendi' | 'sangeet';
+
+export function isWeddingFunction(occasion: InvitationOccasion): occasion is WeddingFunction {
+  return occasion === 'mehendi' || occasion === 'sangeet';
+}
+
+/** Whether the host is asked to choose a design: only for a couple's ceremony. */
 export function offersDesigns(occasion: InvitationOccasion): boolean {
-  return OCCASION_INFO[occasion].couple;
+  return OCCASION_INFO[occasion].couple && !isWeddingFunction(occasion);
 }
 
 /**
@@ -370,7 +410,9 @@ export function invitationArtUrl(baseUrl: string, file: string): string {
 
 /** The line the page shows above the names when the host writes none: what the server falls back to. */
 export function defaultHostLine(occasion: InvitationOccasion): string {
-  return occasion === 'wedding' || occasion === 'engagement' ? 'Together with their families' : 'You are invited';
+  return occasion === 'wedding' || occasion === 'engagement' || isWeddingFunction(occasion)
+    ? 'Together with their families'
+    : 'You are invited';
 }
 
 export function isInvitationOccasion(value: unknown): value is InvitationOccasion {

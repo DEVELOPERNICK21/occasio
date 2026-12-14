@@ -28,6 +28,7 @@ import { OnboardingHeader } from '../components/OnboardingHeader';
 import { OnboardingTrustStrip } from '../components/OnboardingTrustStrip';
 import { PipSays } from '../components/PipSays';
 import { ReadyStep } from '../components/ReadyStep';
+import { SourceStep } from '../components/SourceStep';
 import { type BackdropTone, StepBackdrop } from '../components/StepBackdrop';
 import { HEADLINE_FONT } from '../onboardingStyle';
 
@@ -163,6 +164,16 @@ export function OnboardingScreen({ navigation, onComplete }: Props) {
               }}
               onDate={flow.chooseDate}
               onSkip={flow.skipDate}
+            />
+          ) : null}
+
+          {flow.step === 'source' ? (
+            <SourceStep
+              selected={flow.answers.source}
+              onPick={(source) => {
+                triggerCardHaptic();
+                flow.chooseSource(source);
+              }}
             />
           ) : null}
 

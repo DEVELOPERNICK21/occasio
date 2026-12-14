@@ -1,8 +1,7 @@
 /*
- * The baraat invitation. A photograph of the couple's car, dressed for the wedding, is the gate and,
- * out of focus and dimmed, the room behind the page. The page itself is an ivory sheet of paper
- * with the photograph printed on it; each celebration is a stop on it, and honking at a stop hangs
- * a string of marigolds over the print.
+ * The baraat invitation. A photograph of the wedding car under marigold arches is the gate, the head
+ * of the page and, out of focus and dimmed, the room behind it. The page itself is an ivory sheet of
+ * paper; each celebration is a stop on it, shown in its own photograph.
  */
 
 .scene {
@@ -14,7 +13,7 @@
 /* Blurred and dimmed once (scripts/art/soft-backdrops.mjs): a live blur here was redone on every frame of the scroll. */
 .backdrop,
 .gate::before {
-  background: url('/invitation/baraat-car-soft.webp') 40% 52% / cover;
+  background: url('/invitation/baraat-road-soft.webp') 50% 50% / cover;
   transform: scale(1.12);
 }
 .backdrop {
@@ -30,103 +29,153 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 6svh 18px 5svh;
   overflow: hidden;
-  /* Maroon and lamp-light, not grey: the photograph only tints it. */
-  background: radial-gradient(130% 90% at 50% 30%, #5b1a24 0%, #2d0f15 52%, #150a0c 100%);
+  background: #2d0f15;
   text-align: center;
   touch-action: none;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.9s ease;
 }
 .gate::before {
   content: '';
   position: absolute;
   inset: 0;
-  opacity: 0.3;
-  filter: brightness(1.5) saturate(1.4);
-}
-.gate > * {
-  position: relative;
 }
 .gate[data-fading] {
   opacity: 0;
   pointer-events: none;
 }
-.gateEyebrow {
-  margin: 0;
-  font-size: 10.5px;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: #e4c377;
-}
-.gateTitle {
-  margin: 12px 0 0;
-  font-family: var(--font-display-serif), Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(32px, 10vw, 46px);
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-  color: #fbf1da;
-  text-wrap: balance;
-}
-/* The photograph as a print, with a white border, a little off the square. */
-.gateFrame {
-  width: min(100%, 520px);
-  margin: 26px 0 30px;
-  padding: 8px;
-  background: #fbf6ea;
-  box-shadow:
-    0 22px 44px rgba(0, 0, 0, 0.55),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-  transform: rotate(-1.2deg);
+/* The photograph keeps its own shape and always fills the screen, so the headlights stay where they are. */
+.gateScene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(min(100vw, 520px), 56.25svh);
+  aspect-ratio: 9 / 16;
+  translate: -50% 0;
+  transform-origin: 50% 57%;
 }
 .gatePhoto {
-  aspect-ratio: 3 / 2;
-  background: url('/invitation/baraat-car.webp') 50% 50% / cover;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gate[data-struck] .gateScene {
+  animation: driveIn 2.3s cubic-bezier(0.5, 0, 0.3, 1) 0.25s forwards;
+}
+.beam {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 235, 0.98) 0, rgba(255, 226, 160, 0.7) 18%, rgba(255, 196, 110, 0) 68%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+.beamLeft {
+  left: 6.8%;
+  top: 70.4%;
+}
+.beamRight {
+  left: 57.6%;
+  top: 70.9%;
+}
+.gate[data-struck] .beam {
+  animation: flash 1.3s ease-out forwards;
+}
+/* The names in the evening sky, on a wash of its own light so they read over the arches. */
+.gateHead {
+  position: absolute;
+  top: 0;
+  /* As wide as the photograph, so on a wide screen the wash does not run across the sides. */
+  left: 50%;
+  width: max(min(100vw, 520px), 56.25svh);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  padding: max(6svh, env(safe-area-inset-top)) 18px 56px;
+  background: linear-gradient(rgba(255, 228, 188, 0.92) 0%, rgba(255, 222, 176, 0.72) 62%, rgba(255, 214, 160, 0) 100%);
+  color: #5f1420;
+  transition: opacity 0.5s ease;
+}
+.gateEyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #7a3d0e;
+}
+.gateNames {
+  display: grid;
+  justify-items: center;
+  margin: 8px 0 0;
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(52px, 16vw, 72px);
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+.gateAmp {
+  font-size: 0.55em;
+  color: #9a6a14;
+}
+.gateDate {
+  margin: 14px 0 0;
+  padding: 8px 18px;
+  border: 1px solid #e3b95c;
+  border-radius: 999px;
+  background: #6e1d27;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff3d8;
+  box-shadow: 0 6px 16px rgba(60, 14, 8, 0.3);
 }
 .hornButton {
-  position: relative;
-  min-height: 48px;
-  padding: 0 26px;
-  border: 1px solid rgba(228, 195, 119, 0.85);
+  position: absolute;
+  left: 50%;
+  bottom: max(6svh, calc(env(safe-area-inset-bottom) + 24px));
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 60px;
+  padding: 0 22px;
+  border: 1.5px solid #f2d48c;
   border-radius: 999px;
-  background: rgba(24, 14, 9, 0.4);
-  color: #fbf1da;
+  background: linear-gradient(#8a2233, #651520);
+  color: #fff3d8;
+  box-shadow: 0 14px 30px rgba(30, 6, 4, 0.5);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  transition: opacity 0.4s ease;
 }
 .hornButton:focus-visible {
-  outline: 3px solid #e4c377;
+  outline: 3px solid #fff3d8;
   outline-offset: 5px;
 }
 .hornLabel {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-size: clamp(11.5px, 3.4vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .hornHalo {
   position: absolute;
   inset: -7px;
-  border: 1.5px solid rgba(228, 195, 119, 0.7);
+  border: 2px solid rgba(255, 231, 176, 0.9);
   border-radius: 999px;
-  animation: halo 2s ease-out infinite;
+  animation: halo 1.8s ease-out infinite;
   pointer-events: none;
 }
-.gate[data-struck] .gateFrame {
-  animation: jolt 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-.gate[data-struck] .gateEyebrow,
-.gate[data-struck] .gateTitle,
+.gate[data-struck] .gateHead,
 .gate[data-struck] .hornButton {
   opacity: 0;
-  transition: opacity 0.5s ease;
 }
 
 /* ------------------------------------------------------------------ the sheet */
@@ -149,166 +198,115 @@
   text-align: center;
   color: #2b2118;
 }
+/* The head of the page: the same road, its sky carrying the invocation and the names. */
 .hero {
+  position: relative;
+  min-height: 100svh;
+  margin: 0 -20px;
+  overflow: hidden;
+}
+.heroPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+/* The photograph melts into the paper below it. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 90px;
+  background: linear-gradient(transparent, #fbf5e8);
+}
+.heroText {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 100svh;
-  padding-top: 7svh;
+  padding: max(3.5svh, env(safe-area-inset-top)) 18px 70px;
+  background: linear-gradient(rgba(255, 233, 200, 0.94) 0%, rgba(255, 228, 190, 0.84) 66%, rgba(255, 220, 172, 0) 100%);
+  color: #5f1420;
 }
-.saveTitle {
-  margin: 0;
-  font-family: var(--font-display-serif), Georgia, serif;
-  font-weight: 600;
-  font-size: clamp(28px, 8.4vw, 36px);
-  line-height: 1.08;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #6e1d27;
-}
-.print {
-  position: relative;
-  width: 100%;
-  margin: 22px 0 22px;
-  padding: 7px;
-  background: #fff;
-  box-shadow:
-    0 12px 28px rgba(40, 20, 10, 0.3),
-    0 1px 3px rgba(40, 20, 10, 0.3);
-  transform: rotate(-1deg);
-}
-.printPhoto {
-  aspect-ratio: 3 / 2;
-  background: url('/invitation/baraat-car.webp') 46% 50% / cover;
-}
-/* The garlands the guest hangs, falling from the top edge of the print. */
-.strands {
-  position: absolute;
-  top: 7px;
-  left: 7px;
-  width: calc(100% - 14px);
-  height: 60%;
-  overflow: hidden;
-  pointer-events: none;
-}
-.strand {
-  position: absolute;
-  top: -4px;
-  width: auto;
-  height: 100%;
-  translate: -50% 0;
-  filter: drop-shadow(0 4px 4px rgba(40, 20, 0, 0.4));
-}
-.hung {
-  transform-origin: 50% 0;
-  animation:
-    hang 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both,
-    sway 3.2s ease-in-out 0.8s infinite alternate;
-}
-.saveTitle,
-.print,
-.span,
-.forLine,
-.banner,
-.tagline,
 .host {
-  opacity: 0;
-}
-[data-opened] .saveTitle {
-  animation: rise 0.9s ease 0.2s both;
-}
-[data-opened] .print {
-  animation: rise 1.1s ease 0.5s both;
-}
-[data-opened] .span {
-  animation: rise 0.9s ease 1.4s both;
-}
-[data-opened] .forLine {
-  animation: rise 0.9s ease 1.6s both;
-}
-[data-opened] .banner {
-  animation: rise 0.9s ease 1.8s both;
-}
-[data-opened] .tagline,
-[data-opened] .host {
-  animation: rise 0.9s ease 2.1s both;
-}
-.span {
-  margin: 0;
-  font-family: var(--font-display-serif), Georgia, serif;
-  font-weight: 600;
-  font-size: 19px;
-  color: #6e1d27;
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
 }
 .forLine {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-family: var(--font-display-serif), Georgia, serif;
   font-style: italic;
-  font-size: 14px;
-  color: #6b5a42;
-}
-/* The names, printed on the card between two gold rules, as on a wedding card. */
-.banner {
-  position: relative;
-  width: 100%;
-  margin-top: 16px;
-  padding: 18px 8px 20px;
-}
-.banner::before,
-.banner::after {
-  content: '';
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #b98a2f 20%, #b98a2f 80%, transparent);
-}
-.banner::before {
-  top: 0;
-}
-.banner::after {
-  bottom: 0;
+  font-size: 18px;
+  color: #6b3a14;
 }
 .names {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 0;
-  font-family: var(--font-display-serif), Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(44px, 13vw, 56px);
-  line-height: 1;
-  color: #6e1d27;
+  margin: 2px 0 0;
+  font-family: var(--font-hand), cursive;
+  font-weight: 400;
+  font-size: clamp(52px, 15.5vw, 68px);
+  line-height: 0.98;
+  color: #6e1622;
   overflow-wrap: anywhere;
 }
 .amp {
-  margin: 2px 0 4px;
-  font-family: var(--font-hand), cursive;
-  font-size: 0.62em;
+  font-size: 0.55em;
   line-height: 1.1;
-  color: #a37a2c;
+  color: #9a6a14;
+}
+.span {
+  margin: 12px 0 0;
+  padding: 9px 20px;
+  border: 1px solid #e3b95c;
+  border-radius: 999px;
+  background: #6e1d27;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #fff3d8;
+  box-shadow: 0 6px 16px rgba(60, 14, 8, 0.3);
+}
+.heroText > * {
+  opacity: 0;
+}
+[data-opened] .heroText > * {
+  animation: rise 0.9s ease both;
+}
+[data-opened] .heroText > :nth-child(1) {
+  animation-delay: 1.2s;
+}
+[data-opened] .heroText > :nth-child(2) {
+  animation-delay: 1.4s;
+}
+[data-opened] .heroText > :nth-child(3) {
+  animation-delay: 1.55s;
+}
+[data-opened] .heroText > :nth-child(4) {
+  animation-delay: 1.75s;
+}
+[data-opened] .heroText > :nth-child(5) {
+  animation-delay: 2s;
+}
+.intro {
+  padding: 24px 0 0;
 }
 .tagline {
-  margin: 12px 0 0;
+  margin: 0 0 8px;
   font-family: var(--font-hand), 'Segoe Script', cursive;
   font-weight: 400;
-  font-size: 28px;
+  font-size: 32px;
   color: #6e1d27;
 }
-.host {
-  margin: 8px 0 0;
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
-  color: #6b5a42;
-}
-.cue {
-  margin: auto 0 0;
-  padding: 28px 0 52px;
-  font-size: 11px;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: #6f5128;
-  animation: pulse 1.8s ease-in-out infinite;
+.parents {
+  font-size: 15.5px;
+  line-height: 1.6;
 }
 .kicker {
   margin: 0;
@@ -318,12 +316,12 @@
   color: #8a6a3a;
 }
 .counting {
-  padding: 36px 0 8px;
+  padding: 34px 0 8px;
 }
 .plates {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
   margin-top: 14px;
 }
 /* A number plate, the old enamelled kind: ivory with a maroon rim, and a brass bolt at each top corner. */
@@ -360,8 +358,8 @@
 }
 .plateNumber {
   font-family: var(--font-display-serif), Georgia, serif;
-  font-weight: 500;
-  font-size: 42px;
+  font-weight: 600;
+  font-size: 32px;
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
   color: #6e1d27;
@@ -457,24 +455,34 @@
   list-style: none;
 }
 .stop {
-  --focus: clamp(0, calc(1 - max(var(--p, 0) - 0.6, 0.6 - var(--p, 0)) * 3.2), 1);
+  --focus: clamp(0, calc(1 - max(var(--p, 0) - 0.66, 0.34 - var(--p, 0)) * 3), 1);
   position: relative;
-  margin: 0 0 28px;
-  opacity: calc(0.55 + 0.45 * var(--focus));
+  margin: 0 0 34px;
+  opacity: calc(0.6 + 0.4 * var(--focus));
   transform: scale(calc(0.95 + 0.05 * var(--focus)));
   /* Its own layer: the focus changes on every frame of the scroll, and the board's shadows are not redrawn for it. */
   will-change: transform, opacity;
 }
+/* The road between one stop and the next. */
+.stop:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -34px;
+  height: 28px;
+  border-left: 3px dashed #c9a24f;
+  translate: -50% 0;
+}
 .board {
   position: relative;
-  padding: 24px 16px 16px;
+  overflow: hidden;
   border: 1px solid #d9bd7c;
-  border-radius: 18px;
-  background: rgba(255, 252, 244, 0.96);
+  border-radius: 20px;
+  background: #fffcf4;
   box-shadow:
     0 0 0 5px #fbf3e4,
     0 0 0 6px #e5cf9c,
-    0 14px 28px rgba(90, 50, 10, 0.12);
+    0 16px 30px rgba(90, 50, 10, 0.18);
   text-align: center;
   transition: box-shadow 0.5s ease;
 }
@@ -482,57 +490,93 @@
   box-shadow:
     0 0 0 5px #fbf3e4,
     0 0 0 6px #d8b25c,
-    0 0 26px 4px rgba(242, 168, 50, 0.35),
-    0 14px 28px rgba(90, 50, 10, 0.12);
+    0 0 30px 6px rgba(242, 168, 50, 0.45),
+    0 16px 30px rgba(90, 50, 10, 0.18);
+}
+.stopShot {
+  position: relative;
+  aspect-ratio: 5 / 4.4;
+  overflow: hidden;
+  background: #6e3a1a;
+}
+.stopPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stopShot::after {
+  content: '';
+  position: absolute;
+  inset: 38% 0 0;
+  background: linear-gradient(transparent, rgba(40, 8, 10, 0.86));
 }
 .stopNumber {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  bottom: 14px;
+  translate: 0 -46px;
   margin: 0;
-  font-size: 11.5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 246, 225, 0.94);
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #6e1d27;
 }
-.stopArt {
-  width: auto;
-  max-width: 70%;
-  height: 128px;
-  margin: 10px auto 4px;
-}
 .stopTitle {
-  margin: 2px 0 0;
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  margin: 0;
   font-family: var(--font-display-serif), Georgia, serif;
-  font-weight: 500;
-  font-size: 32px;
-  line-height: 1.05;
-  color: #6e1d27;
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.1;
+  text-align: left;
+  color: #fff4dc;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+/* The garlands a guest hangs, dropping over the top of the picture. */
+.stopToran {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 2%;
+  border-top: 3px solid #8a5a1a;
+  animation: hang 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.stopBody {
+  padding: 12px 14px 14px;
 }
 .stopWhen {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  color: #6b5a42;
-}
-.stopTime {
-  margin: 2px 0 0;
-  font-size: 14px;
+  margin: 0;
+  font-size: 15px;
   font-weight: 700;
   color: #2b2118;
 }
 .stopPlace {
-  margin: 2px 0 0;
-  font-size: 12px;
-  line-height: 1.3;
+  margin: 3px 0 0;
+  font-size: 13px;
   color: #6b5a42;
 }
 .honk {
   width: 100%;
-  min-height: 44px;
-  margin-top: 12px;
+  min-height: 46px;
+  margin-top: 11px;
   border: 1px solid #b98a2f;
   border-radius: 999px;
   background: transparent;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: #6e1d27;
   cursor: pointer;
@@ -558,9 +602,15 @@
 /* ------------------------------------------------------------------ the end of the road */
 
 .after {
+  /* The ending is washed in maroon lamp-light, so the car keeps its warm colours. */
+  --farewell: #3f1018;
   position: relative;
   z-index: 3;
   background: var(--bg);
+}
+/* The footer carries the farewell's colour to the foot of the page. */
+.after footer {
+  background: var(--farewell);
 }
 .destination {
   padding: 0 0 12px;
@@ -598,21 +648,13 @@
   line-height: 1.1;
   color: var(--alert);
 }
-.venueTitle {
-  margin: 4px 20px 0;
-  font-family: var(--font-display-serif), Georgia, serif;
-  font-weight: 600;
-  font-size: 30px;
-  line-height: 1.15;
-  color: var(--primary);
-}
 
 /* ------------------------------------------------------------------ keyframes */
 
 @keyframes hang {
   from {
     opacity: 0;
-    transform: translateY(-45%);
+    transform: translateY(-100%);
   }
   to {
     opacity: 1;
@@ -627,37 +669,38 @@
     rotate: 1.6deg;
   }
 }
-@keyframes jolt {
+@keyframes driveIn {
+  to {
+    transform: scale(1.55);
+  }
+}
+@keyframes flash {
   0% {
-    transform: rotate(-1.2deg) scale(1);
+    opacity: 0;
   }
-  25% {
-    transform: rotate(0.6deg) scale(1.05);
+  8%,
+  16% {
+    opacity: 1;
   }
+  24% {
+    opacity: 0.2;
+  }
+  34%,
   55% {
-    transform: rotate(-1.6deg) scale(0.98);
+    opacity: 1;
   }
   100% {
-    transform: rotate(-1.2deg) scale(1);
+    opacity: 0.35;
   }
 }
 @keyframes halo {
   0% {
-    transform: scale(0.9);
-    opacity: 0.8;
+    transform: scale(0.96);
+    opacity: 0.9;
   }
   100% {
-    transform: scale(1.25);
+    transform: scale(1.18);
     opacity: 0;
-  }
-}
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
   }
 }
 @keyframes rise {
@@ -684,43 +727,20 @@
 /* ------------------------------------------------------------------ reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .saveTitle,
-  .print,
-  .span,
-  .forLine,
-  .banner,
-  .tagline,
-  .host {
+  .heroText > * {
     opacity: 1;
     animation: none !important;
   }
+  .gate[data-struck] .gateScene,
   .hornHalo,
-  .cue,
   .plateNumber,
-  .hung,
+  .stopToran,
   .toranString {
     animation: none;
   }
 }
 
-/* The invocation (Invocation.tsx) at the head of the sheet, and the parents under the names, arriving with it. */
+/* The invocation (Invocation.tsx) at the head of the page. */
 .invocation {
-  margin-bottom: 10px;
-  opacity: 0;
-}
-.parents {
-  opacity: 0;
-}
-[data-opened] .invocation {
-  animation: rise 0.9s ease 0.1s both;
-}
-[data-opened] .parents {
-  animation: rise 0.9s ease 2.1s both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .invocation,
-  .parents {
-    opacity: 1;
-    animation: none !important;
-  }
+  margin-bottom: 6px;
 }

@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { formatDay, formatTime, type InvitationEvent } from '@/lib/invitation';
-import { EventArt } from '../ceremony/Ceremony';
+import { EventPhoto } from '../ceremony/Ceremony';
 import { useInvitationTheme } from '../../theme';
 import styles from './palace.module.css';
 
@@ -13,9 +13,9 @@ type Props = {
 };
 
 /**
- * The events as the arched windows of a palace wall, side by side on a rail you swipe along. Each
- * window is shuttered and has a brass plate with its name; tap it and the shutters swing open on
- * the time and the place, with a lamp lit inside. Opening them all is the small game.
+ * The events as the arched windows of a palace wall, two to a row. Each has its golden shutters ajar
+ * on a photograph of the celebration, and the name, day, time and place under the sill; tap it and
+ * the shutters swing right open with a lamp lit inside. Opening them all is the small game.
  */
 export function Windows({ entries, lit, onToggle }: Props) {
   const { copy } = useInvitationTheme();
@@ -54,19 +54,19 @@ export function Windows({ entries, lit, onToggle }: Props) {
               >
                 <span className={styles.arch}>
                   <span className={styles.glass}>
-                    <EventArt title={event.title} className={styles.glassArt} />
-                    <span className={styles.glassDay}>{formatDay(event.date, 'weekday')}</span>
-                    <span className={styles.glassDate}>{formatDay(event.date, 'short')}</span>
-                    {event.time ? <span className={styles.glassTime}>{formatTime(event.time)}</span> : null}
-                    {event.venue ? <span className={styles.glassPlace}>{event.venue}</span> : null}
+                    <EventPhoto title={event.title} className={styles.glassPhoto} />
                   </span>
                   <span className={`${styles.shutter} ${styles.shutterLeft}`} />
                   <span className={`${styles.shutter} ${styles.shutterRight}`} />
                 </span>
                 <span className={styles.sill} />
                 <span className={styles.plate}>
-                  <span className={styles.plateNumber}>{formatDay(event.date, 'dayNumber')}</span>
                   <span className={styles.plateTitle}>{event.title}</span>
+                  <span className={styles.plateWhen}>
+                    {formatDay(event.date, 'short')}
+                    {event.time ? ` · ${formatTime(event.time)}` : ''}
+                  </span>
+                  {event.venue ? <span className={styles.platePlace}>{event.venue}</span> : null}
                 </span>
               </button>
             </li>

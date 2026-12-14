@@ -8,6 +8,7 @@ jest.mock('../../src/features/create/application/CreateDraftContext', () => ({
 jest.mock('../../src/shared/platform/haptics', () => ({
   triggerSuccessHaptic: jest.fn(),
   triggerCardHaptic: jest.fn(),
+  triggerTabHaptic: jest.fn(),
 }));
 // The shared analytics module reads stored consent, so it needs a storage to read from.
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -107,22 +108,49 @@ describe('the upcoming festivals strip', () => {
   it('shows several festivals with how soon they are, so none has to be searched for', async () => {
     const tree = await render(<UpcomingHolidays items={items} now={now} onPick={jest.fn()} onSeeAll={jest.fn()} />);
     const text = textOf(tree.root);
-    expect(text).toContain('Festivals coming up');
     for (const label of ['Diwali', 'Bhai Dooj', 'Guru Nanak Jayanti', 'Christmas', "New Year's Eve", 'New Year']) {
       expect(text).toContain(label);
     }
     expect(text).toContain('Yesterday');
-    expect(text).toContain('In 2 days');
-    expect(text).toContain('Fri 25 Dec');
+    expect(text).toContain('2d');
     expect(text).not.toContain('!');
   });
 
   it('starts a wish for the festival that is tapped', async () => {
     const onPick = jest.fn();
     const tree = await render(<UpcomingHolidays items={items} now={now} onPick={onPick} onSeeAll={jest.fn()} />);
+    await press(tree.root, 'Show Bhai Dooj');
+    expect(onPick).not.toHaveBeenCalled();
     await press(tree.root, 'Bhai Dooj.');
     expect(onPick).toHaveBeenCalledTimes(1);
     expect(onPick.mock.calls[0]![0]).toMatchObject({ id: 'bhai_dooj', label: 'Bhai Dooj' });
+    expect(onPick.mock.calls[0]![1]).toBeNull();
+  });
+
+  it('gives the date of the one that is picked', async () => {
+    const tree = await render(<UpcomingHolidays items={items} now={now} onPick={jest.fn()} onSeeAll={jest.fn()} />);
+    await press(tree.root, 'Show Christmas');
+    expect(textOf(tree.root)).toContain('Fri 25 Dec');
+  });
+
+  /** The festival shown large, as a screen reader says it. */
+  const large = async (extra: { leadId?: (typeof items)[number]['holiday']['id']; skipId?: string }) => {
+    const tree = await render(
+      <UpcomingHolidays items={items} now={now} onPick={jest.fn()} onSeeAll={jest.fn()} {...extra} />,
+    );
+    return tree.root.findAll((n) => n.props.accessibilityHint === 'Starts a card for this festival')[0]!.props
+      .accessibilityLabel as string;
+  };
+  const toCome = items.filter((item) => item.daysUntil >= 0);
+
+  it('shows the next one to come large, not the one just gone', async () => {
+    expect(await large({})).toContain(`${toCome[0]!.holiday.label}.`);
+  });
+
+  it('shows the one worth leading with large, and leaves it to the next when a card above names it', async () => {
+    const lead = toCome[2]!.holiday.id;
+    expect(await large({ leadId: lead })).toContain(`${toCome[2]!.holiday.label}.`);
+    expect(await large({ leadId: lead, skipId: lead })).toContain(`${toCome[0]!.holiday.label}.`);
   });
 
   it('opens the whole list from See all', async () => {

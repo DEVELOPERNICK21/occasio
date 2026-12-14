@@ -25,7 +25,7 @@ import { InviteProgress } from '../components/InviteProgress';
 import { validatePickedPhoto } from '../../domain/photoValidation';
 import type { CreateStackParamList } from '../../../../shared/navigation/types';
 import { Screen } from '../../../../shared/ui/Screen';
-import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
+import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { CreateNudge, CreateProgress } from '../components/CreateProgress';
 import { PhotoProblemSheet } from '../components/PhotoProblemSheet';
@@ -163,11 +163,16 @@ export function AddPhotosScreen({ navigation, route }: Props) {
       }
       progress={isInvitation ? <InviteProgress stage="photos" /> : <CreateProgress stage="photos" />}
       onBack={() => navigation.goBack()}
-      headerAction={
-        <ScreenHeaderAction
+      footer={
+        <ScreenFooterCta
           label="Next"
-          // An invitation can go on without a photo; every other card needs one.
           disabled={(draft.photoUris.length < 1 && !isInvitation) || picking}
+          hint={
+            draft.photoUris.length < 1 && !isInvitation
+              ? 'Add at least one photo'
+              : undefined
+          }
+          loading={picking}
           onPress={() => {
             if (isInvitation) {
               navigation.navigate('Preview');
@@ -206,7 +211,7 @@ export function AddPhotosScreen({ navigation, route }: Props) {
         <View style={styles.pickAction}>
           <Button
             label={filledCount === 0 ? 'Choose photos' : 'Add more photos'}
-            variant={filledCount === 0 ? 'primary' : 'secondary'}
+            variant="secondary"
             loading={picking}
             onPress={() => void handleAddMany()}
           />

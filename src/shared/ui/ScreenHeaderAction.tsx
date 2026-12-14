@@ -1,4 +1,11 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useRef } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  View,
+  type PressableProps,
+} from 'react-native';
 import { colors, spacing, typography } from '../theme/tokens';
 import { Text } from './Text';
 
@@ -12,13 +19,29 @@ type Props = {
 /** Compact primary action in the screen header — use instead of a full-width footer CTA. */
 export function ScreenHeaderAction({ label, onPress, disabled, loading = false }: Props) {
   const isDisabled = disabled || loading;
+  const locked = useRef(false);
+
+  const handlePress: PressableProps['onPress'] = () => {
+    if (isDisabled || locked.current) return;
+    locked.current = true;
+    const result = typeof onPress === 'function' ? onPress() : undefined;
+    Promise.resolve(result)
+      .catch(() => undefined)
+      .then(() => {
+        // Sync navigations settle immediately — keep a short lock against double-tap.
+        return new Promise<void>((r) => setTimeout(r, 400));
+      })
+      .finally(() => {
+        locked.current = false;
+      });
+  };
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
-      onPress={onPress}
+      onPress={handlePress}
       style={({ pressed }) => [
         styles.root,
         pressed && !isDisabled && styles.pressed,

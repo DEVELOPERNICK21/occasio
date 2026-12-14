@@ -2,6 +2,7 @@ import { eventTierFor, WEDDING_KIT_LINKS, type EventTier } from '../../billing/d
 import { launchDeal, type LaunchDeal, type StorePrice } from '../../billing/domain/launchPrice';
 import { OCCASION_INFO, shortDay, type InvitationDraft } from './invitation';
 import { SHARE_LINK_TTL_DAYS } from './shareLink';
+import { ONE_PAYMENT_NOTE } from './wishOffer';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -18,6 +19,8 @@ function isoDay(date: Date): string {
 export type InvitePassCopy = {
   title: string;
   message: string;
+  /** What the purchase includes, one short line each. */
+  benefits: readonly string[];
   /** The store's price, and the launch deal beside it while there is one. */
   price: string | null;
   deal: LaunchDeal | null;
@@ -38,7 +41,7 @@ export function invitePassCopy(input: {
   freeLeft: boolean;
   today: Date;
 }): InvitePassCopy {
-  const { invitation, price, freeLeft, today } = input;
+  const { invitation, price, today } = input;
   const label = OCCASION_INFO[invitation.occasion].label.toLowerCase();
   const freeEnds = new Date(today.getTime() + SHARE_LINK_TTL_DAYS.free * DAY_MS);
   const freeEndsIso = isoDay(freeEnds);
@@ -46,17 +49,31 @@ export function invitePassCopy(input: {
   const after = day !== '' && invitation.date > freeEndsIso;
 
   const wedding = invitationTier(invitation) === 'wedding';
-  const paid = wedding
-    ? `Pay once for ${WEDDING_KIT_LINKS} links: save the date, the invitation and three more, such as mehendi, sangeet or reception. Each lasts a year, ends without the Occasio line, and you can change it whenever you like.`
-    : 'Pay once for this event. The link lasts a year, ends without the Occasio line, and you can change it whenever you like.';
+  // A wedding is always paid with the kit: the free card covers a wish or any other invitation.
+  const freeLeft = input.freeLeft && !wedding;
+  const paid = wedding ? `Pay once for ${WEDDING_KIT_LINKS} links.` : 'Pay once for this event.';
+  const benefits = wedding
+    ? [
+        `${WEDDING_KIT_LINKS} links: save the date, the invitation and three more, such as mehendi or sangeet`,
+        'Each link lasts a full year',
+        'Ends without the Occasio line',
+        'Change the details any time, and guests need no app',
+      ]
+    : [
+        'The link lasts a full year',
+        'Ends without the Occasio line',
+        'Change the details any time',
+        'Guests need no app',
+      ];
   const warning = freeLeft && after ? ` The ${label} is on ${day}, after a free link would stop working.` : '';
   return {
     title: `Your ${label} invitation`,
     message: `${paid}${warning}`,
+    benefits,
     price: price?.label ?? null,
     deal: launchDeal(wedding ? 'wedding' : 'invitation', price, today),
     buyLabel: price ? `Buy for ${price.label}` : wedding ? 'Buy the wedding kit' : 'Buy this invitation',
-    buyDetail: 'One payment, not a subscription',
+    buyDetail: ONE_PAYMENT_NOTE,
     freeDetail: freeLeft ? `The link works for ${SHARE_LINK_TTL_DAYS.free} days, until ${shortDay(freeEndsIso)}, and ends with the Occasio line` : null,
   };
 }

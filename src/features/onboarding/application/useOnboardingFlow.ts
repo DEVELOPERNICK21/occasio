@@ -9,6 +9,7 @@ import {
   ONBOARDING_STEPS,
   type OnboardingAnswers,
   type OnboardingStepId,
+  type SourceId,
 } from '../domain/onboardingFlow';
 
 /** Step machine for the first-run funnel. Pure state + analytics; no navigation. */
@@ -51,6 +52,12 @@ export function useOnboardingFlow() {
     if (dateText) {
       trackEvent(AnalyticsEvents.onboardingDateSet);
     }
+  }, []);
+
+  /** The question is optional: not picking leaves it empty, and nothing is recorded. */
+  const chooseSource = useCallback((source: SourceId) => {
+    setAnswers((prev) => ({ ...prev, source }));
+    trackEvent(AnalyticsEvents.onboardingSourcePicked, { source });
   }, []);
 
   const openGift = useCallback(() => {
@@ -96,6 +103,7 @@ export function useOnboardingFlow() {
     chooseAudience,
     chooseOccasion,
     chooseDate,
+    chooseSource,
     openGift,
     next,
     skipDate,

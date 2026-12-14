@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
+import { formatDay } from '@/lib/invitation';
 import type { SceneContext } from '../context';
 import { useOpenGesture } from '../useOpenGesture';
 import styles from './palace.module.css';
@@ -60,6 +61,7 @@ export function PalaceGate({ ctx }: { ctx: SceneContext }) {
         <div className={styles.plaque}>
           <p className={styles.plaqueEyebrow}>You are invited</p>
           <p className={styles.plaqueNames}>{ctx.title}</p>
+          <p className={styles.plaqueDate}>{formatDay(ctx.invitation.date)}</p>
         </div>
 
         <button type="button" className={styles.ring} style={place(RING_LEFT)} aria-label="Open the invitation" {...left}>

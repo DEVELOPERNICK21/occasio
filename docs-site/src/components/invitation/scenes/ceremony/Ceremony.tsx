@@ -5,7 +5,7 @@ import { formatDay, mapsUrl, type Invitation } from '@/lib/invitation';
 import { eventKind } from '@/lib/invitationTheme';
 import { prefersReducedMotion, useScene } from '../../scroll';
 import type { SceneContext } from '../context';
-import { CEREMONY_ART, EVENT_ART } from './art';
+import { CEREMONY_ART, EVENT_ART, EVENT_PHOTO } from './art';
 import styles from './ceremony.module.css';
 
 /**
@@ -49,6 +49,15 @@ export function EventArt({ title, className }: { title: string; className?: stri
   );
 }
 
+/** A photograph of the kind of celebration, from its title (EVENT_PHOTO), filling whatever holds it. */
+export function EventPhoto({ title, className }: { title: string; className?: string }) {
+  const { src, focus } = EVENT_PHOTO[eventKind(title)];
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className={className} src={src} alt="" aria-hidden draggable={false} loading="lazy" style={{ objectPosition: focus }} />
+  );
+}
+
 /**
  * The two of them on their scooter, riding in from the right when the guest reaches them and then
  * idling there. The wrapper is what is watched (the picture starts off to the side, where it could
@@ -86,8 +95,8 @@ export function CoupleRide({ className }: { className?: string }) {
 
 type VenueProps = {
   ctx: SceneContext;
-  /** The picture in the card's window, and the part of it to keep in view. */
-  picture: string;
+  /** The picture in the card's window, and the part of it to keep in view. Without one, a gold arch with a pin. */
+  picture?: string;
   focus?: string;
 };
 
@@ -100,10 +109,19 @@ export function PictureVenue({ ctx, picture, focus = '50% 50%' }: VenueProps) {
         The venue
       </p>
       <div className={styles.venueCard} data-reveal="up">
-        <div className={styles.venueWindow} aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.venuePhoto} src={picture} alt="" draggable={false} loading="lazy" style={{ objectPosition: focus }} />
-        </div>
+        {picture ? (
+          <div className={styles.venueWindow} aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.venuePhoto} src={picture} alt="" draggable={false} loading="lazy" style={{ objectPosition: focus }} />
+          </div>
+        ) : (
+          <svg className={styles.venueMark} viewBox="0 0 96 112" aria-hidden>
+            <path d="M8 108V52C8 26 30 20 40 14c4-2.400 6-5 8-10 2 5 4 7.600 8 10 10 6 32 12 32 38v56" />
+            <path d="M16 108V54c0-20 18-25 25-30 3-2 5-4 7-7 2 3 4 5 7 7 7 5 25 10 25 30v54" />
+            <path d="M48 82s-13-12-13-23a13 13 0 0 1 26 0c0 11-13 23-13 23Z" />
+            <circle cx="48" cy="59" r="4.500" />
+          </svg>
+        )}
         <h2 className={styles.venueName} id="venue-title">
           {invitation.venueName}
         </h2>

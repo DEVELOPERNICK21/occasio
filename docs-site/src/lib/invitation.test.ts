@@ -141,7 +141,7 @@ describe('parseInvitation', () => {
 
   it('knows which occasions are couples', () => {
     const couples = OCCASIONS.filter((o) => OCCASION_INFO[o].couple);
-    expect(couples).toEqual(['wedding', 'engagement', 'anniversary']);
+    expect(couples).toEqual(['wedding', 'mehendi', 'sangeet', 'engagement', 'anniversary']);
   });
 
   it('does not need events, an address, an RSVP number or a reply-by date', () => {

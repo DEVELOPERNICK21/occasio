@@ -1,13 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { themeFor } from '../invitationTheme';
-import type { Invitation, InvitationDesign } from '../invitation';
+import { themeFor, type Look } from '../invitationTheme';
+import type { Invitation } from '../invitation';
 import { FLOWERS, marigold } from './invitationImage';
 import { heavy } from './surpriseImage';
 import type { Teaser } from './teaser';
 
 type Props = {
   teaser: Teaser;
-  invitation: Pick<Invitation, 'occasion' | 'nameOne' | 'nameTwo'> & { design: InvitationDesign };
+  invitation: Pick<Invitation, 'occasion' | 'design' | 'nameOne' | 'nameTwo'>;
+  /** The look whose layout and photograph are used. */
+  look: Exclude<Look, 'party'>;
   /** The design's own photograph, cut to fit (see `designPhotoDataUrl`). */
   photo: string;
 };
@@ -71,11 +73,11 @@ function Pill({ children, background, color }: { children: ReactNode; background
  * wedding car as a print.
  * A photograph the host uploaded never appears; the pictures here are the ones the page ships with.
  */
-export function InvitationPhotoImage({ teaser, invitation, photo }: Props) {
+export function InvitationPhotoImage({ teaser, invitation, look, photo }: Props) {
   const { palette } = themeFor(invitation.occasion, invitation.design);
   const names = invitation.nameTwo ? [invitation.nameOne, invitation.nameTwo] : [invitation.nameOne];
 
-  if (invitation.design === 'sage') {
+  if (look === 'sage') {
     return (
       <div style={{ ...fill, background: palette.primaryDeep }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -120,15 +122,19 @@ export function InvitationPhotoImage({ teaser, invitation, photo }: Props) {
     );
   }
 
-  // The palace gate and the temple aisle both sit in a gold arch on a dark ground: plum for the
-  // palace, dusk for the temple.
-  const palace = invitation.design === 'palace' || invitation.design === 'mandir';
+  // The palace gate, the temple aisle, the mehendi swing and the sangeet stage each sit in a gold
+  // arch on a dark ground of their own.
+  const palace = look === 'palace' || look === 'mandir' || look === 'mehendi' || look === 'sangeet';
   const ink = palace ? '#fff3dc' : '#6e1d27';
   const gold = palace ? '#e6c377' : palette.accent;
   const ground =
-    invitation.design === 'mandir'
+    look === 'mandir'
       ? 'linear-gradient(135deg, #3d1b30 0%, #1c0b16 100%)'
-      : palace
+      : look === 'mehendi'
+        ? 'linear-gradient(135deg, #3a5220 0%, #1d2b0c 100%)'
+        : look === 'sangeet'
+          ? 'linear-gradient(135deg, #46185c 0%, #1a0a33 100%)'
+          : palace
         ? 'linear-gradient(135deg, #4d2658 0%, #2b1335 100%)'
         : `linear-gradient(160deg, ${palette.bg} 0%, #f3e5c4 100%)`;
 

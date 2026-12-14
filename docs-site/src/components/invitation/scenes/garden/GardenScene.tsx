@@ -33,9 +33,9 @@ function HandCountdown({ ctx }: { ctx: SceneContext }) {
 }
 
 /**
- * The garden. Green doors with a brass boss open on satin curtains, the curtains draw back and you
+ * The garden. Golden doors under a green arch, sealed in wax, open on satin curtains; the curtains draw back and you
  * are standing in a walled garden with a fountain (a photograph), which you walk towards as you scroll. Then a
- * foil heart to scratch for the date, a lawn of cards to turn over for the plan, and the reply.
+ * foil heart to scratch for the date, a card with a photograph for each celebration to turn over, and the reply.
  */
 export function GardenScene({ ctx }: { ctx: SceneContext }) {
   const { invitation, opened, gateGone, hostLine } = ctx;
@@ -121,6 +121,9 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
                 <p className={`${styles.rise} ${styles.host}`} style={{ '--r': 4 } as CSSProperties}>
                   {hostLine}
                 </p>
+                <div className={styles.rise} style={{ '--r': 5 } as CSSProperties}>
+                  <CoupleParents invitation={invitation} className={styles.parents} />
+                </div>
               </div>
             </div>
 
@@ -131,7 +134,6 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
           </div>
         </div>
         <div ref={sentinel} className={baseStyles.sentinel} aria-hidden />
-        <CoupleParents invitation={invitation} className={styles.parents} />
 
         <section className={styles.scratchSection} aria-labelledby="scratch-title">
           <p className={styles.script} id="scratch-title" data-reveal="up">
@@ -175,10 +177,10 @@ export function GardenScene({ ctx }: { ctx: SceneContext }) {
           </section>
         ) : null}
 
-        <PictureVenue ctx={ctx} picture={CEREMONY_ART.gardenGate} focus="50% 40%" />
+        <PictureVenue ctx={ctx} />
         <HostPhotos ctx={ctx} />
         <ReplyBlock ctx={ctx} />
-        <Farewell ctx={ctx} picture={CEREMONY_ART.gardenFountain} focus="50% 60%" />
+        <Farewell ctx={ctx} picture={CEREMONY_ART.gardenFountain} focus="50% 60%" couple={false} />
         <FooterBlock ctx={ctx} />
       </main>
 

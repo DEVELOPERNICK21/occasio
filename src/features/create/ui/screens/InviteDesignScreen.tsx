@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StyleSheet, View } from 'react-native';
 import { Screen } from '../../../../shared/ui/Screen';
-import { ScreenHeaderAction } from '../../../../shared/ui/ScreenHeaderAction';
+import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { Text } from '../../../../shared/ui/Text';
 import { colors, spacing, typography } from '../../../../shared/theme/tokens';
 import type { InviteStackParamList } from '../../../../shared/navigation/types';
@@ -28,8 +28,8 @@ export function InviteDesignScreen({ navigation }: Props) {
       title="Choose a design"
       subtitle={`Guests get the same plan for your ${OCCASION_INFO[invitation.occasion].label.toLowerCase()} in the look you pick. Open an example to see it move.`}
       onBack={() => navigation.goBack()}
-      headerAction={
-        <ScreenHeaderAction
+      footer={
+        <ScreenFooterCta
           label="Next"
           onPress={() => navigation.navigate('InviteDetails')}
         />

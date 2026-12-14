@@ -90,9 +90,9 @@ doors that open on curtains and a garden, a palace gate, a temple door), never i
 
 | Scene (`design`) | Entrance | The story | The small game |
 |---|---|---|---|
-| **Baraat road** (`regal`) | The couple's names over a photograph of a wedding car, printed with a white border, on a maroon and lamp-light backdrop. Tap to honk: the print jolts, petals fly, and the page arrives over the same photograph, out of focus | An ivory sheet with the photograph printed on it, the names on a green banner, the countdown as four number plates, and each celebration a stop on the road you scroll down. The road ends at the venue under a marigold toran | Honk at a stop and a string of marigolds is hung over the print, up to five. |
-| **Garden doors** (`sage`) | A photograph of the green gate at the City Palace in Jaipur. Tap the brass boss: the two golden doors swing open on their hinges to champagne satin curtains, which draw back; the doorway is a hole in the wall, so the garden itself is what shows, and the whole front moves towards it | A photograph of a garden with a fountain that you walk into as you scroll: the whole frame grows around the fountain and a second copy, kept only at its edges, grows faster so the flowers sweep past. Then a foil heart to scratch, a lawn of cards, the venue | Scratch the glittering foil heart (a real canvas) to find the date; turn each card to see its day, time and place |
-| **Pink City palace** (`palace`) | A photograph of the lotus gate at the City Palace: a fan of petals over carved golden doors. Pull a door ring and the doors swing open on a lit room; the whole front then comes towards you, as if you were walking in | The wall of that gate, out of focus, behind a frosted arch. The shloka appears; as you scroll the arch fills with plum satin, the monogram draws itself, the names and the invitation arrive, and the host's own first photograph rests in a small gold arch at its foot, above the marble steps | Open each shuttered window on the rail to see its event. The countdown is four brass plates |
+| **Baraat road** (`regal`) | A photograph of a dressed classic car under marigold arches at dusk, the two names in its sky. Tap the horn button: it sounds (synthesised), the headlights flash, petals fly and the view drives forward | The same photograph as the head of the page with the invocation, names and days on it; a countdown; then each celebration a stop with its own photograph and its day, time and place in view. The road ends at a marigold toran where the two ride in on their scooter, then the venue, photos, reply and farewell | Honk at a stop and a marigold toran drops over its photograph, up to five. |
+| **Garden doors** (`sage`) | A photograph of the green gate at the City Palace in Jaipur, the names over its arch and a wax seal with their initials on the doors. Tap the seal: the golden doors swing open on ivory satin curtains, which draw back on the garden, and the front moves towards it | A garden with a fountain you walk into, one card holding the invocation, names and families. Then the foil heart on the same garden out of focus, and a photograph card for each celebration with its day and time on it | Scratch the foil heart (a real canvas) to find the date; turn each card to see its day, time and place |
+| **Pink City palace** (`palace`) | A photograph of the lotus gate at the City Palace, the names and date on a plum plaque. Pull a gold ring and the doors swing open on a hall dressed with flowers; the front then comes towards you | One screen holds the invitation: a plum satin arch with the invocation, names, days, place and the host's first photograph, above the marble steps. Then the shloka and families, a countdown in brass, and the celebrations as arched windows two to a row | Each window's gold shutters stand ajar on its photograph; tap and they swing right open and the frame glows |
 | **Temple bells** (`mandir`) | A picture of carved teak doors in a sandstone arch under a marigold toran, cut into layers: the wall with the doorway open, the two leaves behind it, and the toran, which stays in front when they open. A brass seal with the initials sits on the seam; the two standing lamps flicker. **Ring the temple bell** that hangs from the crest (you ring one on the way into a temple): each ring swings it, sounds it (synthesised, no audio file) and opens the doors a crack more, light showing down the seam; the third swings them open, and through the doorway is the page itself, the aisle you are about to walk | A picture of a marble aisle at dusk lined with brass lamps, leading to a mandap with the sacred fire and a temple behind. As you scroll the camera walks in towards the fire, the dusk lifts from your feet and **each pair of lamps catches** as you reach it, with sparks rising; the invocation and names sit in the sky. Then the families' words under a real kalash, the names to tap for a **shower of akshata** (rice), the couple's photo in a gold arch, a countdown under a small brass bell that swings each second, and the events down a thread of gold, each with Directions to its own place and Save the date | **Tie the gathbandhan**: drag the two pictured silks (her chunri, his uparna) together, or tap, and they become one knot, rice flies and the date unfolds; **light a lamp** on each event you will come to, which carries onto the reply |
 | **Save the date** (`calendar`) | None: the card is the whole invitation, shown at once | One floral card after a reel the owner liked (Nov 2026), in our own artwork: "Save the Date" writes itself into a ribbon, "For Our Wedding Ceremony" arcs in letter by letter, the month and year appear over a calendar on a mint watercolour patch, the couple ride in on a scooter, then the names, the day and the town, and Add to calendar. No plan, venue card or reply | A hand-drawn red heart hops from date to date, redrawing itself each time, and settles on theirs with a heartbeat; a tap on the calendar sends it looking again |
 | **Party** (every other occasion) | A bunch of balloons. Pop any for confetti; pop the big one and the screen lifts away | A pinned hero that assembles as you scroll, a countdown, the plan, the venue | Collect a star for each event |
@@ -111,10 +111,32 @@ and swing as arches. All are free for commercial use and need no credit; they ar
 | `palace-gate.webp` | The lotus gate, City Palace, Jaipur | [Pexels 19149579](https://www.pexels.com/photo/door-in-the-city-palace-jaipur-india-19149579/), AXP Photography, Pexels licence |
 | `garden-gate.webp` | The green gate, City Palace, Jaipur | [Pexels 16738852](https://www.pexels.com/photo/entrance-to-the-city-palace-jaipur-india-16738852/), AXP Photography, Pexels licence |
 | `garden-fountain.webp` | A garden with a fountain | [Pexels 38843961](https://www.pexels.com/photo/charming-garden-with-central-fountain-and-colorful-flowers-38843961/), Karen F, Pexels licence |
-| `baraat-car.webp` | A wedding car dressed with red flowers. **The number plate is replaced with a blank one** | [Pexels 14745476](https://www.pexels.com/photo/a-white-bridal-car-14745476/), Xuân Thống Trần, Pexels licence |
-| `satin.webp` | Gold crepe satin, the colour and fine weave of the garden curtains | [Poly Haven, Crepe Satin](https://polyhaven.com/a/crepe_satin), Rico Cilliers, CC0 |
 
 None shows a person's face. The host's own photographs are used where people belong (the palace arch and the photo stack).
+
+**Mehendi and sangeet (13 Dec 2026).** Four pictures generated for Occasio with vidIQ's image tool (GPT Image 2.6) from
+our own prompts, so they copy no one's photograph and show no face. The same originals make the two app tiles
+(`src/features/create/assets/invites/mehendi.jpg`, `sangeet.jpg`).
+
+| File | What it is |
+|---|---|
+| `mehendi-courtyard.webp` | A swing with cushions in a marigold courtyard: the backdrop and the link preview |
+| `mehendi-hands.webp` | Two hands with henna and bangles, cut out, with a clear round in each palm for an initial |
+| `sangeet-stage.webp` | A stage with drapes, lights and a mirrored floor: the backdrop and the link preview |
+| `sangeet-dhol.webp` | A dhol with marigolds and sticks, cut out |
+
+**Baraat road and the celebration cards (14 Dec 2026).** Three pictures generated for Occasio with vidIQ's image tool
+from our own prompts (kept in `docs/invitation-picture-prompts.md`). `event-sangeet.webp` is the two dressed sides of
+`sangeet-stage.webp` joined, without its empty middle, for the small cards.
+
+| File | What it is |
+|---|---|
+| `baraat-road.webp` | A dressed classic car under marigold arches, a sandstone gateway behind (`-soft` is its blurred copy) |
+| `event-haldi.webp` | Bowls of turmeric, marigolds and mango leaves: the haldi card |
+| `event-reception.webp` | A floral arch with chandeliers: reception, dinner and the other cards, and behind the palace doors |
+
+`ceremony/art.ts` `EVENT_PHOTO` says which photograph each kind of celebration gets in these three designs.
+`baraat-car.webp`, `satin.webp` and `signpost.webp` are no longer used by any page.
 
 **Party stickers (4 Dec 2026).** The party look (birthday, baby shower, housewarming, graduation, party) uses 15 small
 drawings in `public/invitation/`, 1.9 to 22 KB each (about 140 KB in all), cut one by one from two sticker sheets the
@@ -248,6 +270,13 @@ its cards are handmade paper; the palace windows' shutters are the two halves of
 (`.shutter` in `palace.module.css`, measured in `cqw`). The venue cards use each design's own photographs until there is
 a venue picture for each. Party designs keep the drawn map and the stack (`Closing.tsx`).
 
+**The redesign (14 Dec 2026).** The owner called Baraat road, Garden doors and Pink City palace poor. Cartoon pictures on
+photographs, the same venue card picture and couple at the end of all three, long empty scrolls and hard-to-read gold
+lettering went. Now: photographs on the celebration cards (`EventPhoto`), a venue card with a drawn pin arch in these
+three (`PictureVenue` without a picture), the scooter couple kept only at the end of the baraat road, and a first screen
+that says who, when and where. This replaces the parts of the two paragraphs around this one that speak of these three;
+Temple bells, Mehendi and Sangeet keep them.
+
 **The owner's sheet of pictures (30 Nov 2026).** A sheet in the scooter couple's style, transparent, cut into one file each
 (`couple-sitting`, `couple-dance`, `couple-cheer`, `couple-proposal`, `couple-toast`, `couple-standing`, `mandap`,
 `marigold-cluster`, `marigold-string`, `signpost`; 4 to 50 KB, about 200 to 300 px, so they are shown small). Each
@@ -327,7 +356,7 @@ A shared card link shows a picture, a title and a line before anyone opens it. I
 - **The message is never used.** A locked card shows no name, no sender and no photo at all.
 - **An invitation has its own preview**, in the look of its design. A wedding, engagement or anniversary shows **its
   design's own photograph** (`lib/og/invitationPhotoImage.tsx`, the photographs from the table below, cut by
-  `lib/og/designPhoto.ts`): the palace gate in an arch on plum, the garden under a card of names, the wedding car as a
+  `lib/og/designPhoto.ts`): the palace gate in an arch on plum, the garden under a card of names, the dressed car as a
   print under a marigold garland. Any other occasion keeps balloons and confetti (`lib/og/invitationImage.tsx`, which is
   also the fallback if `sharp` is missing). All show the names, the day and "Tap to open the invitation".
   Because an invitation is meant to be passed around, it does name the host and the day; **a photograph the host
@@ -381,6 +410,11 @@ page's live sample). It opens a sheet with the picture, one switch and **Share**
   one brings, can be measured.
 - Words are calm: no exclamation marks, no emoji (tested), with or without the peek.
 
+**Invitation music.** Once a guest opens it, a wedding, engagement, anniversary, mehendi or sangeet invitation plays
+`public/sounds/wedding.mp3` on a loop (56 s of shehnai, flute and santoor, generated for Occasio on 14 Dec 2026 with
+vidIQ's Lyria 3 Pro, so no one else's recording is used; re-encoded to 96 kbps with fades, 680 KB). A birthday plays the
+birthday song. The sound switch at the top right turns it off (`invitationSongType` in `occasionSongs.ts`).
+
 ## Music under the message and the finale
 
 `lib/experience/occasionMusic.ts` plays the moment's song (`public/sounds/*.mp3`, chosen in `occasionSongs.ts`)
@@ -410,13 +444,23 @@ when the page goes out of sight (a guest switching to WhatsApp), then carries on
 `SoundSwitch.tsx` sits top right from the entrance on, so sound can be turned off before it starts. It is the same
 remembered switch as on the greeting cards: muting one mutes the other.
 
-## The landing page's live sample
+## The front page (14 Dec 2026)
 
-The hero phone on `/` is an `<iframe>` of a real demo card (`/c/demo-<moment>-maya-abc123`, see
-`lib/landingMoments.ts`). Nothing loads until someone taps "Play a sample", which keeps the page light, avoids a
-scroll trap on phones, and is the tap that lets the sample play its sound. When the story detects it is framed it
-hides the "Report this card" links and the "Make one on Occasio" block so the site never nests inside itself, and
-hides its scrollbar.
+`/` is built to sell: a visitor should find their thing and its price in one tap.
+
+- **First screen:** four picture tiles with their prices (wedding, birthday or party, engagement or anniversary, a wish),
+  and a plain line when Christmas or New Year is within three weeks.
+- **Tap a tile:** that one's real samples (each opens the live `/c/demo-…` card), the price, what it includes and the
+  store button for the phone in hand. `/#wedding`, `/#birthday`, `/#engagement` and `/#wish` open straight on one; use
+  them in ads and posts.
+- Then every price, how it works, questions and a last way to the app. A small bar with the price follows on a phone.
+- **Data:** `lib/landing.ts`. Prices and fine print come from `lib/pricing.ts`, the same as `/pricing`.
+- **`NEW_APP_LIVE`** in `lib/landing.ts` is off. Turn it on once the app with the five-link kit, mehendi and sangeet is
+  live in **both** stores; that adds the two samples and the kit line. Add the kit to `pricing.ts` at the same time.
+- **Pictures** in `public/landing/designs` are phone screenshots of the samples (360x640 WebP); `tile-party.webp` is
+  composed from the party photos and `share.jpg` from four designs. Retake them when a design changes.
+- Google Play links carry `utm_source=landing` and `utm_campaign=<tile>`, so Play Console shows which offer an install
+  came from. The App Store link is untagged.
 
 ## How fast a link opens (8 Dec 2026)
 

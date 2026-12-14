@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { CalendarHeart, ChevronRight } from '../../../../shared/ui/icons/lucide';
 import { Text } from '../../../../shared/ui/Text';
+import { FestivalArt } from '../../../../shared/ui/art/FestivalArt';
+import { triggerTabHaptic } from '../../../../shared/platform/haptics';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import {
   countdownLabel,
@@ -8,34 +12,79 @@ import {
   type Holiday,
   type HolidayOccurrence,
 } from '../../domain/holidays';
+import { namesLine } from '../../domain/festivalCoach';
 import { getTemplateTheme } from '../../domain/templateTheme';
-import { FestivalArt } from '../../../../shared/ui/art/FestivalArt';
 import { festivalArtFor } from '../../domain/festivalArt';
 import { TemplateOccasionIcon } from './TemplateOccasionIcon';
+
+/** Someone saved in the Vault that a festival is worth a wish to. */
+export type FestivalPerson = { id: string; name: string };
 
 type Props = {
   /** The festivals coming up, soonest first. */
   items: readonly HolidayOccurrence[];
+  /** One to show large instead of the next one: the festival with this person's people in it. */
+  leadId?: Holiday['id'] | null;
   /** The day it is, so dates read as "Fri 20 Nov" this year and carry the year after. */
   now: Date;
-  /** Starts a card for that festival. */
-  onPick: (holiday: Holiday) => void;
+  /** Starts a card for that festival: for this person, or for nobody yet. */
+  onPick: (holiday: Holiday, personId: string | null) => void;
   /** Opens every festival and holiday. */
   onSeeAll: () => void;
-  /** A line under a festival's date, by festival id: "For Priya, Mom and 2 more". */
-  hints?: Readonly<Record<string, string>>;
+  /** Who to wish, best first, by festival id. */
+  people?: Readonly<Record<string, readonly FestivalPerson[]>>;
+  /** A festival a card above already names, so it is not said twice. It keeps its chip. */
+  skipId?: string | null;
 };
 
-/** A festival this close gets the accent colour, so tomorrow is easy to tell from next month. */
-const CLOSE_DAYS = 1;
+/** How many other people are offered beside the first. */
+const MORE_PEOPLE = 2;
+
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
+
+/** "In 11 days" is "11d" in a chip. */
+const shortCountdown = (daysUntil: number) => (daysUntil > 1 ? `${daysUntil}d` : countdownLabel(daysUntil));
+
+function Art({ holidayId, size }: { holidayId: Holiday['id']; size: number }) {
+  const art = festivalArtFor(holidayId);
+  return art ? (
+    <FestivalArt motif={art.hero} size={size} />
+  ) : (
+    <TemplateOccasionIcon templateType={holidayId} size={size * 0.7} color={getTemplateTheme(holidayId).accent} />
+  );
+}
+
+function PersonPill({ label, hint, onPress }: { label: string; hint: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={hint}
+      onPress={onPress}
+      hitSlop={6}
+      style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
+    >
+      <Text style={styles.pillText} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
 
 /**
- * The festivals coming up, in a swipeable row at the top of the screen, so nobody has to open the
- * list to find the next one. Tap a card to start a wish for it. The side padding matches `Screen`
- * (spacing.lg): the row runs to the screen edge while its first card lines up with the text.
+ * The festivals coming up, at a glance: one as a row with its button ("Wish Mom"), and all of them as small chips
+ * that swap it. Seeing what is next takes no tap, and starting a wish for it takes one.
  */
-export function UpcomingHolidays({ items, now, onPick, onSeeAll, hints }: Props) {
-  if (items.length === 0) {
+export function UpcomingHolidays({ items, now, onPick, onSeeAll, people, leadId, skipId }: Props) {
+  const [chosenId, setChosenId] = useState<Holiday['id'] | null>(null);
+  const free = items.filter((item) => item.holiday.id !== skipId);
+  // What was tapped; else the one worth leading with; else the next one still to come.
+  const shown =
+    items.find((item) => item.holiday.id === chosenId) ??
+    free.find((item) => item.holiday.id === leadId) ??
+    free.find((item) => item.daysUntil >= 0) ??
+    items[0];
+
+  if (!shown) {
     return (
       <Pressable
         accessibilityRole="button"
@@ -52,81 +101,111 @@ export function UpcomingHolidays({ items, now, onPick, onSeeAll, hints }: Props)
     );
   }
 
+  const { holiday, date, daysUntil } = shown;
+  const theme = getTemplateTheme(holiday.id);
+  const when = countdownLabel(daysUntil);
+  const day = holidayDateLabel(date, now);
+  const [first, ...others] = people?.[holiday.id] ?? [];
+  const forLine = first ? `. For ${namesLine([first, ...others].map((p) => p.name))}` : '';
+
   return (
-    <View style={styles.section}>
-      <View style={styles.header}>
-        <View style={styles.titleRow}>
-          <CalendarHeart size={18} color={colors.ink} strokeWidth={2} absoluteStrokeWidth />
-          <Text style={styles.title}>Festivals coming up</Text>
-        </View>
+    <View style={styles.section} accessibilityLabel="Festivals coming up">
+      <Animated.View
+        key={holiday.id}
+        entering={FadeIn.duration(180)}
+        style={[styles.spot, { backgroundColor: theme.softBackground, borderColor: theme.accentSecondary }]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${holiday.label}. ${when}, ${day}${forLine}`}
+          accessibilityHint="Starts a card for this festival"
+          onPress={() => onPick(holiday, first?.id ?? null)}
+          style={({ pressed }) => [styles.main, pressed && styles.pressed]}
+        >
+          <View style={styles.art}>
+            <Art holidayId={holiday.id} size={40} />
+          </View>
+          <View style={styles.copy}>
+            <Text style={styles.name} numberOfLines={1}>
+              {holiday.label}
+            </Text>
+            <Text style={styles.when} numberOfLines={1}>
+              <Text style={styles.whenStrong}>{when}</Text>
+              {` · ${day}`}
+            </Text>
+          </View>
+          <View style={styles.go}>
+            <Text style={styles.goText} numberOfLines={1}>
+              {first ? `Wish ${firstName(first.name)}` : 'Send wish'}
+            </Text>
+          </View>
+        </Pressable>
+        {others.length > 0 ? (
+          <View style={styles.others}>
+            <Text style={styles.or}>or</Text>
+            {others.slice(0, MORE_PEOPLE).map((person) => (
+              <PersonPill
+                key={person.id}
+                label={firstName(person.name)}
+                hint={`Wish ${person.name} for ${holiday.label}`}
+                onPress={() => onPick(holiday, person.id)}
+              />
+            ))}
+            <PersonPill
+              label="Someone else"
+              hint={`Wish someone else for ${holiday.label}`}
+              onPress={() => onPick(holiday, null)}
+            />
+          </View>
+        ) : null}
+      </Animated.View>
+
+      <View style={styles.chipRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.scroller}
+          contentContainerStyle={styles.chips}
+        >
+          {items.map((item) => {
+            const selected = item.holiday.id === holiday.id;
+            const chipTheme = getTemplateTheme(item.holiday.id);
+            return (
+              <Pressable
+                key={item.holiday.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`Show ${item.holiday.label}, ${countdownLabel(item.daysUntil).toLowerCase()}`}
+                onPress={() => {
+                  triggerTabHaptic();
+                  setChosenId(item.holiday.id);
+                }}
+                hitSlop={{ top: 4, bottom: 4 }}
+                style={[
+                  styles.chip,
+                  selected && { backgroundColor: chipTheme.softBackground, borderColor: chipTheme.accent },
+                ]}
+              >
+                <Art holidayId={item.holiday.id} size={20} />
+                <Text style={styles.chipName} numberOfLines={1}>
+                  {item.holiday.label}
+                </Text>
+                <Text style={styles.chipDays}>{shortCountdown(item.daysUntil)}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="See all festivals and holidays"
           onPress={onSeeAll}
           hitSlop={8}
-          style={styles.seeAll}
+          style={styles.all}
         >
-          <Text style={styles.seeAllText}>See all</Text>
+          <Text style={styles.allText}>All</Text>
           <ChevronRight size={16} color={colors.accent} strokeWidth={2} absoluteStrokeWidth />
         </Pressable>
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.scroller}
-        contentContainerStyle={styles.cards}
-        accessibilityLabel="Festivals coming up"
-      >
-        {items.map(({ holiday, date, daysUntil }) => {
-          const theme = getTemplateTheme(holiday.id);
-          const when = countdownLabel(daysUntil);
-          const day = holidayDateLabel(date, now);
-          const art = festivalArtFor(holiday.id);
-          const hint = hints?.[holiday.id];
-          return (
-            <Pressable
-              key={holiday.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${holiday.label}. ${when}, ${day}${hint ? `. ${hint}` : ''}`}
-              accessibilityHint="Starts a card for this festival"
-              onPress={() => onPick(holiday)}
-              android_ripple={{ color: theme.softBackground, borderless: false }}
-              style={({ pressed }) => [
-                styles.card,
-                { backgroundColor: theme.softBackground, borderColor: theme.accentSecondary },
-                pressed && styles.pressed,
-              ]}
-            >
-              <View style={[styles.icon, { backgroundColor: colors.surface }]}>
-                {art ? (
-                  <FestivalArt motif={art.hero} size={34} />
-                ) : (
-                  <TemplateOccasionIcon templateType={holiday.id} size={20} color={theme.accent} />
-                )}
-              </View>
-              <Text style={styles.name} numberOfLines={2}>
-                {holiday.label}
-              </Text>
-              <View style={styles.when}>
-                <Text
-                  style={[styles.whenText, { color: daysUntil <= CLOSE_DAYS ? theme.accent : colors.ink }]}
-                  numberOfLines={1}
-                >
-                  {when}
-                </Text>
-                <Text style={styles.day} numberOfLines={1}>
-                  {day}
-                </Text>
-                {hint ? (
-                  <Text style={[styles.hint, { color: theme.accent }]} numberOfLines={1}>
-                    {hint}
-                  </Text>
-                ) : null}
-              </View>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
     </View>
   );
 }
@@ -135,82 +214,132 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.sm,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  titleRow: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
+  spot: {
+    padding: spacing.sm,
     gap: spacing.sm,
-  },
-  title: {
-    fontSize: typography.sizeMd,
-    fontWeight: typography.weightSemibold,
-    color: colors.ink,
-  },
-  seeAll: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    minHeight: 32,
-  },
-  seeAllText: {
-    fontSize: typography.sizeSm,
-    fontWeight: typography.weightMedium,
-    color: colors.accent,
-  },
-  scroller: {
-    marginHorizontal: -spacing.lg,
-  },
-  cards: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  card: {
-    width: 148,
-    minHeight: 148,
-    gap: spacing.sm,
-    padding: spacing.md,
     borderRadius: radius.lg,
     borderWidth: 1,
+  },
+  main: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   pressed: {
     opacity: 0.85,
   },
-  icon: {
-    width: 44,
-    height: 44,
+  art: {
+    width: 52,
+    height: 52,
     borderRadius: radius.md,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  copy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   name: {
     fontSize: typography.sizeMd,
     fontWeight: typography.weightSemibold,
-    lineHeight: typography.sizeMd * 1.2,
     color: colors.ink,
     letterSpacing: -0.2,
   },
   when: {
-    marginTop: 'auto',
-    gap: 1,
-  },
-  whenText: {
-    fontSize: typography.sizeSm,
-    fontWeight: typography.weightSemibold,
-  },
-  day: {
     fontSize: typography.sizeXs,
     color: colors.inkSoft,
   },
-  hint: {
+  whenStrong: {
+    fontWeight: typography.weightSemibold,
+    color: colors.ink,
+  },
+  go: {
+    minHeight: 40,
+    maxWidth: 140,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+    backgroundColor: colors.accentHover,
+  },
+  goText: {
+    fontSize: typography.sizeSm,
+    fontWeight: typography.weightSemibold,
+    color: colors.white,
+  },
+  others: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    paddingLeft: spacing.xs,
+  },
+  or: {
     fontSize: typography.sizeXs,
+    color: colors.inkSoft,
+  },
+  pill: {
+    minHeight: 32,
+    maxWidth: 140,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  pillText: {
+    fontSize: typography.sizeSm,
     fontWeight: typography.weightMedium,
+    color: colors.ink,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  /* The chips run to the screen's left edge; the side padding matches `Screen` (spacing.lg). */
+  scroller: {
+    flex: 1,
+    marginLeft: -spacing.lg,
+  },
+  chips: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingLeft: spacing.lg,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  chipName: {
+    maxWidth: 120,
+    fontSize: typography.sizeSm,
+    fontWeight: typography.weightMedium,
+    color: colors.ink,
+  },
+  chipDays: {
+    fontSize: typography.sizeXs,
+    color: colors.muted,
+  },
+  all: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    minHeight: 36,
+  },
+  allText: {
+    fontSize: typography.sizeSm,
+    fontWeight: typography.weightMedium,
+    color: colors.accent,
   },
   emptyLink: {
     flexDirection: 'row',

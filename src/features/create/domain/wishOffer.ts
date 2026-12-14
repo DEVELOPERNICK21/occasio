@@ -9,9 +9,16 @@ export function singleWishPlan(plans: readonly BillingPlan[]): BillingPlan | nul
   return plans.find((plan) => plan.id.toLowerCase().includes(PACKAGE_SINGLE_WISH)) ?? null;
 }
 
+/** The line under the Buy button: said once, plainly, because it is the thing people check first. */
+export const ONE_PAYMENT_NOTE = 'One payment. Not a subscription. Nothing renews.';
+
 export type WishOfferCopy = {
   title: string;
   message: string;
+  /** What the card includes, one short line each. Empty when there is nothing to sell. */
+  benefits: readonly string[];
+  /** Under the Buy button. */
+  note: string;
   /** Null when the store has nothing to sell right now. */
   price: string | null;
   deal: LaunchDeal | null;
@@ -36,6 +43,8 @@ export function wishOfferCopy(input: {
     return {
       title: 'One more card',
       message: `${why}Cards are not on sale just now. Check your connection and try again.`,
+      benefits: [],
+      note: ONE_PAYMENT_NOTE,
       price: null,
       deal: null,
       buyLabel: null,
@@ -43,7 +52,13 @@ export function wishOfferCopy(input: {
   }
   return {
     title: 'One more card',
-    message: `${why}Pay once for one card. Its link works for ${SHARE_LINK_TTL_DAYS.free} days.`,
+    message: `${why}Pay once for one more card.`,
+    benefits: [
+      `The link works for ${SHARE_LINK_TTL_DAYS.free} days`,
+      'Change the message or photo any time',
+      'They open it in a browser, no app needed',
+    ],
+    note: ONE_PAYMENT_NOTE,
     price: plan.priceLabel,
     deal: launchDeal('wish', { label: plan.priceLabel, amount: plan.priceAmount, currency: plan.currency }, today),
     buyLabel: `Buy for ${plan.priceLabel}`,

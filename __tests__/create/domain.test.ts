@@ -8,6 +8,7 @@ import {
   computeShareLinkExpiresAt,
   shareLinkTtlDays,
   shareMessage,
+  qrPageUrl,
 } from '../../src/features/create/domain/shareLink';
 import {
   effectForMoment,
@@ -365,5 +366,12 @@ describe('viral-loop draft rules', () => {
     const caption = shareLink.storyCaption('birthday', 'Aanya', 'https://x/c/abc');
     expect(caption).toContain('Aanya');
     expect(caption.endsWith('https://x/c/abc')).toBe(true);
+  });
+});
+
+describe('qrPageUrl', () => {
+  it('points at the QR page of the same link', () => {
+    expect(qrPageUrl('https://x.test/c/abc123')).toBe('https://x.test/c/abc123/qr');
+    expect(qrPageUrl('https://x.test/c/abc123/?from=app')).toBe('https://x.test/c/abc123/qr');
   });
 });

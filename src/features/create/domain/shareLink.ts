@@ -36,6 +36,11 @@ export function shareLinkTtlDays(
  * Addressed to the person receiving it, not describing the app. Kept short so
  * chat previews are not pushed out of view.
  */
+/** The web page that gives a link as a QR code to download, for a printed card. */
+export function qrPageUrl(shareUrl: string): string {
+  return `${shareUrl.split(/[?#]/)[0]!.replace(/\/+$/, '')}/qr`;
+}
+
 export function shareMessage(recipientName: string, fromName: string): string {
   const to = recipientName.trim();
   const from = fromName.trim();

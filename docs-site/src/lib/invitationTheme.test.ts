@@ -1,4 +1,4 @@
-import { DESIGNS, OCCASIONS, OCCASION_INFO } from './invitation';
+import { DESIGNS, OCCASIONS, OCCASION_INFO, offersDesigns } from './invitation';
 import { DESIGN_THEMES, THEMES, eventKind, themeFor, themeVars } from './invitationTheme';
 
 /** WCAG relative luminance of a `#rrggbb` colour. */
@@ -20,9 +20,19 @@ describe('invitation themes', () => {
     for (const occasion of OCCASIONS) {
       expect(themeFor(occasion)).toBe(THEMES[occasion]);
     }
-    expect(OCCASIONS.filter((o) => THEMES[o].family === 'regal')).toEqual(['wedding', 'engagement', 'anniversary']);
-    // The ceremonies are the couples: they share the regal look and its two-name layout.
-    expect(OCCASIONS.filter((o) => OCCASION_INFO[o].couple)).toEqual(['wedding', 'engagement', 'anniversary']);
+    const couples = ['wedding', 'mehendi', 'sangeet', 'engagement', 'anniversary'];
+    expect(OCCASIONS.filter((o) => THEMES[o].family === 'regal')).toEqual(couples);
+    // The ceremonies are the couples: they share the regal family and its two-name layout.
+    expect(OCCASIONS.filter((o) => OCCASION_INFO[o].couple)).toEqual(couples);
+  });
+
+  it('gives a mehendi and a sangeet their own look, whatever design is asked for', () => {
+    expect(OCCASIONS.filter((o) => offersDesigns(o))).toEqual(['wedding', 'engagement', 'anniversary']);
+    for (const design of DESIGNS) {
+      expect(themeFor('mehendi', design)).toBe(THEMES.mehendi);
+      expect(themeFor('sangeet', design)).toBe(THEMES.sangeet);
+    }
+    expect([THEMES.mehendi.look, THEMES.sangeet.look]).toEqual(['mehendi', 'sangeet']);
   });
 
   it('dresses a ceremony in the design asked for, and leaves every other occasion alone', () => {

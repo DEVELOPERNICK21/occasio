@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
-import { CreditCard, Gift } from '../../../../shared/ui/icons/lucide';
+import { Gift } from '../../../../shared/ui/icons/lucide';
 import { ActionSheet, type SheetAction } from '../../../../shared/ui/ActionSheet';
 import { PipFriend } from '../../../../shared/ui/PipFriend';
+import { OfferBenefits } from './OfferBenefits';
 import { PriceTag } from '../../../../shared/ui/PriceTag';
 import { spacing } from '../../../../shared/theme/tokens';
 import type { InvitePassCopy } from '../../domain/invitePass';
@@ -21,7 +22,7 @@ type Props = {
 export function InvitePassSheet({ copy, onBuy, onUseFree, onClose }: Props) {
   const actions: SheetAction[] = copy
     ? [
-        { id: 'buy', label: copy.buyLabel, description: copy.buyDetail, icon: CreditCard, onPress: onBuy },
+        { id: 'buy', label: copy.buyLabel, description: copy.buyDetail, emphasis: 'primary', onPress: onBuy },
         ...(copy.freeDetail
           ? [{ id: 'free', label: 'Use my free card', description: copy.freeDetail, icon: Gift, onPress: onUseFree }]
           : []),
@@ -32,6 +33,7 @@ export function InvitePassSheet({ copy, onBuy, onUseFree, onClose }: Props) {
       visible={copy !== null}
       title={copy?.title ?? ''}
       message={copy?.message}
+      body={copy ? <OfferBenefits items={copy.benefits} /> : null}
       header={
         <View style={styles.header}>
           <PipFriend spot="invitePass" variant="inline" size={72} />

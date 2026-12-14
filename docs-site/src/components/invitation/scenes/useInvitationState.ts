@@ -13,6 +13,7 @@ import {
   invitationTitle,
   type Invitation,
   type InvitationEvent,
+  type Occasion,
 } from '@/lib/invitation';
 import type { InvitationTheme } from '@/lib/invitationTheme';
 import type { RecipientCard } from '@/lib/recipientCard';
@@ -22,6 +23,12 @@ import type { SceneContext } from './context';
 
 /** Our drawing of the bride and groom (public/invitation), shown when a couple sends no photo. */
 export const DEFAULT_COUPLE_PHOTO = '/invitation/couple-standing.webp';
+
+/** At the functions before the wedding, our two are drawn as they are that day: sitting, dancing. */
+const FUNCTION_COUPLE: Partial<Record<Occasion, string>> = {
+  mehendi: '/invitation/couple-sitting.webp',
+  sangeet: '/invitation/couple-dance.webp',
+};
 
 /** The state every scene shares: the entrance, the collected events and the effects. */
 export function useInvitationState(
@@ -47,7 +54,7 @@ export function useInvitationState(
   // A couple's invitation sent without a photo still has a picture: ours, of the bride and groom.
   const defaultPhoto =
     photos.length === 0 && OCCASION_INFO[card.invitation.occasion].couple && card.invitation.design !== 'calendar'
-      ? DEFAULT_COUPLE_PHOTO
+      ? (FUNCTION_COUPLE[card.invitation.occasion] ?? DEFAULT_COUPLE_PHOTO)
       : null;
 
   const song = invitationSongType(invitation.occasion);
