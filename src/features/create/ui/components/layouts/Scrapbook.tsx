@@ -1,9 +1,10 @@
-import { Image, StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { colors, radius, shadow, spacing } from '../../../../../shared/theme/tokens';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CollageLetterBand } from './CollageLetterBand';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 type Print = { frame: ViewStyle; tape: ViewStyle; tapeColor: string };
 
@@ -52,7 +53,7 @@ export function Scrapbook({
             <View key={i} style={[styles.print, print.frame]}>
               <View style={styles.photoBox}>
                 {photoUris[i] ? (
-                  <Image source={{ uri: photoUris[i] }} style={styles.photo} resizeMode="cover" />
+                  <FramedPhoto uri={photoUris[i]} style={styles.photo} />
                 ) : (
                   <View style={styles.photoFallback} />
                 )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GANESH_BLESSING, OCCASION_INFO, formatDay, formatTime, type Invitation } from '@/lib/invitation';
+import { CardPhoto } from '@/components/CardPhoto';
 import { useCountdown } from '../../Countdown';
 import { CoupleParents, Invocation } from '../../Invocation';
 import { FooterBlock, ReplyBlock } from '../Closing';
@@ -157,8 +158,7 @@ export function PalaceScene({ ctx }: { ctx: SceneContext }) {
                   onClick={wave}
                   aria-label="Shower petals"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={picture} alt="" draggable={false} />
+                  <CardPhoto src={picture} draggable={false} />
                 </button>
               ) : null}
             </div>

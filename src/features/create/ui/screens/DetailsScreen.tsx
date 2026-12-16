@@ -6,7 +6,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { PenLine } from '../../../../shared/ui/icons/lucide';
+import { ChevronRight, PenLine } from '../../../../shared/ui/icons/lucide';
 import { Field } from '../../../../shared/ui/Field';
 import { Text } from '../../../../shared/ui/Text';
 import { TextInput, type TextInputHandle } from '../../../../shared/ui/TextInput';
@@ -21,7 +21,7 @@ import type { CreateStackParamList } from '../../../../shared/navigation/types';
 import { Screen } from '../../../../shared/ui/Screen';
 import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
-import { CreateNudge, CreateProgress } from '../components/CreateProgress';
+import { CreateProgress } from '../components/CreateProgress';
 import { MAX_REASONS, nameHint, REASON_MAX_CHARS } from '../../domain/creationRules';
 import { readyWishes } from '../../domain/festivalWishes';
 import { messageStarters } from '../../domain/messageStarters';
@@ -62,6 +62,14 @@ export function DetailsScreen({ navigation }: Props) {
   const reasonRows =
     draft.reasons.length > 0 ? draft.reasons : ['', '', ''];
   const [lockOn, setLockOn] = useState(draft.passcode.length > 0);
+  // The extras stay folded until asked for, unless this card already uses one.
+  const [more, setMore] = useState(
+    () =>
+      draft.passcode.length > 0 ||
+      Boolean(draft.hasPasscode) ||
+      draft.balloonLine.trim().length > 0 ||
+      draft.reasons.some((reason) => reason.trim().length > 0),
+  );
   const messageRef = useRef<TextInputHandle>(null);
   const starters = messageStarters(draft.occasion, draft.templateType);
   const wishes = readyWishes(draft.templateType);
@@ -79,18 +87,17 @@ export function DetailsScreen({ navigation }: Props) {
       title="Your words"
       subtitle="Their name and a line from you."
       keyboardAware
-      progress={<CreateProgress stage="details" />}
+      progress={<CreateProgress stage="details" ready={Boolean(draft.recipientName.trim())} />}
       onBack={() => navigation.goBack()}
       footer={
         <ScreenFooterCta
-          label="Preview"
+          label="See my card"
           disabled={!draft.recipientName.trim()}
           hint={!draft.recipientName.trim() ? 'Add their name' : undefined}
           onPress={() => navigation.navigate('Preview')}
         />
       }
     >
-      <CreateNudge stage="details" />
       <View style={styles.form}>
         <Field label="To" hint={nameHint(isEditing)}>
           <TextInput
@@ -191,7 +198,25 @@ export function DetailsScreen({ navigation }: Props) {
           </View>
         </Field>
 
-        {interactiveDefault ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: more }}
+          accessibilityLabel="More options"
+          onPress={() => setMore((open) => !open)}
+          style={({ pressed }) => [styles.more, pressed && styles.starterPressed]}
+        >
+          <View style={styles.toggleCopy}>
+            <Text style={styles.toggleTitle}>More options</Text>
+            <Text style={styles.toggleHint}>
+              {interactiveDefault ? 'Balloons, reasons and a passcode. All optional.' : 'A passcode. Optional.'}
+            </Text>
+          </View>
+          <View style={more && styles.moreOpen}>
+            <ChevronRight size={20} color={colors.muted} strokeWidth={2} absoluteStrokeWidth />
+          </View>
+        </Pressable>
+
+        {more && interactiveDefault ? (
           <View style={styles.toggleRow}>
             <View style={styles.toggleCopy}>
               <Text style={styles.toggleTitle}>Interactive experience</Text>
@@ -208,7 +233,7 @@ export function DetailsScreen({ navigation }: Props) {
           </View>
         ) : null}
 
-        {interactiveDefault && interactiveOn ? (
+        {more && interactiveDefault && interactiveOn ? (
           <Field
             label="Balloon line"
             hint={
@@ -236,7 +261,7 @@ export function DetailsScreen({ navigation }: Props) {
           </Field>
         ) : null}
 
-        {interactiveDefault && interactiveOn ? (
+        {more && interactiveDefault && interactiveOn ? (
           <Field
             label="Reasons they open one by one"
             hint="Optional · up to 5 short lines, like “You laugh at my worst jokes”"
@@ -270,28 +295,30 @@ export function DetailsScreen({ navigation }: Props) {
           </Field>
         ) : null}
 
-        <View style={styles.toggleRow}>
-          <View style={styles.toggleCopy}>
-            <Text style={styles.toggleTitle}>Lock with a passcode</Text>
-            <Text style={styles.toggleHint}>
-              {draft.hasPasscode && !lockOn
-                ? 'This card is already locked. Turn on to set a new code.'
-                : 'They enter 4 digits to open it — try your anniversary date'}
-            </Text>
+        {more ? (
+          <View style={styles.toggleRow}>
+            <View style={styles.toggleCopy}>
+              <Text style={styles.toggleTitle}>Lock with a passcode</Text>
+              <Text style={styles.toggleHint}>
+                {draft.hasPasscode && !lockOn
+                  ? 'This card is already locked. Turn on to set a new code.'
+                  : 'They enter 4 digits to open it — try your anniversary date'}
+              </Text>
+            </View>
+            <Toggle
+              value={lockOn}
+              onValueChange={(on) => {
+                setLockOn(on);
+                if (!on) {
+                  setPasscode('');
+                  setPasscodeHint('');
+                }
+              }}
+            />
           </View>
-          <Toggle
-            value={lockOn}
-            onValueChange={(on) => {
-              setLockOn(on);
-              if (!on) {
-                setPasscode('');
-                setPasscodeHint('');
-              }
-            }}
-          />
-        </View>
+        ) : null}
 
-        {lockOn ? (
+        {more && lockOn ? (
           <>
             <Field
               label="Passcode"
@@ -350,6 +377,19 @@ const styles = StyleSheet.create({
   textArea: {
     minHeight: 132,
     textAlignVertical: 'top',
+  },
+  more: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  moreOpen: {
+    transform: [{ rotate: '90deg' }],
   },
   toggleRow: {
     flexDirection: 'row',

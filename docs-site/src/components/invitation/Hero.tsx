@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
+import { CardPhoto } from '@/components/CardPhoto';
 import { formatDay, type Invitation } from '@/lib/invitation';
 import { HeroBalloons } from './HeroBalloons';
 import { Sunburst } from './ornaments';
@@ -71,8 +72,7 @@ export function Hero({ stageRef, invitation, photo, art, initials, title, hostLi
 
           <button type="button" className={`${styles.frame} ${styles.rise}`} style={rise(4)} onClick={onTap} aria-label={tapLabel}>
             {photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo} alt="" draggable={false} />
+              <CardPhoto src={photo} draggable={false} />
             ) : art ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={art} alt="" draggable={false} data-art="" />

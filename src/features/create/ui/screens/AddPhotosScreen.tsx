@@ -1,13 +1,11 @@
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useState } from 'react';
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Image,
   Pressable,
   StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
-import { Images } from '../../../../shared/ui/icons/lucide';
 import { env } from '../../../../shared/config/env';
 import {
   MAX_PHOTOS_BASE64,
@@ -19,15 +17,19 @@ import { Text } from '../../../../shared/ui/Text';
 import { usePhotoPicker } from '../../application/usePhotoPicker';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import { useTemplateCatalog } from '../../application/useTemplateCatalog';
-import { INVITATION_TEMPLATE, noPhotoLine } from '../../domain/invitation';
-import { nextUnlock } from '../../domain/recommendTemplates';
-import { InviteProgress } from '../components/InviteProgress';
+import { momentHeadline } from '../../domain/audienceOccasion';
+import { INVITATION_TEMPLATE, isSaveTheDate, noPhotoLine } from '../../domain/invitation';
+import type { PhotoFrame } from '../../domain/photoFrame';
+import { AdjustPhotoSheet } from '../components/AdjustPhotoSheet';
+import { ArrangePhotosSheet } from '../components/ArrangePhotosSheet';
+import { FramedPhoto } from '../components/FramedPhoto';
+import { frameTone } from '../components/frameTone';
 import { validatePickedPhoto } from '../../domain/photoValidation';
-import type { CreateStackParamList } from '../../../../shared/navigation/types';
+import type { CreateStackParamList, InviteStackParamList } from '../../../../shared/navigation/types';
 import { Screen } from '../../../../shared/ui/Screen';
 import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
-import { CreateNudge, CreateProgress } from '../components/CreateProgress';
+import { CreateProgress } from '../components/CreateProgress';
 import { PhotoProblemSheet } from '../components/PhotoProblemSheet';
 import { PhotoSourceSheet } from '../components/PhotoSourceSheet';
 
@@ -38,12 +40,17 @@ const environmentMaxPhotos = env.useBase64Media
   : MAX_PHOTOS_STORAGE;
 const photoMode = env.useBase64Media ? 'base64' : 'storage';
 const TILES_PER_ROW = 3;
+/** A system picker opened while a sheet is still sliding away can fail to appear on iOS. */
+const AFTER_SHEET_MS = 350;
 
 export function AddPhotosScreen({ navigation, route }: Props) {
-  const { draft, setPhotoUris } = useCreateDraftContext();
+  const { draft, setPhotoUris, setPhotoFrames } = useCreateDraftContext();
   const { pickPhoto, pickPhotos, picking, sheet, problemSheet } = usePhotoPicker();
   const [validationError, setValidationError] = useState<string | null>(null);
-  const { templates, getById } = useTemplateCatalog();
+  const [arranging, setArranging] = useState(false);
+  const [adjusting, setAdjusting] = useState<number | null>(null);
+  const afterSheet = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { getById } = useTemplateCatalog();
   const { width } = useWindowDimensions();
   // Three equal tiles per row; a short last row keeps the same tile size.
   const tileWidth = (width - spacing.lg * 2 - spacing.md * (TILES_PER_ROW - 1)) / TILES_PER_ROW;
@@ -55,6 +62,13 @@ export function AddPhotosScreen({ navigation, route }: Props) {
       setPhotoUris(draft.photoUris.slice(0, maxPhotos));
     }
   }, [draft.photoUris, maxPhotos, setPhotoUris]);
+
+  useEffect(
+    () => () => {
+      if (afterSheet.current) clearTimeout(afterSheet.current);
+    },
+    [],
+  );
 
   const handleAddMany = async () => {
     const existing = draft.photoUris.slice(0, maxPhotos).filter(Boolean);
@@ -94,12 +108,7 @@ export function AddPhotosScreen({ navigation, route }: Props) {
     }
   };
 
-  const handlePick = async (slotIndex: number) => {
-    if (!draft.photoUris[slotIndex]) {
-      await handleAddMany();
-      return;
-    }
-
+  const replacePhoto = async (slotIndex: number) => {
     const picked = await pickPhoto();
     if (!picked) return;
 
@@ -135,19 +144,22 @@ export function AddPhotosScreen({ navigation, route }: Props) {
   const slots = Array.from({ length: maxPhotos }, (_, i) => i);
   const filledCount = draft.photoUris.slice(0, maxPhotos).filter(Boolean).length;
   const isInvitation = draft.templateType === INVITATION_TEMPLATE;
-  const isQuickCreate = !draft.audience;
-  // Set when the person picked a frame that needs more photos than they had.
-  const forFrameId = route.params?.forFrame;
-  const forFrame = forFrameId ? getById(forFrameId) : null;
-  const framePhotosShort = forFrame ? Math.max(0, forFrame.photoSlots - filledCount) : 0;
-  const unlock = draft.occasion
-    ? nextUnlock({
-        occasion: draft.occasion,
-        catalog: templates,
-        photoCount: filledCount,
-        maxPhotos,
-      })
-    : null;
+  // The design was chosen first, so this step knows how many photos it holds. An invitation needs none.
+  const design = !isInvitation && draft.templateId ? getById(draft.templateId) : null;
+  const needed = isInvitation ? 0 : Math.max(1, design?.photoSlots ?? 1);
+  const short = Math.max(0, needed - filledCount);
+  // Set when they came back from a later step for the photos: done returns there.
+  const changing = route.params?.change === true;
+
+  const next = () => {
+    if (changing) {
+      navigation.goBack();
+    } else if (isInvitation) {
+      (navigation as unknown as NativeStackNavigationProp<InviteStackParamList>).navigate('InviteDetails');
+    } else {
+      navigation.navigate(draft.templateId ? 'Details' : 'TemplateRecommend');
+    }
+  };
 
   return (
     <Screen
@@ -155,40 +167,48 @@ export function AddPhotosScreen({ navigation, route }: Props) {
       subtitle={
         isInvitation && draft.invitation
           ? `${noPhotoLine(draft.invitation.occasion)} The first photo you add is the portrait.`
-          : forFrame
-          ? `${forFrame.title} uses ${forFrame.photoSlots} ${forFrame.photoSlots === 1 ? 'photo' : 'photos'}.`
-          : isQuickCreate
-            ? 'Add up to 5 photos.'
-            : `Add 1–${maxPhotos} photos — you'll pick a frame next.`
+          : needed === 1
+            ? `This design uses one photo. You can add up to ${maxPhotos}.`
+            : `This design uses ${needed} photos.`
       }
-      progress={isInvitation ? <InviteProgress stage="photos" /> : <CreateProgress stage="photos" />}
+      progress={
+        <CreateProgress
+          stage="photos"
+          ready={filledCount > 0 && short === 0}
+          noPhotos={Boolean(draft.invitation && isSaveTheDate(draft.invitation))}
+        />
+      }
       onBack={() => navigation.goBack()}
       footer={
         <ScreenFooterCta
-          label="Next"
-          disabled={(draft.photoUris.length < 1 && !isInvitation) || picking}
+          label={changing ? 'Done' : isInvitation && filledCount === 0 ? 'Skip for now' : 'Next'}
+          disabled={short > 0 || picking}
           hint={
-            draft.photoUris.length < 1 && !isInvitation
-              ? 'Add at least one photo'
-              : undefined
+            short === 0
+              ? undefined
+              : filledCount > 0
+                ? `Add ${short} more ${short === 1 ? 'photo' : 'photos'}`
+                : needed === 1
+                  ? 'Add a photo'
+                  : `Add ${needed} photos`
           }
           loading={picking}
-          onPress={() => {
-            if (isInvitation) {
-              navigation.navigate('Preview');
-              return;
-            }
-            if (forFrame) {
-              // Back to the frames with the one they wanted ready to arrange.
-              navigation.navigate('TemplateRecommend', { openFrame: forFrame.id });
-              return;
-            }
-            navigation.navigate(draft.templateId ? 'Details' : 'TemplateRecommend');
-          }}
+          onPress={next}
         />
       }
     >
-      {isInvitation ? null : <CreateNudge stage="photos" />}
+      {design && !draft.editingCreationId ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Design: ${design.title}. Change`}
+          onPress={() => navigation.navigate('TemplateRecommend', { change: true })}
+          style={({ pressed }) => [styles.design, pressed && styles.pressed]}
+        >
+          <Text style={styles.designLabel}>Design</Text>
+          <Text style={styles.designName}>{design.title}</Text>
+          <Text style={styles.designChange}>Change</Text>
+        </Pressable>
+      ) : null}
       <View style={styles.row}>
         {slots.map((i) => {
           const uri = draft.photoUris[i];
@@ -197,8 +217,9 @@ export function AddPhotosScreen({ navigation, route }: Props) {
               key={i}
               width={tileWidth}
               uri={uri}
+              number={i + 1}
               disabled={picking}
-              onPick={() => handlePick(i)}
+              onPick={() => (uri ? setAdjusting(i) : void handleAddMany())}
               onRemove={uri ? () => removePhoto(i) : undefined}
             />
           );
@@ -217,21 +238,9 @@ export function AddPhotosScreen({ navigation, route }: Props) {
           />
         </View>
       ) : null}
-      {forFrame && framePhotosShort > 0 ? (
-        <View style={styles.unlock}>
-          <Images size={16} color={colors.accentHover} strokeWidth={2.2} absoluteStrokeWidth />
-          <Text style={styles.unlockText}>
-            Add {framePhotosShort} more {framePhotosShort === 1 ? 'photo' : 'photos'} to use{' '}
-            <Text style={styles.unlockName}>{forFrame.title}</Text>.
-          </Text>
-        </View>
-      ) : unlock && filledCount > 0 ? (
-        <View style={styles.unlock}>
-          <Images size={16} color={colors.accentHover} strokeWidth={2.2} absoluteStrokeWidth />
-          <Text style={styles.unlockText}>
-            Add {unlock.photosNeeded} more {unlock.photosNeeded === 1 ? 'photo' : 'photos'} to
-            use <Text style={styles.unlockName}>{unlock.template.title}</Text>.
-          </Text>
+      {design && design.photoSlots > 1 && filledCount > 1 && short === 0 ? (
+        <View style={styles.pickAction}>
+          <Button label="Change which photo goes where" variant="ghost" onPress={() => setArranging(true)} />
         </View>
       ) : null}
       {validationError ? (
@@ -239,13 +248,53 @@ export function AddPhotosScreen({ navigation, route }: Props) {
       ) : null}
       <Text style={styles.hint}>
         {isInvitation
-          ? 'Select up to 5 photos from your library, or use the camera. Tap a photo to replace and crop it. The others become a stack guests can swipe through. Photos upload when you share.'
-          : env.useBase64Media
-            ? 'Select up to 5 photos at once from your library, or use the camera. Tap a photo to replace and crop it. Extra photos show in the story deck.'
-            : 'Select up to 5 photos at once from your library, or use the camera. Tap a photo to replace and crop it. Photos upload when you share.'}
+          ? 'Face cut off? Tap the photo to move or zoom it. The others become a stack guests can swipe through.'
+          : 'Face cut off? Tap the photo to move or zoom it. Photos upload when you share.'}
       </Text>
       <PhotoSourceSheet {...sheet} />
       <PhotoProblemSheet {...problemSheet} />
+      {adjusting !== null && draft.photoUris[adjusting] ? (
+        <AdjustPhotoSheet
+          photoUris={draft.photoUris.filter(Boolean)}
+          frames={draft.photoFrames ?? []}
+          start={adjusting}
+          card={
+            design
+              ? {
+                  definition: design,
+                  occasion: draft.occasion,
+                  templateType: draft.templateType,
+                  recipientName: draft.recipientName,
+                  message: draft.message,
+                  fromName: draft.fromName,
+                }
+              : null
+          }
+          onClose={() => setAdjusting(null)}
+          onDone={(frames: (PhotoFrame | null)[]) => {
+            setPhotoFrames(frames);
+            setAdjusting(null);
+          }}
+          onChangePhoto={(index, frames) => {
+            setPhotoFrames(frames);
+            setAdjusting(null);
+            afterSheet.current = setTimeout(() => void replacePhoto(index), AFTER_SHEET_MS);
+          }}
+        />
+      ) : null}
+      {arranging && design ? (
+        <ArrangePhotosSheet
+          template={design}
+          photoUris={draft.photoUris.filter(Boolean)}
+          headline={momentHeadline(draft.templateType, draft.occasion) ?? 'Your words'}
+          tone={frameTone(draft.occasion, draft.templateType)}
+          onClose={() => setArranging(false)}
+          onConfirm={(ordered) => {
+            setPhotoUris(ordered);
+            setArranging(false);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }
@@ -253,12 +302,14 @@ export function AddPhotosScreen({ navigation, route }: Props) {
 function PhotoSlot({
   width,
   uri,
+  number,
   disabled,
   onPick,
   onRemove,
 }: {
   width: number;
   uri?: string;
+  number: number;
   disabled: boolean;
   onPick: () => void;
   onRemove?: () => void;
@@ -267,13 +318,18 @@ function PhotoSlot({
     <View style={[styles.slotWrap, { width }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={uri ? 'Change photo' : 'Add photo'}
+        accessibilityLabel={uri ? `Adjust photo ${number}` : 'Add photo'}
         disabled={disabled}
         onPress={onPick}
         style={[styles.slot, uri ? styles.slotFilled : styles.slotEmpty]}
       >
         {uri ? (
-          <Image source={{ uri }} style={styles.image} resizeMode="cover" />
+          <>
+            <FramedPhoto uri={uri} style={styles.image} />
+            <View style={styles.adjustTag} pointerEvents="none">
+              <Text style={styles.adjustLabel}>Adjust</Text>
+            </View>
+          </>
         ) : (
           <View style={styles.emptyContent}>
             <Text style={styles.plus}>+</Text>
@@ -329,6 +385,20 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  adjustTag: {
+    position: 'absolute',
+    left: spacing.xs,
+    bottom: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    backgroundColor: colors.ink,
+  },
+  adjustLabel: {
+    color: colors.surface,
+    fontSize: typography.sizeXs,
+    fontWeight: typography.weightSemibold,
+  },
   emptyContent: {
     alignItems: 'center',
     gap: spacing.xs,
@@ -369,26 +439,34 @@ const styles = StyleSheet.create({
   pickAction: {
     marginTop: spacing.md,
   },
-  unlock: {
-    marginTop: spacing.md,
+  design: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.lg,
-    backgroundColor: colors.sidebar,
     borderWidth: 1,
     borderColor: colors.border,
+    backgroundColor: colors.sidebar,
   },
-  unlockText: {
+  pressed: {
+    opacity: 0.85,
+  },
+  designLabel: {
+    fontSize: typography.sizeXs,
+    color: colors.muted,
+  },
+  designName: {
     flex: 1,
     fontSize: typography.sizeSm,
-    lineHeight: typography.sizeSm * 1.4,
-    color: colors.inkSoft,
-  },
-  unlockName: {
     fontWeight: typography.weightSemibold,
     color: colors.ink,
+  },
+  designChange: {
+    fontSize: typography.sizeSm,
+    fontWeight: typography.weightSemibold,
+    color: colors.accentHover,
   },
   error: {
     marginTop: spacing.xs,

@@ -1,10 +1,11 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, overlay, radius, shadow, typography } from '../../../../../shared/theme/tokens';
 import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CollageLetterBand } from './CollageLetterBand';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 const MAX_LINES = 4;
 
@@ -41,7 +42,7 @@ export function BigWords({
             {[0, 1, 2, 3].map((i) => (
               <View key={i} style={styles.cell}>
                 {photoUris[i] ? (
-                  <Image source={{ uri: photoUris[i] }} style={styles.photo} resizeMode="cover" />
+                  <FramedPhoto uri={photoUris[i]} style={styles.photo} />
                 ) : (
                   <View style={styles.photoFallback} />
                 )}

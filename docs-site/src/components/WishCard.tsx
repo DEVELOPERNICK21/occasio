@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, type CSSProperties } from 'react';
+import { CardPhoto } from '@/components/CardPhoto';
 import { OccasionIcon } from '@/components/OccasionIcon';
 import { getWebTemplateTheme } from '@/lib/templateThemes';
 import { wishLayoutId, type WishLayoutId } from '@/lib/templateLayout';
@@ -32,8 +33,7 @@ function CollageHero({
       <div className="wish-card-hero wish-card-hero--scrap wish-reveal wish-reveal--photo">
         {[0, 1, 2].map((i) => (
           <figure key={i} className={`wish-card-scrap__print wish-card-scrap__print--${i}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[i]} alt="" className="wish-card-photo" />
+            <CardPhoto src={photos[i]} className="wish-card-photo" />
             <span className="wish-card-scrap__tape" />
           </figure>
         ))}
@@ -45,8 +45,7 @@ function CollageHero({
     return (
       <div className="wish-card-hero wish-card-hero--poster wish-reveal wish-reveal--photo">
         <p className="wish-card-poster__word">{heading}</p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photos[0]} alt="" className="wish-card-photo" />
+        <CardPhoto src={photos[0]} className="wish-card-photo" />
         <p className="wish-card-poster__word">{displayName}</p>
       </div>
     );
@@ -62,8 +61,7 @@ function CollageHero({
     return (
       <div className="wish-card-hero wish-card-hero--words wish-reveal wish-reveal--photo">
         {[0, 1, 2, 3].map((i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} src={photos[i]} alt="" className="wish-card-photo" />
+          <CardPhoto key={i} src={photos[i]} className="wish-card-photo" />
         ))}
         <div className="wish-card-words" aria-hidden>
           {words.map((word, i) => (
@@ -80,8 +78,7 @@ function CollageHero({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photos[0]} alt="" className="wish-card-photo wish-card-framed__blur" />
         <figure className="wish-card-framed__mount">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[0]} alt="" className="wish-card-photo" />
+          <CardPhoto src={photos[0]} className="wish-card-photo" />
           <figcaption>{heading}</figcaption>
         </figure>
       </div>
@@ -100,8 +97,7 @@ function CollageHero({
               <div key={number} className="wish-card-sheet__frame">
                 <span className="wish-card-sheet__number">{number}</span>
                 <div className="wish-card-sheet__cell">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photos[i]} alt="" className="wish-card-photo" />
+                  <CardPhoto src={photos[i]} className="wish-card-photo" />
                 </div>
                 {i === 0 ? (
                   <svg
@@ -132,8 +128,7 @@ function CollageHero({
     return (
       <div className="wish-card-hero wish-card-hero--strip wish-reveal wish-reveal--photo">
         {[0, 1, 2].map((i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} src={photos[i]} alt="" className="wish-card-photo" />
+          <CardPhoto key={i} src={photos[i]} className="wish-card-photo" />
         ))}
       </div>
     );
@@ -144,16 +139,12 @@ function CollageHero({
       <div className="wish-card-hero wish-card-hero--asym wish-reveal wish-reveal--photo">
         <div className="wish-card-asym__top">
           <div className="wish-card-asym__left">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[0]} alt="" className="wish-card-photo" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[1]} alt="" className="wish-card-photo" />
+            <CardPhoto src={photos[0]} className="wish-card-photo" />
+            <CardPhoto src={photos[1]} className="wish-card-photo" />
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[2]} alt="" className="wish-card-photo wish-card-asym__tall" />
+          <CardPhoto src={photos[2]} className="wish-card-photo wish-card-asym__tall" />
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photos[3]} alt="" className="wish-card-photo wish-card-asym__footer" />
+        <CardPhoto src={photos[3]} className="wish-card-photo wish-card-asym__footer" />
       </div>
     );
   }
@@ -161,19 +152,14 @@ function CollageHero({
   if (layoutId === 'story_mosaic') {
     return (
       <div className="wish-card-hero wish-card-hero--mosaic wish-reveal wish-reveal--photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photos[0]} alt="" className="wish-card-photo wish-card-mosaic__banner" />
+        <CardPhoto src={photos[0]} className="wish-card-photo wish-card-mosaic__banner" />
         <div className="wish-card-mosaic__row">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[1]} alt="" className="wish-card-photo" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[2]} alt="" className="wish-card-photo" />
+          <CardPhoto src={photos[1]} className="wish-card-photo" />
+          <CardPhoto src={photos[2]} className="wish-card-photo" />
         </div>
         <div className="wish-card-mosaic__row">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[3]} alt="" className="wish-card-photo" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[4]} alt="" className="wish-card-photo" />
+          <CardPhoto src={photos[3]} className="wish-card-photo" />
+          <CardPhoto src={photos[4]} className="wish-card-photo" />
         </div>
       </div>
     );
@@ -182,11 +168,9 @@ function CollageHero({
   if (layoutId === 'polaroid_overlay') {
     return (
       <div className="wish-card-hero wish-card-hero--polaroid wish-reveal wish-reveal--photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photos[0]} alt="" className="wish-card-photo" />
+        <CardPhoto src={photos[0]} className="wish-card-photo" />
         <div className="wish-card-polaroid-inset">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[1]} alt="" className="wish-card-photo" />
+          <CardPhoto src={photos[1]} className="wish-card-photo" />
         </div>
       </div>
     );
@@ -231,8 +215,7 @@ function ExpressiveCard({
           <h1 className="wish-card-cinema__name">{displayName}</h1>
         </div>
         <div className="wish-card-hero wish-card-hero--cinema wish-reveal wish-reveal--photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[0]} alt="" className="wish-card-photo" />
+          <CardPhoto src={photos[0]} className="wish-card-photo" />
           {['tl', 'tr', 'bl', 'br'].map((corner) => (
             <i key={corner} className={`wish-card-cinema__corner wish-card-cinema__corner--${corner}`} aria-hidden />
           ))}
@@ -258,8 +241,7 @@ function ExpressiveCard({
             <h1 className="wish-card-note__name">Dear {displayName},</h1>
           </div>
           <figure className="wish-card-note__print wish-reveal wish-reveal--photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[0]} alt="" className="wish-card-photo" />
+            <CardPhoto src={photos[0]} className="wish-card-photo" />
             <span className="wish-card-note__tape" aria-hidden />
           </figure>
         </div>
@@ -275,8 +257,7 @@ function ExpressiveCard({
     return (
       <div className="wish-card-postcard">
         <figure className="wish-card-postcard__front wish-reveal wish-reveal--photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[0]} alt="" className="wish-card-photo" />
+          <CardPhoto src={photos[0]} className="wish-card-photo" />
           <figcaption>{heading}</figcaption>
         </figure>
         <div className="wish-card-postcard__back wish-reveal wish-reveal--message">
@@ -308,8 +289,7 @@ function ExpressiveCard({
       <div className="wish-card-booth__strip wish-reveal wish-reveal--photo">
         {[0, 1, 2].map((i) => (
           <div key={i} className="wish-card-booth__shot">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[i]} alt="" className="wish-card-photo" />
+            <CardPhoto src={photos[i]} className="wish-card-photo" />
           </div>
         ))}
         <div className="wish-card-booth__shot wish-card-booth__shot--caption">
@@ -414,8 +394,7 @@ export function WishCard({
           />
         ) : layoutId === 'minimal_fullscreen' && hasPhoto ? (
           <div className="wish-card-hero wish-card-hero--full wish-reveal wish-reveal--photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[0]} alt="" className="wish-card-photo" />
+            <CardPhoto src={photos[0]} className="wish-card-photo" />
             <div className="wish-card-overlay">
               <p className="wish-card-greeting">{greeting}</p>
               <h1 className="wish-card-name">{displayName}</h1>
@@ -423,10 +402,8 @@ export function WishCard({
           </div>
         ) : layoutId === 'dual_editorial' ? (
           <div className="wish-card-hero wish-card-hero--dual wish-reveal wish-reveal--photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[0]} alt="" className="wish-card-photo" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[1]} alt="" className="wish-card-photo" />
+            <CardPhoto src={photos[0]} className="wish-card-photo" />
+            <CardPhoto src={photos[1]} className="wish-card-photo" />
           </div>
         ) : isCollage && hasPhoto ? (
           <CollageHero
@@ -437,8 +414,7 @@ export function WishCard({
           />
         ) : hasPhoto ? (
           <div className="wish-card-hero wish-reveal wish-reveal--photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[0]} alt="" className="wish-card-photo" />
+            <CardPhoto src={photos[0]} className="wish-card-photo" />
           </div>
         ) : (
           <div

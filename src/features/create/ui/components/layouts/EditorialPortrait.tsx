@@ -1,10 +1,11 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, radius, shadow, spacing, typography } from '../../../../../shared/theme/tokens';
 import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CardDivider } from './CardDivider';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 /**
  * Letter & photo — emotional invitation with staged reveal:
@@ -30,7 +31,7 @@ export function EditorialPortrait({
       <RevealBlock animatedStyle={reveal.photoStyle}>
         <View style={[styles.hero, compact && styles.heroCompact]}>
           {photoUri ? (
-            <Image source={{ uri: photoUri }} style={styles.photo} resizeMode="cover" />
+            <FramedPhoto uri={photoUri} style={styles.photo} />
           ) : (
             <View style={styles.photoFallback} />
           )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { CardPhoto } from '@/components/CardPhoto';
 import { Divider } from './ornaments';
 import { haptic } from './scroll';
 import styles from './invitation.module.css';
@@ -126,8 +127,7 @@ export function MomentStack({ photos }: { photos: string[] }) {
               onPointerCancel={isTop ? release : undefined}
               onKeyDown={isTop ? key : undefined}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="" draggable={false} loading="lazy" />
+              <CardPhoto src={url} draggable={false} loading="lazy" />
             </div>
           );
         })}

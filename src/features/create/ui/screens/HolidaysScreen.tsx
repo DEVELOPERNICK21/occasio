@@ -42,7 +42,11 @@ export function HolidaysScreen({ navigation, route }: Props) {
     triggerCardHaptic();
     startFromHoliday(holiday.id, keepAudience);
     trackEvent(AnalyticsEvents.holidaySelected, { holiday: holiday.id, group: holiday.group });
-    navigation.navigate('AddPhotos');
+    if (keepAudience) {
+      navigation.popTo('TemplateRecommend');
+    } else {
+      navigation.navigate('TemplateRecommend');
+    }
   };
 
   return (

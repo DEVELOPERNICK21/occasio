@@ -1,9 +1,10 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, frameArt, radius, shadow, spacing, typography } from '../../../../../shared/theme/tokens';
 import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 const BRACKET = 16;
 const BRACKET_INSET = 10;
@@ -59,7 +60,7 @@ export function CinemaStill({
       <RevealBlock animatedStyle={reveal.photoStyle}>
         <View style={styles.screen}>
           {photoUris[0] ? (
-            <Image source={{ uri: photoUris[0] }} style={styles.photo} resizeMode="cover" />
+            <FramedPhoto uri={photoUris[0]} style={styles.photo} />
           ) : (
             <View style={styles.photoFallback} />
           )}

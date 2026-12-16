@@ -1,5 +1,14 @@
 import type { ReactNode, RefObject } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import type { ScrollView as ScrollViewType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing, typography } from '../theme/tokens';
@@ -21,6 +30,8 @@ type Props = {
   onBack?: () => void;
   /** Attach for tab re-press scroll-to-top via `useScrollToTop`. */
   scrollRef?: RefObject<ScrollViewType | null>;
+  /** Fires with the list offset. Home tours use it so scroll-into-view is not guessed. */
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   scroll?: boolean;
   /** Progress through a multi-screen flow, shown above the title. */
   progress?: ReactNode;
@@ -44,6 +55,7 @@ export function Screen({
   hideHeader = false,
   onBack,
   scrollRef,
+  onScroll,
   scroll = true,
   progress,
   keyboardAware = false,
@@ -90,6 +102,8 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets={keyboardAware}
           keyboardDismissMode={keyboardAware ? 'interactive' : 'none'}
+          onScroll={onScroll}
+          scrollEventThrottle={onScroll ? 16 : undefined}
         >
           {children}
         </ScrollView>

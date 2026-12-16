@@ -41,7 +41,7 @@ export function AudienceCard({ audience, label, cue, index = 0, onPress }: Props
         style={styles.fill}
         accessibilityRole="button"
         accessibilityLabel={`${label}. ${cue}`}
-        accessibilityHint="Choose the moment next"
+        accessibilityHint="Choose a design next"
         unstable_pressDelay={PRESS_DELAY_MS}
         onPress={onPress}
         onPressIn={() => {

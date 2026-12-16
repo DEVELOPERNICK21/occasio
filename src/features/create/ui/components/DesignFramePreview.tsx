@@ -1,7 +1,8 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { colors, frameArt, overlay, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { Text } from '../../../../shared/ui/Text';
 import type { LayoutId } from '../../domain/templateSchema';
+import { FramedPhoto } from './FramedPhoto';
 
 export type FrameTone = {
   wash: string;
@@ -17,6 +18,8 @@ type Props = {
   tone: FrameTone;
   /** The photos already picked — the tile previews the real card, not a mock. */
   photoUris?: string[];
+  /** Pictures shown where no photo has been picked yet. */
+  samples?: ImageSourcePropType[];
   height?: number;
 };
 
@@ -28,7 +31,13 @@ const SCRAP_PRINTS = [
 
 const SCRAP_TAPE = [colors.butter, colors.rose, colors.sage] as const;
 
-function PhotoFill({ uri, fallback }: { uri?: string; fallback: string }) {
+/** A picked photo by its address, or a sample picture that ships with the app. */
+type Picture = string | ImageSourcePropType;
+
+const sourceOf = (picture: Picture): ImageSourcePropType =>
+  typeof picture === 'string' ? { uri: picture } : picture;
+
+function PhotoFill({ uri, fallback }: { uri?: Picture; fallback: string }) {
   if (!uri) {
     return (
       <View style={[StyleSheet.absoluteFill, { backgroundColor: fallback }]}>
@@ -36,7 +45,12 @@ function PhotoFill({ uri, fallback }: { uri?: string; fallback: string }) {
       </View>
     );
   }
-  return <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />;
+  // A picked photo sits where the sender put it; a sample picture just fills the spot.
+  return typeof uri === 'string' ? (
+    <FramedPhoto uri={uri} style={styles.fill} />
+  ) : (
+    <Image source={uri} style={styles.fill} resizeMode="cover" />
+  );
 }
 
 function MiniSlot({
@@ -44,7 +58,7 @@ function MiniSlot({
   fallback,
   style,
 }: {
-  uri?: string;
+  uri?: Picture;
   fallback: string;
   style?: object;
 }) {
@@ -60,9 +74,14 @@ export function DesignFramePreview({
   layoutId,
   title,
   tone,
-  photoUris = [],
+  photoUris: picked = [],
+  samples,
   height,
 }: Props) {
+  // Five is the most any design holds; where nothing is picked, a sample stands in.
+  const photoUris: (Picture | undefined)[] = samples?.length
+    ? Array.from({ length: 5 }, (_, i) => picked[i] ?? samples[i % samples.length])
+    : picked;
   const stageStyle = [styles.stage, height ? { height } : null];
 
   if (layoutId === 'minimal_fullscreen') {
@@ -229,8 +248,8 @@ export function DesignFramePreview({
         <View style={styles.framedStage}>
           {photoUris[0] ? (
             <Image
-              source={{ uri: photoUris[0] }}
-              style={StyleSheet.absoluteFill}
+              source={sourceOf(photoUris[0])}
+              style={styles.fill}
               resizeMode="cover"
               blurRadius={10}
             />
@@ -391,6 +410,14 @@ export function DesignFramePreview({
 }
 
 const styles = StyleSheet.create({
+  /** Sized as well as pinned: a picture shipped with the app would otherwise keep its own size. */
+  fill: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
   stage: {
     width: '100%',
     height: 168,

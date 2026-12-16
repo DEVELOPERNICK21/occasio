@@ -1,10 +1,11 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, frameArt, radius, shadow, spacing } from '../../../../../shared/theme/tokens';
 import { fontHand } from '../../../../../shared/theme/artFonts';
 import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 /** Every line of text is a whole multiple of this, so words sit on the ruled lines. */
 const LINE = 30;
@@ -57,7 +58,7 @@ export function HandwrittenNote({
           <RevealBlock animatedStyle={reveal.photoStyle} style={styles.photoSlot}>
             <View style={styles.print}>
               {photoUris[0] ? (
-                <Image source={{ uri: photoUris[0] }} style={styles.photo} resizeMode="cover" />
+                <FramedPhoto uri={photoUris[0]} style={styles.photo} />
               ) : (
                 <View style={styles.photoFallback} />
               )}

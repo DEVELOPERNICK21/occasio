@@ -17,8 +17,6 @@ import {
   invitationProblem,
   invitationSummaryLine,
   invitationTitle,
-  inviteProgress,
-  inviteStages,
   isInvitationReady,
   isSaveTheDate,
   isoToFieldDate,
@@ -370,12 +368,6 @@ describe('Save the date', () => {
     expect(isSaveTheDate(filled)).toBe(true);
     expect(isSaveTheDate(wedding())).toBe(false);
     expect(isSaveTheDate({ occasion: 'birthday', design: 'calendar' })).toBe(false);
-  });
-
-  it('goes from the day straight to the review', () => {
-    expect(inviteStages(filled).map((stage) => stage.id)).toEqual(['day', 'review']);
-    expect(inviteProgress('review', filled)).toMatchObject({ current: 2, total: 2, fraction: 1 });
-    expect(inviteProgress('day', wedding())).toMatchObject({ current: 1, total: 5 });
   });
 
   it('asks only for the names, the day and the town', () => {

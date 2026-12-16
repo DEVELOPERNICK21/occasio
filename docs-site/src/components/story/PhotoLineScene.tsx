@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { CardPhoto } from '@/components/CardPhoto';
 import { useJoy } from '@/components/story/fx/JoyProvider';
 import { TapToContinue } from '@/components/story/fx/TapToContinue';
 import { classifyGesture } from '@/lib/experience/gesture';
@@ -98,8 +99,7 @@ export function PhotoLineScene({
               >
                 <span className="photoline__peg" aria-hidden />
                 <span className="photoline__face photoline__face--front">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt="" draggable={false} />
+                  <CardPhoto src={url} draggable={false} />
                 </span>
                 <span className="photoline__face photoline__face--back">
                   <span className="photoline__note">{note}</span>

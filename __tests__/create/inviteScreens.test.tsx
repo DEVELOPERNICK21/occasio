@@ -6,6 +6,24 @@ jest.mock('../../src/features/create/application/CreateDraftContext', () => ({
   useCreateDraftContext: () => mockDraftContext(),
 }));
 
+// Invite home reads focus from the navigator. These tests pass a stub navigation prop and no container.
+jest.mock('@react-navigation/native', () => ({
+  useIsFocused: () => true,
+  useScrollToTop: () => undefined,
+}));
+// The real hook waits 400ms and then updates. These tests only check the screen, not the tour.
+jest.mock('../../src/features/create/application/useHomeTour', () => ({
+  useHomeTour: () => ({
+    active: false,
+    step: null,
+    stepIndex: 0,
+    stepCount: 0,
+    next: jest.fn(),
+    skip: jest.fn(),
+    hide: jest.fn(),
+  }),
+}));
+
 import { Button } from '../../src/shared/ui/Button';
 import { InvitationSummary } from '../../src/features/create/ui/components/InvitationSummary';
 import { InviteDesignScreen } from '../../src/features/create/ui/screens/InviteDesignScreen';
@@ -43,23 +61,27 @@ function setContext(draft: ReturnType<typeof draftWith>) {
     setMessage: jest.fn(),
     reset: jest.fn(),
   };
-  mockDraftContext.mockReturnValue({ draft, ...actions });
+  mockDraftContext.mockReturnValue({ draft, isHydrated: true, ...actions });
   return actions;
 }
+
+const mounted: TestRenderer.ReactTestRenderer[] = [];
 
 async function render(element: React.ReactElement) {
   let renderer!: TestRenderer.ReactTestRenderer;
   await act(async () => {
     renderer = TestRenderer.create(element);
   });
+  mounted.push(renderer);
   return renderer;
 }
 
 const byLabel = (root: ReactTestInstance, label: string) =>
   root.findAll((node) => node.props.accessibilityLabel === label && typeof node.props.onPress === 'function');
 
-const nextAction = (root: ReactTestInstance) =>
-  root.findAllByType(Button).find((node) => node.props.label === 'Next')!;
+const nextAction = (root: ReactTestInstance, label = 'Next') =>
+  root.findAllByType(Button).find((node) => node.props.label === label)!;
+const seeInvitation = (root: ReactTestInstance) => nextAction(root, 'See my invitation');
 
 const textOf = (root: ReactTestInstance) =>
   root
@@ -70,6 +92,12 @@ const textOf = (root: ReactTestInstance) =>
 beforeEach(() => {
   navigate.mockReset();
   goBack.mockReset();
+});
+
+afterEach(() => {
+  act(() => {
+    while (mounted.length > 0) mounted.pop()!.unmount();
+  });
 });
 
 describe('the Invitations home', () => {
@@ -83,7 +111,7 @@ describe('the Invitations home', () => {
     expect(INVITATION_OCCASIONS).toHaveLength(labels.length);
   });
 
-  it('starts that occasion and goes to the first step when one is tapped', async () => {
+  it('starts that occasion and goes on to the photos when one is tapped', async () => {
     const actions = setContext(draftWith(null));
     const tree = await render(<InviteHomeScreen navigation={navigation} route={route} />);
     const tile = tree.root.findAll(
@@ -91,10 +119,10 @@ describe('the Invitations home', () => {
     )[0]!;
     await act(async () => tile.props.onPress());
     expect(actions.startInvitation).toHaveBeenCalledWith('birthday');
-    expect(navigate).toHaveBeenCalledWith('InviteDetails');
+    expect(navigate).toHaveBeenCalledWith('AddPhotos');
   });
 
-  it('asks a ceremony which design first, and sends everything else straight to the details', async () => {
+  it('asks a ceremony which design first, and sends everything else straight to the photos', async () => {
     const actions = setContext(draftWith(null));
     const tree = await render(<InviteHomeScreen navigation={navigation} route={route} />);
     const tile = (label: string) =>
@@ -107,7 +135,7 @@ describe('the Invitations home', () => {
     await act(async () => tile('Anniversary invitation').props.onPress());
     expect(navigate).toHaveBeenLastCalledWith('InviteDesign');
     await act(async () => tile('Party invitation').props.onPress());
-    expect(navigate).toHaveBeenLastCalledWith('InviteDetails');
+    expect(navigate).toHaveBeenLastCalledWith('AddPhotos');
   });
 
   it('offers to carry on with an invitation that was started', async () => {
@@ -162,7 +190,7 @@ describe('the design choice', () => {
     expect(actions.updateInvitation).toHaveBeenCalledWith({ design: 'palace' });
   });
 
-  it('offers a live example of each design, and goes on to the details', async () => {
+  it('offers a live example of each design, and goes on to the photos', async () => {
     setContext(draftWith(emptyInvitation('wedding')));
     const tree = await render(<InviteDesignScreen navigation={navigation} route={route} />);
     const links = tree.root.findAll((node) => node.props.accessibilityRole === 'link' && typeof node.props.onPress === 'function');
@@ -170,7 +198,19 @@ describe('the design choice', () => {
     expect(tree.root.findAll((node) => node.props.label === 'Continue')).toHaveLength(0);
     expect(nextAction(tree.root).props.label).toBe('Next');
     await act(async () => nextAction(tree.root).props.onPress());
+    expect(navigate).toHaveBeenCalledWith('AddPhotos');
+  });
+
+  it('skips the photos for Save the date, and returns to the details when changing the look', async () => {
+    setContext(draftWith({ ...emptyInvitation('wedding'), design: 'calendar' }));
+    let tree = await render(<InviteDesignScreen navigation={navigation} route={route} />);
+    await act(async () => nextAction(tree.root).props.onPress());
     expect(navigate).toHaveBeenCalledWith('InviteDetails');
+
+    const change = { key: 'k', name: 'InviteDesign', params: { change: true } } as never;
+    tree = await render(<InviteDesignScreen navigation={navigation} route={change} />);
+    await act(async () => nextAction(tree.root, 'Done').props.onPress());
+    expect(goBack).toHaveBeenCalledTimes(1);
   });
 
   it('opens the example for the design it belongs to', async () => {
@@ -198,7 +238,7 @@ describe('the first step', () => {
     await act(async () =>
       tree.root.findAll((node) => String(node.props.accessibilityLabel).startsWith('Design: Pink City palace'))[0]!.props.onPress(),
     );
-    expect(navigate).toHaveBeenCalledWith('InviteDesign');
+    expect(navigate).toHaveBeenCalledWith('InviteDesign', { change: true });
 
     setContext(draftWith(emptyInvitation('birthday')));
     tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
@@ -265,21 +305,34 @@ describe('the first step', () => {
     expect(byLabel(tree.root, 'Add a line under the names')).toHaveLength(1);
   });
 
-  it('keeps Next off until the names, day and venue are there, and says what is missing', async () => {
+  it('will not show the invitation until the names, day and venue are there, and says what is missing', async () => {
     setContext(draftWith(emptyInvitation('wedding')));
     const tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
-    expect(nextAction(tree.root).props.disabled).toBe(true);
+    expect(seeInvitation(tree.root).props.disabled).toBe(true);
     expect(textOf(tree.root)).toContain('Add both names');
   });
 
-  it('goes on to the plan once it is ready', async () => {
+  it('goes straight to the invitation once it is ready', async () => {
     setContext(
       draftWith({ ...emptyInvitation('wedding'), nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23', venueName: 'Hall' }),
     );
     const tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
-    expect(nextAction(tree.root).props.disabled).toBe(false);
-    await act(async () => nextAction(tree.root).props.onPress());
-    expect(navigate).toHaveBeenCalledWith('InvitePlan');
+    expect(seeInvitation(tree.root).props.disabled).toBe(false);
+    await act(async () => seeInvitation(tree.root).props.onPress());
+    expect(navigate).toHaveBeenCalledWith('Preview');
+  });
+
+  it('offers photos, the plan and replies as extras that nobody has to open', async () => {
+    setContext(
+      draftWith({ ...emptyInvitation('wedding'), nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23', venueName: 'Hall' }),
+    );
+    const tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
+    await act(async () => byLabel(tree.root, 'Photos. Optional')[0]!.props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('AddPhotos', { change: true });
+    await act(async () => byLabel(tree.root, 'The plan of the day. Optional')[0]!.props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('InvitePlan');
+    await act(async () => byLabel(tree.root, 'Replies on WhatsApp. Optional')[0]!.props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('InviteReply');
   });
 
   it('writes what is typed into the invitation', async () => {
@@ -309,17 +362,18 @@ describe('the Save the date form', () => {
     for (const label of ['Venue', 'Address', 'Line under Aarav']) {
       expect(tree.root.findAll((node) => node.props.accessibilityLabel === label && typeof node.props.onChangeText === 'function')).toHaveLength(0);
     }
-    expect(text).toContain('1 of 2');
+    expect(tree.root.findAll((node) => String(node.props.accessibilityLabel).startsWith('Step 2 of 3, Details'))).not.toHaveLength(0);
+    expect(byLabel(tree.root, 'Photos. Optional')).toHaveLength(0);
   });
 
-  it('says the town is missing, then goes straight to the review', async () => {
+  it('says the town is missing, then goes straight to the card', async () => {
     setContext(draftWith(saveTheDate({ nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23' })));
     let tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
     expect(textOf(tree.root)).toContain('Add the town or city');
 
     setContext(draftWith(saveTheDate({ nameOne: 'Aarav', nameTwo: 'Priya', date: '2027-02-23', venueName: 'Jaipur' })));
     tree = await render(<InviteDetailsScreen navigation={navigation} route={route} />);
-    await act(async () => nextAction(tree.root).props.onPress());
+    await act(async () => seeInvitation(tree.root).props.onPress());
     expect(navigate).toHaveBeenCalledWith('Preview');
   });
 
@@ -420,25 +474,25 @@ describe('the replies', () => {
     expect(actions.updateInvitation).toHaveBeenCalledWith({ rsvpPhone: '9876543210' });
   });
 
-  it('tags the reply questions Optional and lets Next through with them empty', async () => {
+  it('tags the reply questions Optional and lets Done through with them empty', async () => {
     setContext(draftWith(emptyInvitation('birthday')));
     const tree = await render(<InviteReplyScreen navigation={navigation} route={route} />);
     const tags = tree.root.findAll((node) => (node.type as unknown) === 'Text' && node.props.children === 'Optional');
     expect(tags).toHaveLength(4);
-    expect(nextAction(tree.root).props.disabled).toBe(false);
+    expect(nextAction(tree.root, 'Done').props.disabled).toBe(false);
   });
 
-  it('goes on to the photos', async () => {
+  it('goes back to the details when done', async () => {
     setContext(draftWith(emptyInvitation('wedding')));
     const tree = await render(<InviteReplyScreen navigation={navigation} route={route} />);
-    await act(async () => nextAction(tree.root).props.onPress());
-    expect(navigate).toHaveBeenCalledWith('AddPhotos');
+    await act(async () => nextAction(tree.root, 'Done').props.onPress());
+    expect(goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('holds Next back for a number that cannot be right', async () => {
+  it('holds Done back for a number that cannot be right', async () => {
     setContext(draftWith({ ...emptyInvitation('wedding'), rsvpPhone: '12' }));
     const tree = await render(<InviteReplyScreen navigation={navigation} route={route} />);
-    expect(nextAction(tree.root).props.disabled).toBe(true);
+    expect(nextAction(tree.root, 'Done').props.disabled).toBe(true);
     expect(textOf(tree.root)).toContain('Check the WhatsApp number, with the country code');
   });
 });

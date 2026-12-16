@@ -1,5 +1,7 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useCreateDraft } from '../application/useCreateDraft';
+import { frameLookup } from '../domain/photoFrame';
+import { PhotoFramesContext } from './PhotoFramesContext';
 
 type CreateDraftContextValue = ReturnType<typeof useCreateDraft>;
 
@@ -7,9 +9,11 @@ const CreateDraftContext = createContext<CreateDraftContextValue | null>(null);
 
 export function CreateDraftProvider({ children }: { children: ReactNode }) {
   const value = useCreateDraft();
+  const { photoUris, photoFrames } = value.draft;
+  const frames = useMemo(() => frameLookup(photoUris, photoFrames), [photoUris, photoFrames]);
   return (
     <CreateDraftContext.Provider value={value}>
-      {children}
+      <PhotoFramesContext.Provider value={frames}>{children}</PhotoFramesContext.Provider>
     </CreateDraftContext.Provider>
   );
 }

@@ -15,16 +15,19 @@ import { useVaultPeople } from '../../../vault/application/useVaultPeople';
 import { Text } from '../../../../shared/ui/Text';
 import { Screen } from '../../../../shared/ui/Screen';
 import { OccasionCardSkeleton } from '../../../../shared/ui/SkeletonLayouts';
+import { SpotlightTour, TourAnchor, TourProvider } from '../../../../shared/ui/tour';
 import { colors, spacing, typography } from '../../../../shared/theme/tokens';
 import type { CreateStackParamList, MainTabParamList } from '../../../../shared/navigation/types';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import { useFestivalCoach } from '../../application/useFestivalCoach';
+import { useHomeTour } from '../../application/useHomeTour';
 import { useBadgeCelebration } from '../../application/useBadgeCelebration';
 import { useWishOffer } from '../../application/useWishOffer';
 import { WishOfferSheet } from '../components/WishOfferSheet';
 import { BadgeCelebration } from '../components/BadgeCelebration';
 import { WishBalanceCard } from '../components/WishBalanceCard';
 import { CreateWishPill } from '../components/CreateWishPill';
+import { DraftList } from '../components/DraftList';
 import { HomeHeroStage } from '../components/HomeHeroStage';
 import { WishJourneyCard } from '../components/WishJourneyCard';
 import { AudienceCard } from '../components/AudienceCard';
@@ -65,7 +68,9 @@ export function CreateHomeScreen({ navigation }: Props) {
   const { isSignedIn, user } = useAuth();
   const { tier, plans: storePlans, purchase } = usePaywall();
   const wishOffer = useWishOffer({ plans: storePlans, tier, purchase });
-  const { startFromAudience, startFromHoliday, startQuickCreate } = useCreateDraftContext();
+  const { startFromAudience, setOccasion, startFromHoliday, startQuickCreate, drafts, isHydrated } =
+    useCreateDraftContext();
+  const [scrollY, setScrollY] = useState(0);
   const { people, isLoading: vaultLoading } = useVaultPeople(isSignedIn);
   const { entries, isLoading: historyLoading } = useHistory(isSignedIn);
 
@@ -163,14 +168,39 @@ export function CreateHomeScreen({ navigation }: Props) {
     if (isFocused) void refreshBalance();
   }, [isFocused, refreshBalance]);
 
+  const availableIds = new Set<string>(
+    planReady
+      ? plan.filter((block) => block === 'create_pill' || block === 'festivals' || block === 'who')
+      : [],
+  );
+  const canStart =
+    isHydrated &&
+    planReady &&
+    drafts.length === 0 &&
+    celebrating === null &&
+    wishOffer.copy === null &&
+    isFocused;
+  const tour = useHomeTour({
+    tourId: 'wish',
+    availableIds,
+    enabled: isFocused,
+    canStart,
+  });
+
+  useEffect(() => {
+    if (!isFocused) tour.hide();
+  }, [isFocused, tour.hide]);
+
   const pickAudience = (audience: Audience) => {
     triggerCardHaptic();
     startFromAudience(audience);
+    // The design step opens on birthdays; the other moments are chips there.
+    setOccasion('birthday');
     trackEvent(AnalyticsEvents.audienceSelected, {
       audience,
       source: 'create_home',
     });
-    navigation.navigate('Occasion');
+    navigation.navigate('TemplateRecommend');
   };
 
   const handleQuickWish = () => {
@@ -189,7 +219,7 @@ export function CreateHomeScreen({ navigation }: Props) {
       person ? { recipientName: person.name, audience: audienceForRelationship(person.relationship) } : undefined,
     );
     trackEvent(AnalyticsEvents.holidaySelected, { holiday: holiday.id, group: holiday.group, source });
-    navigation.navigate('AddPhotos');
+    navigation.navigate('TemplateRecommend');
   };
 
   const handleStartFestival = (holiday: Holiday, personId: string | null) => {
@@ -282,35 +312,42 @@ export function CreateHomeScreen({ navigation }: Props) {
       />
     ) : null,
     festivals: (
-      <UpcomingHolidays
-        key="festivals"
-        items={festivals}
-        now={today}
-        people={festivalPeople}
-        leadId={leadFestivalId}
-        skipId={namedAbove}
-        onPick={handleStartFestival}
-        onSeeAll={handleSeeFestivals}
-      />
+      <TourAnchor key="festivals" id="festivals">
+        <UpcomingHolidays
+          items={festivals}
+          now={today}
+          people={festivalPeople}
+          leadId={leadFestivalId}
+          skipId={namedAbove}
+          onPick={handleStartFestival}
+          onSeeAll={handleSeeFestivals}
+        />
+      </TourAnchor>
     ),
     who: (
-      <View key="who">
-        <Text style={styles.gridTitle}>Who is it for?</Text>
-        <View style={styles.grid}>
-          {AUDIENCE_OPTIONS.map((option, index) => (
-            <AudienceCard
-              key={option.id}
-              audience={option.id}
-              label={option.label}
-              cue={option.cue}
-              index={index}
-              onPress={() => pickAudience(option.id)}
-            />
-          ))}
+      <TourAnchor key="who" id="who">
+        <View>
+          <Text style={styles.gridTitle}>Who is it for?</Text>
+          <View style={styles.grid}>
+            {AUDIENCE_OPTIONS.map((option, index) => (
+              <AudienceCard
+                key={option.id}
+                audience={option.id}
+                label={option.label}
+                cue={option.cue}
+                index={index}
+                onPress={() => pickAudience(option.id)}
+              />
+            ))}
+          </View>
         </View>
-      </View>
+      </TourAnchor>
     ),
-    create_pill: <CreateWishPill key="create_pill" onPress={handleQuickWish} />,
+    create_pill: (
+      <TourAnchor key="create_pill" id="create_pill">
+        <CreateWishPill onPress={handleQuickWish} />
+      </TourAnchor>
+    ),
     balance: balance ? (
       <WishBalanceCard
         key="balance"
@@ -349,31 +386,66 @@ export function CreateHomeScreen({ navigation }: Props) {
   };
 
   return (
-    <Screen title="Create" hideHeader scrollRef={scrollRef}>
-      <HomeHeroStage
-        greeting={hero.greeting}
-        headline={hero.headline}
-        line={hero.line}
-      />
+    <TourProvider>
+      <Screen
+        title="Create"
+        hideHeader
+        scrollRef={scrollRef}
+        onScroll={(event) => {
+          const y = event.nativeEvent.contentOffset.y;
+          setScrollY((prev) => (prev === y ? prev : y));
+        }}
+      >
+        <HomeHeroStage
+          greeting={hero.greeting}
+          headline={hero.headline}
+          line={hero.line}
+        />
 
-      {planReady ? (
-        <View style={styles.stack}>{plan.map((block) => blocks[block]).filter(Boolean)}</View>
-      ) : (
-        <View style={styles.stack}>
-          <OccasionCardSkeleton />
-        </View>
-      )}
+        {/* Something already started comes before anything new. */}
+        {drafts.length > 0 ? (
+          <View style={styles.drafts}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.gridTitle}>Continue where you left off</Text>
+              {drafts.length > 1 ? (
+                <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Drafts')} hitSlop={8}>
+                  <Text style={styles.allDrafts}>{`All drafts (${drafts.length})`}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+            <DraftList drafts={drafts.slice(0, 1)} />
+          </View>
+        ) : null}
 
-      <BadgeCelebration
-        badge={celebrating}
-        firstName={journey.firstRecipient}
-        next={journey.nextBadge}
-        onCreate={handleQuickWish}
-        onVault={() => navigation.navigate('VaultTab', { screen: 'AddPerson', params: {} })}
-        onDismiss={dismissCelebration}
+        {planReady ? (
+          <View style={styles.stack}>{plan.map((block) => blocks[block]).filter(Boolean)}</View>
+        ) : (
+          <View style={styles.stack}>
+            <OccasionCardSkeleton />
+          </View>
+        )}
+
+        <BadgeCelebration
+          badge={celebrating}
+          firstName={journey.firstRecipient}
+          next={journey.nextBadge}
+          onCreate={handleQuickWish}
+          onVault={() => navigation.navigate('VaultTab', { screen: 'AddPerson', params: {} })}
+          onDismiss={dismissCelebration}
+        />
+        <WishOfferSheet copy={wishOffer.copy} onBuy={wishOffer.buy} onClose={wishOffer.close} />
+      </Screen>
+      <SpotlightTour
+        visible={tour.active}
+        step={tour.step}
+        stepIndex={tour.stepIndex}
+        stepCount={tour.stepCount}
+        onNext={tour.next}
+        onSkip={tour.skip}
+        scrollRef={scrollRef}
+        contentOffsetY={scrollY}
       />
-      <WishOfferSheet copy={wishOffer.copy} onBuy={wishOffer.buy} onClose={wishOffer.close} />
-    </Screen>
+    </TourProvider>
   );
 }
 
@@ -472,6 +544,15 @@ const styles = StyleSheet.create({
   stack: {
     marginTop: spacing.lg,
     gap: spacing.lg,
+  },
+  drafts: {
+    marginTop: spacing.lg,
+    gap: spacing.sm,
+  },
+  allDrafts: {
+    fontSize: typography.sizeSm,
+    fontWeight: typography.weightSemibold,
+    color: colors.accent,
   },
   gridTitle: {
     fontSize: typography.sizeMd,

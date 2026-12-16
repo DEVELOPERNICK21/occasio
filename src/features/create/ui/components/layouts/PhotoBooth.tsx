@@ -1,10 +1,11 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, frameArt, radius, shadow, spacing, typography } from '../../../../../shared/theme/tokens';
 import { fontHand } from '../../../../../shared/theme/artFonts';
 import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 /** Strip width ÷ height — four frames stacked, like a real booth strip. */
 const STRIP_RATIO = 0.32;
@@ -13,7 +14,7 @@ function Shot({ uri }: { uri?: string }) {
   return (
     <View style={styles.shot}>
       {uri ? (
-        <Image source={{ uri }} style={styles.photo} resizeMode="cover" />
+        <FramedPhoto uri={uri} style={styles.photo} />
       ) : (
         <View style={styles.photoFallback} />
       )}

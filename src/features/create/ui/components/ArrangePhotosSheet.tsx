@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, overlay, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { Button } from '../../../../shared/ui/Button';
@@ -8,6 +8,7 @@ import { Text } from '../../../../shared/ui/Text';
 import { assignPhotoToSlot, slotLabels } from '../../domain/frameSlots';
 import type { TemplateDefinition } from '../../domain/templateSchema';
 import { DesignFramePreview, type FrameTone } from './DesignFramePreview';
+import { FramedPhoto } from './FramedPhoto';
 
 type Props = {
   template: TemplateDefinition | null;
@@ -90,7 +91,7 @@ export function ArrangePhotosSheet({
                     accessibilityLabel={`${label} spot`}
                     style={[styles.chip, selected && styles.chipSelected]}
                   >
-                    <Image source={{ uri: order[i] }} style={styles.chipThumb} />
+                    <FramedPhoto uri={order[i]!} style={styles.chipThumb} />
                     <Text style={[styles.chipLabel, selected && styles.chipLabelSelected]}>
                       {label}
                     </Text>
@@ -119,7 +120,7 @@ export function ArrangePhotosSheet({
                   accessibilityLabel={`Photo ${i + 1}${inFrame ? `, in ${labels[i]}` : ''}`}
                   style={[styles.photo, inSelected && styles.photoSelected]}
                 >
-                  <Image source={{ uri }} style={styles.photoImage} />
+                  <FramedPhoto uri={uri} style={styles.photoImage} />
                   {inFrame && slotCount > 1 ? (
                     <View style={styles.photoBadge}>
                       <Text style={styles.photoBadgeText}>{i + 1}</Text>
@@ -133,7 +134,7 @@ export function ArrangePhotosSheet({
             <Text style={styles.note}>Photos not in the frame still show in the story.</Text>
           ) : null}
 
-          <Button label="Use this frame" onPress={() => onConfirm(order)} style={styles.cta} />
+          <Button label="Use this order" onPress={() => onConfirm(order)} style={styles.cta} />
         </View>
       </View>
     </Modal>

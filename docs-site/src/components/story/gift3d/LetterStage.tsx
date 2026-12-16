@@ -11,6 +11,7 @@ import {
   type PointerEvent,
 } from 'react';
 import type { MomentTheme } from '@/lib/experience/momentTheme';
+import type { PhotoFrame } from '@/lib/photoFrame';
 import type { LetterController } from './buildLetter';
 
 export type LetterStageHandle = {
@@ -23,6 +24,8 @@ export type LetterContent = {
   signoff: string;
   /** Optional photo taped to the letter. Must allow cross-origin canvas use, or it is skipped. */
   photoUrl?: string | null;
+  /** The part of that photo to show. */
+  photoFrame?: PhotoFrame | null;
 };
 
 type Props = {
@@ -134,6 +137,7 @@ export const LetterStage = forwardRef<LetterStageHandle, Props>(function LetterS
             body: content.body,
             signoff: content.signoff,
             photo,
+            photoFrame: content.photoFrame,
             fontFamily,
             reducedMotion: reduced,
             onSealBroken: () => cb.current.onSealBroken(),
@@ -168,7 +172,7 @@ export const LetterStage = forwardRef<LetterStageHandle, Props>(function LetterS
       setReady(false);
       setRing(null);
     };
-  }, [theme.letter, theme.gift.glow, content.greeting, content.body, content.signoff, content.photoUrl]);
+  }, [theme.letter, theme.gift.glow, content.greeting, content.body, content.signoff, content.photoUrl, content.photoFrame]);
 
   const step = useCallback((now: number) => {
     const h = hold.current;

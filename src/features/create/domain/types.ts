@@ -1,5 +1,6 @@
 import type { HolidayId } from './holidays';
 import type { InvitationDraft } from './invitation';
+import type { PhotoFrame } from './photoFrame';
 import type { Audience, Occasion } from './templateSchema';
 
 /** The everyday moments, and the two old ones (sorry, proposal) that stored cards may still carry. */
@@ -23,6 +24,8 @@ export type CreationDraft = {
   audience: Audience | null;
   occasion: Occasion | null;
   photoUris: string[];
+  /** How each photo sits in its spot, same order as `photoUris`. Missing or null: the default. */
+  photoFrames?: (PhotoFrame | null)[];
   recipientName: string;
   /** Who the card is signed by — an unsigned card arrives anonymous. */
   fromName: string;
@@ -53,6 +56,10 @@ export type CreationDraft = {
   editingShareSlug: string | null;
   editingShareUrl: string | null;
   editingExpiresAt: string | null;
+  /** Its place in the saved drafts (see `drafts.ts`); null until there is something worth keeping. */
+  draftId?: string | null;
+  /** Its link is made, so it is no longer a draft. */
+  linkMade?: boolean;
 };
 
 export type Creation = CreationDraft & {
@@ -69,6 +76,7 @@ export const EMPTY_CREATION_DRAFT: CreationDraft = {
   audience: null,
   occasion: null,
   photoUris: [],
+  photoFrames: [],
   recipientName: '',
   fromName: '',
   message: '',
@@ -83,4 +91,6 @@ export const EMPTY_CREATION_DRAFT: CreationDraft = {
   editingShareSlug: null,
   editingShareUrl: null,
   editingExpiresAt: null,
+  draftId: null,
+  linkMade: false,
 };

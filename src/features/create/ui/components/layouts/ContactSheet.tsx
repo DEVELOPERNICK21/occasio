@@ -1,4 +1,4 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { colors, frameArt, radius, shadow, spacing, typography } from '../../../../../shared/theme/tokens';
 import { fontHand, fontMono } from '../../../../../shared/theme/artFonts';
@@ -7,6 +7,7 @@ import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CollageLetterBand } from './CollageLetterBand';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 const FRAME_NUMBERS = ['1A', '2', '2A', '3', '3A'] as const;
 const SPROCKET_COUNT = 11;
@@ -35,7 +36,7 @@ function Frame({ label, uri, circled }: { label: string; uri?: string; circled?:
       <Text style={styles.frameNumber}>{label}</Text>
       <View style={styles.cell}>
         {uri ? (
-          <Image source={{ uri }} style={styles.photo} resizeMode="cover" />
+          <FramedPhoto uri={uri} style={styles.photo} />
         ) : (
           <View style={styles.photoFallback} />
         )}

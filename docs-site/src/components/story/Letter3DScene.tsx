@@ -31,7 +31,8 @@ export function Letter3DScene({ card, theme, onComplete, onFail }: Props) {
 
   const content = useMemo<LetterContent>(() => {
     const from = card.fromName?.trim();
-    const photo = (card.mediaUrls ?? []).map((u) => u.trim()).find(Boolean) ?? null;
+    const photoAt = (card.mediaUrls ?? []).findIndex((u) => u.trim());
+    const photo = photoAt < 0 ? null : card.mediaUrls![photoAt]!.trim();
     return {
       greeting: `${wishGreeting(card.templateType)} ${name},`,
       body:
@@ -39,8 +40,9 @@ export function Letter3DScene({ card, theme, onComplete, onFail }: Props) {
         'Thinking of you today — and always grateful you’re in my life.',
       signoff: from ? `With love,\n${from}` : '',
       photoUrl: photo,
+      photoFrame: card.photoFrames?.[photoAt] ?? null,
     };
-  }, [card.fromName, card.mediaUrls, card.message, card.templateType, name]);
+  }, [card.fromName, card.mediaUrls, card.photoFrames, card.message, card.templateType, name]);
 
   const sealBroken = useCallback(() => {
     playSealCrack();

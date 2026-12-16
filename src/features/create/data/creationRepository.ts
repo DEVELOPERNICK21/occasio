@@ -61,6 +61,7 @@ function mockOwnedCreation(draft: CreationDraft, creationId: string): OwnedCreat
     message: draft.message,
     photoRefs: draft.photoUris.map((_, i) => `inline:${i}`),
     mediaUrls: draft.photoUris,
+    photoFrames: draft.photoFrames,
     experienceMode: draft.experienceMode,
     balloonLine: draft.balloonLine.trim() || null,
     reasons: draft.reasons,

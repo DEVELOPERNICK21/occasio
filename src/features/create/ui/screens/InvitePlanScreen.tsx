@@ -14,6 +14,7 @@ import {
   INVITATION_LIMITS,
   MAX_INVITATION_EVENTS,
   OCCASION_INFO,
+  invitationProblem,
   planProblem,
   type InvitationDraft,
   type InvitationEventDraft,
@@ -22,14 +23,14 @@ import { InviteEventIcon } from '../components/InviteEventIcon';
 import { InviteEventRow } from '../components/InviteEventRow';
 import { InviteInput } from '../components/InviteInput';
 import { InviteLiveCard, paletteFor } from '../components/InviteLiveCard';
-import { InviteProgress } from '../components/InviteProgress';
+import { CreateProgress } from '../components/CreateProgress';
 import { InviteQuestion } from '../components/InviteQuestion';
 import { InviteTouchChip, InviteTouchRow, InviteTouches } from '../components/InviteTouch';
 
 type Props = NativeStackScreenProps<InviteStackParamList, 'InvitePlan'>;
 
 /**
- * Step two: the parts of the day, added by tapping their pictures. Each one joins the timeline below
+ * Part of the details step, and optional: the parts of the day, added by tapping their pictures. Each one joins the timeline below
  * and appears on the card at the top; guests light a lamp or collect a star for each.
  */
 export function InvitePlanScreen({ navigation }: Props) {
@@ -48,7 +49,7 @@ export function InvitePlanScreen({ navigation }: Props) {
       note={draft.message}
       update={updateInvitation}
       onBack={() => navigation.goBack()}
-      onNext={() => navigation.navigate('InviteReply')}
+      onNext={() => navigation.goBack()}
     />
   );
 }
@@ -84,12 +85,12 @@ function PlanTimeline({ invitation, note, update, onBack, onNext }: TimelineProp
     <Screen
       title="The plan"
       subtitle="Tap each part of the day to add it. Skip this if it is one gathering."
-      progress={<InviteProgress stage="plan" invitation={invitation} />}
+      progress={<CreateProgress stage="details" ready={invitationProblem(invitation) === null} />}
       onBack={onBack}
       keyboardAware
       footer={
         <ScreenFooterCta
-          label="Next"
+          label="Done"
           disabled={problem !== null}
           hint={problem}
           onPress={onNext}

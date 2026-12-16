@@ -1,15 +1,16 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, radius, shadow, spacing } from '../../../../../shared/theme/tokens';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CollageLetterBand } from './CollageLetterBand';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 function Slot({ uri, fallback }: { uri?: string; fallback: string }) {
   return (
     <View style={[styles.slot, { backgroundColor: fallback }]}>
       {uri ? (
-        <Image source={{ uri }} style={styles.photo} resizeMode="cover" />
+        <FramedPhoto uri={uri} style={styles.photo} />
       ) : null}
     </View>
   );

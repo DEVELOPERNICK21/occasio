@@ -7,7 +7,7 @@ import { takePendingOnboardingIntent } from './onboardingHandoff';
 
 /**
  * Right after onboarding, start the first card with what the person already
- * told us (who it is for, what they are celebrating) and land on the photo
+ * told us (who it is for, what they are celebrating) and land on the design
  * step. Waits for the saved draft to load so it is never overwritten.
  */
 export function useOnboardingHandoff(): void {
@@ -33,7 +33,7 @@ export function useOnboardingHandoff(): void {
       params: {
         state: {
           index: 1,
-          routes: [{ name: 'CreateHome' }, { name: 'AddPhotos' }],
+          routes: [{ name: 'CreateHome' }, { name: 'TemplateRecommend' }],
         },
       },
     });

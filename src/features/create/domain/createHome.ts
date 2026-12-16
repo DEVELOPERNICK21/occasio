@@ -90,7 +90,7 @@ export function getCreateHomeHero(
   return {
     greeting,
     headline: 'Who needs to feel remembered?',
-    line: 'Tap a person. Add a photo. Share a private link.',
+    line: 'Tap a person. Pick a design. Share a private link.',
   };
 }
 

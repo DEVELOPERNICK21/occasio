@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   clearCreationDraft,
   readCreationDraft,
+  readSavedDrafts,
+  removeSavedDraft,
   writeCreationDraft,
+  writeSavedDraft,
 } from '../data/createDraftStorage';
 import { fetchOwnedCreation } from '../data/creationRepository';
 import { CreationApiError } from '../data/types';
@@ -12,6 +15,7 @@ import {
   occasionToTemplateType,
 } from '../domain/audienceOccasion';
 import { canPreviewDraft } from '../domain/creationRules';
+import { isDraftWorthKeeping, upsertDraft, type SavedDraft } from '../domain/drafts';
 import {
   INVITATION_TEMPLATE,
   emptyInvitation,
@@ -21,6 +25,7 @@ import {
   type InvitationOccasion,
 } from '../domain/invitation';
 import { holidayById, type HolidayId } from '../domain/holidays';
+import { carryFrames, parseFrames, type PhotoFrame } from '../domain/photoFrame';
 import { parseTemplateType } from '../domain/templates';
 import type { Audience, Occasion } from '../domain/templateSchema';
 import {
@@ -35,13 +40,31 @@ export function useCreateDraft() {
   const [draft, setDraft] = useState<CreationDraft>(EMPTY_CREATION_DRAFT);
   const [isHydrated, setIsHydrated] = useState(false);
   const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [drafts, setDrafts] = useState<SavedDraft[]>([]);
+  const draftsRef = useRef<SavedDraft[]>([]);
+  draftsRef.current = drafts;
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  /** A draft just read back: it is not a change, so it keeps its place and its time. */
+  const untouchedRef = useRef<CreationDraft | null>(null);
+  /** One timer per saved draft, so moving on to another never cancels the last write. */
+  const saveTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
+  const forgetDraft = useCallback((id: string) => {
+    clearTimeout(saveTimersRef.current.get(id));
+    setDrafts((list) => (list.some((d) => d.id === id) ? list.filter((d) => d.id !== id) : list));
+    void removeSavedDraft(id);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
 
-    void readCreationDraft().then((stored) => {
+    void Promise.all([readCreationDraft(), readSavedDrafts()]).then(([stored, saved]) => {
       if (cancelled) return;
+      setDrafts(saved);
       if (stored) {
+        // One left by an earlier version has no id yet: that counts as new, so it joins the list.
+        if (stored.draftId) untouchedRef.current = stored;
         setDraft(stored);
       }
       setIsHydrated(true);
@@ -70,6 +93,52 @@ export function useCreateDraft() {
     };
   }, [draft, isHydrated]);
 
+  // The list follows the draft in hand: it appears there once there is something to keep.
+  useEffect(() => {
+    if (!isHydrated || draft === untouchedRef.current) return;
+    const id = draft.draftId;
+    if (!isDraftWorthKeeping(draft)) {
+      if (id) forgetDraft(id);
+      return;
+    }
+    if (!id) {
+      setDraft((d) => ({ ...d, draftId: `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }));
+      return;
+    }
+    const saved: SavedDraft = { id, updatedAt: Date.now(), draft };
+    const { list, dropped } = upsertDraft(draftsRef.current, saved);
+    setDrafts(list);
+    dropped.forEach((old) => void removeSavedDraft(old.id));
+    clearTimeout(saveTimersRef.current.get(id));
+    saveTimersRef.current.set(id, setTimeout(() => void writeSavedDraft(saved), PERSIST_DEBOUNCE_MS));
+  }, [draft, isHydrated, forgetDraft]);
+
+  /** Takes a saved draft back into hand. */
+  const openDraft = useCallback((id: string): CreationDraft | null => {
+    const saved = draftsRef.current.find((d) => d.id === id);
+    if (!saved) return null;
+    const opened = { ...saved.draft, draftId: saved.id };
+    untouchedRef.current = opened;
+    setDraft(opened);
+    return opened;
+  }, []);
+
+  const deleteDraft = useCallback(
+    (id: string) => {
+      forgetDraft(id);
+      if (draftRef.current.draftId === id) {
+        setDraft(EMPTY_CREATION_DRAFT);
+        void clearCreationDraft();
+      }
+    },
+    [forgetDraft],
+  );
+
+  /** The link is made: what is in hand is a sent card now, not a draft. */
+  const markLinkMade = useCallback(() => {
+    setDraft((d) => (d.linkMade ? d : { ...d, linkMade: true }));
+  }, []);
+
   const setTemplate = useCallback((templateType: TemplateType) => {
     setDraft((d) => ({ ...d, templateType }));
   }, []);
@@ -86,12 +155,24 @@ export function useCreateDraft() {
     }));
   }, []);
 
+  /** A festival picked as the moment on the design screen: unlike `startFromHoliday`, nothing made so far is lost. */
+  const setFestival = useCallback((id: HolidayId) => {
+    const holiday = holidayById(id);
+    if (!holiday) return;
+    setDraft((d) => ({ ...d, occasion: holiday.frame, templateType: holiday.id }));
+  }, []);
+
   const setTemplateId = useCallback((templateId: string) => {
     setDraft((d) => ({ ...d, templateId }));
   }, []);
 
   const setPhotoUris = useCallback((photoUris: string[]) => {
-    setDraft((d) => ({ ...d, photoUris }));
+    setDraft((d) => ({ ...d, photoUris, photoFrames: carryFrames(d.photoUris, d.photoFrames, photoUris) }));
+  }, []);
+
+  /** How each photo sits in its spot, in the same order as the photos. */
+  const setPhotoFrames = useCallback((photoFrames: (PhotoFrame | null)[]) => {
+    setDraft((d) => ({ ...d, photoFrames }));
   }, []);
 
   const setRecipientName = useCallback((recipientName: string) => {
@@ -129,7 +210,7 @@ export function useCreateDraft() {
     [],
   );
 
-  /** A new invitation for this occasion. It replaces whatever card was being made: there is one draft. */
+  /** A new invitation for this occasion. It takes the place of the card in hand, which stays in the saved drafts. */
   const startInvitation = useCallback((occasion: InvitationOccasion) => {
     setDraft({
       ...EMPTY_CREATION_DRAFT,
@@ -151,10 +232,13 @@ export function useCreateDraft() {
     });
   }, []);
 
+  /** Throws the draft in hand away, from the saved ones too. */
   const reset = useCallback(() => {
+    const id = draftRef.current.draftId;
+    if (id) forgetDraft(id);
     setDraft(EMPTY_CREATION_DRAFT);
     void clearCreationDraft();
-  }, []);
+  }, [forgetDraft]);
 
   /** Drop edit markers after a successful PATCH so the next create is fresh. */
   const clearEditing = useCallback(() => {
@@ -243,6 +327,7 @@ export function useCreateDraft() {
           templateType,
           templateId: defaultTemplateIdForType(templateType),
           photoUris,
+          photoFrames: parseFrames(card.photoFrames),
           recipientName: card.recipientName,
           message: card.message ?? '',
           invitation,
@@ -264,6 +349,7 @@ export function useCreateDraft() {
         templateId: card.templateId ?? defaultTemplateIdForType(templateType),
         occasion: occasionFromTemplateType(templateType),
         photoUris,
+        photoFrames: parseFrames(card.photoFrames),
         recipientName: card.recipientName,
         fromName: card.fromName ?? '',
         message: card.message ?? '',
@@ -291,11 +377,17 @@ export function useCreateDraft() {
 
   return {
     draft,
+    drafts,
+    openDraft,
+    deleteDraft,
+    markLinkMade,
     setTemplate,
     setAudience,
     setOccasion,
+    setFestival,
     setTemplateId,
     setPhotoUris,
+    setPhotoFrames,
     setRecipientName,
     setFromName,
     setMessage,

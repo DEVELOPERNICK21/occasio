@@ -15,13 +15,14 @@ import {
   OCCASION_INFO,
   defaultHostLine,
   fieldDateToIso,
+  invitationProblem,
   isoToFieldDate,
   replyProblem,
   shortDay,
 } from '../../domain/invitation';
 import { InviteInput } from '../components/InviteInput';
 import { InviteLiveCard } from '../components/InviteLiveCard';
-import { InviteProgress } from '../components/InviteProgress';
+import { CreateProgress } from '../components/CreateProgress';
 import { InviteQuestion } from '../components/InviteQuestion';
 
 type Props = NativeStackScreenProps<InviteStackParamList, 'InviteReply'>;
@@ -29,7 +30,7 @@ type Props = NativeStackScreenProps<InviteStackParamList, 'InviteReply'>;
 const NOTE_MAX = 280;
 
 /**
- * Step three: where replies go, a line to open with, and a note for the guests. All of it is optional,
+ * Part of the details step, and optional: where replies go, a line to open with, and a note for the guests. All of it is optional,
  * so every question is open at once; each gets a tick when answered and adds a touch to the card.
  */
 export function InviteReplyScreen({ navigation }: Props) {
@@ -60,15 +61,15 @@ export function InviteReplyScreen({ navigation }: Props) {
     <Screen
       title="Replies"
       subtitle="How guests answer, and a word from you. All optional."
-      progress={<InviteProgress stage="reply" invitation={invitation} />}
+      progress={<CreateProgress stage="details" ready={invitationProblem(invitation) === null} />}
       onBack={() => navigation.goBack()}
       keyboardAware
       footer={
         <ScreenFooterCta
-          label="Next"
+          label="Done"
           disabled={problem !== null}
           hint={problem}
-          onPress={() => navigation.navigate('AddPhotos')}
+          onPress={() => navigation.goBack()}
         />
       }
     >

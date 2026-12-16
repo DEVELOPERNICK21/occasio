@@ -1,36 +1,34 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { AnalyticsEvents, trackEvent } from '../../../../shared/analytics/events';
 import { env } from '../../../../shared/config/env';
-import {
-  MAX_PHOTOS_BASE64,
-  MAX_PHOTOS_STORAGE,
-} from '../../../../shared/config/media';
+import { MAX_PHOTOS_BASE64, MAX_PHOTOS_STORAGE } from '../../../../shared/config/media';
 import type { CreateStackParamList } from '../../../../shared/navigation/types';
-import { colors, spacing, typography } from '../../../../shared/theme/tokens';
+import { triggerTabHaptic } from '../../../../shared/platform/haptics';
+import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
+import { audienceArt } from '../../../../shared/ui/art/audienceArt';
 import { Screen } from '../../../../shared/ui/Screen';
 import { Text } from '../../../../shared/ui/Text';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import { useTemplateCatalog } from '../../application/useTemplateCatalog';
-import { momentHeadline } from '../../domain/audienceOccasion';
-import { holidayById } from '../../domain/holidays';
-import { listFrames } from '../../domain/recommendTemplates';
-import type { TemplateDefinition } from '../../domain/templateSchema';
-import { getTemplateTheme } from '../../domain/templateTheme';
-import type { TemplateType } from '../../domain/types';
-import { ArrangePhotosSheet } from '../components/ArrangePhotosSheet';
+import { OCCASION_OPTIONS, audienceLabel, momentHeadline } from '../../domain/audienceOccasion';
+import { comingUpHolidays, holidayById, type Holiday } from '../../domain/holidays';
+import { recommendTemplates } from '../../domain/recommendTemplates';
+import type { Occasion } from '../../domain/templateSchema';
+import { CreateProgress } from '../components/CreateProgress';
 import { DesignFrameCard } from '../components/DesignFrameCard';
-import { NeedMorePhotosSheet } from '../components/NeedMorePhotosSheet';
-import { CreateNudge, CreateProgress } from '../components/CreateProgress';
+import { frameTone } from '../components/frameTone';
 
 type Props = NativeStackScreenProps<CreateStackParamList, 'TemplateRecommend'>;
 
-type ShortFrame = { template: TemplateDefinition; photosNeeded: number };
+const environmentMaxPhotos = env.useBase64Media ? MAX_PHOTOS_BASE64 : MAX_PHOTOS_STORAGE;
 
-const environmentMaxPhotos = env.useBase64Media
-  ? MAX_PHOTOS_BASE64
-  : MAX_PHOTOS_STORAGE;
+/** Festivals offered beside the everyday moments; the rest are one tap away in the full list. */
+const FESTIVAL_CHIPS = 3;
+
+/** Other people's pictures fill the second and third spots of a sample card. */
+const SAMPLE_OTHERS = ['friend', 'family', 'partner', 'mom'] as const;
 
 /** What the frame does, not what the card says — the words come from you. */
 const TEMPLATE_CUES: Record<string, string> = {
@@ -54,178 +52,186 @@ const TEMPLATE_CUES: Record<string, string> = {
   F05: 'Five frames, one circled',
 };
 
+/** Step one: the moment, as chips, and the design. Photos and words follow. */
 export function TemplateRecommendScreen({ navigation, route }: Props) {
   const { width } = useWindowDimensions();
-  const { draft, setTemplateId, setPhotoUris } = useCreateDraftContext();
+  const { draft, isEditing, setOccasion, setFestival, setTemplateId } = useCreateDraftContext();
   const { templates } = useTemplateCatalog();
-  const [arranging, setArranging] = useState<TemplateDefinition | null>(null);
-  const [needsPhotos, setNeedsPhotos] = useState<ShortFrame | null>(null);
+  // Set when they came back from a later step to change the design: choosing one returns there.
+  const changing = route.params?.change === true;
+  const audience = draft.audience ?? 'someone_special';
 
-  const occasionTheme = useMemo(() => {
-    // A festival colours its own card; an everyday moment uses its occasion's theme.
-    if (draft.templateType && holidayById(draft.templateType)) return getTemplateTheme(draft.templateType);
-    const occasion = draft.occasion;
-    if (!occasion) return getTemplateTheme('birthday');
-    return getTemplateTheme(occasion as TemplateType);
-  }, [draft.occasion, draft.templateType]);
+  const frames = useMemo(
+    () =>
+      draft.occasion
+        ? recommendTemplates({
+            audience,
+            occasion: draft.occasion,
+            catalog: templates,
+            maxPhotosAllowed: environmentMaxPhotos,
+          })
+        : [],
+    [audience, draft.occasion, templates],
+  );
 
-  const photoCount = draft.photoUris.filter(Boolean).length;
+  const chosenFestival = holidayById(draft.templateType);
+  const festivals = useMemo(() => {
+    const coming = comingUpHolidays(new Date(), FESTIVAL_CHIPS).map((item) => item.holiday);
+    return chosenFestival && !coming.some((holiday) => holiday.id === chosenFestival.id)
+      ? [chosenFestival, ...coming]
+      : coming;
+  }, [chosenFestival]);
 
-  // Every frame for this moment, ones that fit the photos so far first. Nothing is hidden:
-  // a frame that needs more photos is still listed and can be chosen.
-  const frames = useMemo(() => {
-    if (!draft.audience || !draft.occasion) return [];
-    return listFrames({
-      audience: draft.audience,
-      occasion: draft.occasion,
-      catalog: templates,
-      photoCount,
-      maxPhotos: environmentMaxPhotos,
-    });
-  }, [draft.audience, draft.occasion, photoCount, templates]);
+  const samples = useMemo(
+    () => [audience, ...SAMPLE_OTHERS.filter((other) => other !== audience)].map((who) => audienceArt(who).source),
+    [audience],
+  );
 
   useEffect(() => {
-    if (!draft.audience || !draft.occasion) {
+    if (!draft.occasion) {
       navigation.replace('CreateHome');
     }
-  }, [draft.audience, draft.occasion, navigation]);
+  }, [draft.occasion, navigation]);
 
-  const photos = useMemo(() => draft.photoUris.filter(Boolean), [draft.photoUris]);
+  const pickMoment = (occasion: Occasion) => {
+    triggerTabHaptic();
+    setOccasion(occasion);
+    trackEvent(AnalyticsEvents.occasionSelected, { occasion });
+  };
+
+  const pickFestival = (holiday: Holiday) => {
+    triggerTabHaptic();
+    setFestival(holiday.id);
+    trackEvent(AnalyticsEvents.holidaySelected, { holiday: holiday.id, group: holiday.group, source: 'occasion' });
+  };
 
   const selectTemplate = (templateId: string) => {
     setTemplateId(templateId);
     trackEvent(AnalyticsEvents.templateSelected, { templateId });
-    navigation.navigate('Details');
-  };
-
-  const openTemplate = (template: TemplateDefinition, photosNeeded: number) => {
-    if (photosNeeded > 0) {
-      setNeedsPhotos({ template, photosNeeded });
+    if (changing) {
+      navigation.goBack();
       return;
     }
-    if (photos.length > 1) {
-      setArranging(template);
-    } else {
-      selectTemplate(template.id);
-    }
+    navigation.navigate('AddPhotos');
   };
-
-  const openFrameId = route.params?.openFrame;
-  useEffect(() => {
-    if (!openFrameId) return;
-    const target = frames.find((choice) => choice.template.id === openFrameId);
-    navigation.setParams({ openFrame: undefined });
-    if (target && target.photosNeeded === 0) {
-      openTemplate(target.template, 0);
-    }
-    // Run once per request to open a frame, not on every list change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openFrameId]);
-
-  const confirmArrangement = (ordered: string[]) => {
-    if (!arranging) return;
-    setPhotoUris(ordered);
-    const templateId = arranging.id;
-    setArranging(null);
-    selectTemplate(templateId);
-  };
-
-  /** The preview takes its colours from the occasion, so a card looks like the moment it is for. */
-  const toneFor = () => ({
-    ink: colors.ink,
-    accent: occasionTheme.accent,
-    wash: occasionTheme.softBackground,
-    photo: occasionTheme.orbPrimary,
-    photoAlt: occasionTheme.orbSecondary,
-  });
 
   const headline = momentHeadline(draft.templateType, draft.occasion) ?? 'Your words';
+  const tone = frameTone(draft.occasion, draft.templateType);
   const cardWidth = (width - spacing.lg * 2 - spacing.sm) / 2;
+  const who = audienceLabel(draft.audience);
 
   return (
     <Screen
-      title="Choose a frame"
-      subtitle="Same photo, same words — only the arrangement changes."
-      progress={<CreateProgress stage="frame" />}
+      title="Pick a design"
+      subtitle={who ? `For ${who}. Tap one to add your photos.` : 'Tap one to add your photos.'}
+      progress={<CreateProgress stage="design" />}
       onBack={() => navigation.goBack()}
-      scroll={false}
     >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <CreateNudge stage="frame" />
-        {frames.length === 0 ? (
-          <Text style={styles.empty}>
-            No designs matched. Go back and pick who this is for.
-          </Text>
-        ) : (
-          <View style={styles.grid}>
-            {frames.map(({ template, photosNeeded }, index) => (
-              <DesignFrameCard
-                key={template.id}
-                template={template}
-                cue={TEMPLATE_CUES[template.id] ?? occasionTheme.emotionalCue}
-                headline={headline}
-                photoUris={draft.photoUris}
-                tone={toneFor()}
-                width={cardWidth}
-                recommended={index === 0 && photosNeeded === 0 && frames.length > 1}
-                needsNote={
-                  photosNeeded > 0
-                    ? `Add ${photosNeeded} more ${photosNeeded === 1 ? 'photo' : 'photos'}`
-                    : undefined
-                }
-                onPress={() => openTemplate(template, photosNeeded)}
-              />
-            ))}
-          </View>
-        )}
-      </ScrollView>
-      {needsPhotos ? (
-        <NeedMorePhotosSheet
-          template={needsPhotos.template}
-          photoCount={photoCount}
-          photosNeeded={needsPhotos.photosNeeded}
-          onClose={() => setNeedsPhotos(null)}
-          onAddPhotos={() => {
-            const frameId = needsPhotos.template.id;
-            setNeedsPhotos(null);
-            // Back to the existing photos screen, remembering which frame we came for.
-            navigation.popTo('AddPhotos', { forFrame: frameId });
-          }}
-        />
-      ) : null}
-      {arranging ? (
-        <ArrangePhotosSheet
-          key={arranging.id}
-          template={arranging}
-          photoUris={photos}
-          headline={headline}
-          tone={toneFor()}
-          onClose={() => setArranging(null)}
-          onConfirm={confirmArrangement}
-        />
-      ) : null}
+      {/* A card being edited keeps its moment; only the design can change. */}
+      {isEditing ? null : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.moments}
+          contentContainerStyle={styles.momentRow}
+          accessibilityLabel="Choose the moment"
+        >
+          {OCCASION_OPTIONS.map((option) => (
+            <Chip
+              key={option.id}
+              label={option.label}
+              selected={!chosenFestival && draft.occasion === option.id}
+              onPress={() => pickMoment(option.id)}
+            />
+          ))}
+          {festivals.map((holiday) => (
+            <Chip
+              key={holiday.id}
+              label={holiday.label}
+              selected={chosenFestival?.id === holiday.id}
+              onPress={() => pickFestival(holiday)}
+            />
+          ))}
+          {changing ? null : (
+            <Chip
+              label="All festivals"
+              selected={false}
+              onPress={() => navigation.navigate('Holidays', { fromOccasion: true })}
+            />
+          )}
+        </ScrollView>
+      )}
+      <View style={styles.grid}>
+        {frames.map((template, index) => (
+          <DesignFrameCard
+            key={template.id}
+            template={template}
+            cue={TEMPLATE_CUES[template.id] ?? ''}
+            headline={headline}
+            photoUris={draft.photoUris}
+            samples={samples}
+            tone={tone}
+            width={cardWidth}
+            recommended={index === 0 && frames.length > 1}
+            onPress={() => selectTemplate(template.id)}
+          />
+        ))}
+      </View>
     </Screen>
   );
 }
 
+function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}
+    >
+      <Text style={[styles.chipLabel, selected && styles.chipLabelSelected]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  scrollContent: {
-    // The screen is not a scroll view itself, so it supplies its own side margins.
+  /** Runs to both edges of the screen, so a cut-off chip says there are more. */
+  moments: {
+    marginHorizontal: -spacing.lg,
+    marginTop: spacing.sm,
+  },
+  momentRow: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing['2xl'],
+    gap: spacing.sm,
+  },
+  chip: {
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  chipSelected: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
+  },
+  chipLabel: {
+    fontSize: typography.sizeSm,
+    color: colors.inkSoft,
+  },
+  chipLabelSelected: {
+    fontWeight: typography.weightSemibold,
+    color: colors.ink,
+  },
+  pressed: {
+    opacity: 0.8,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
     marginTop: spacing.md,
-  },
-  empty: {
-    marginTop: spacing.lg,
-    fontSize: typography.sizeSm,
-    color: colors.inkSoft,
   },
 });

@@ -5,7 +5,7 @@ import type { PhotoSourceSheetState } from '../../application/usePhotoPicker';
 
 /**
  * "Where is the photo?": our own sheet instead of the stock dialog, with Pip. It only
- * asks the question; the gallery and the crop that follow are the phone's own screens.
+ * asks the question; the gallery or camera that follows is the phone's own screen.
  */
 export function PhotoSourceSheet({ visible, mode, remaining, onLibrary, onCamera, onClose }: PhotoSourceSheetState) {
   const many = mode === 'many';
@@ -13,14 +13,14 @@ export function PhotoSourceSheet({ visible, mode, remaining, onLibrary, onCamera
     {
       id: 'library',
       label: 'Photo library',
-      description: many ? `Pick up to ${remaining} at once` : 'Choose one and crop it to fit',
+      description: many ? `Pick up to ${remaining} at once` : 'Choose one from your photos',
       icon: Images,
       onPress: onLibrary,
     },
     {
       id: 'camera',
       label: 'Take a photo',
-      description: many ? 'One at a time, cropped to fit' : 'Take a new one and crop it',
+      description: many ? 'One at a time' : 'Take a new one',
       icon: Camera,
       onPress: onCamera,
     },

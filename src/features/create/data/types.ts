@@ -32,6 +32,8 @@ export type OwnedCreationResponse = CreateCreationResponse & {
   message: string;
   photoRefs: string[];
   mediaUrls: string[];
+  /** How each photo sits in its spot; absent on cards made before this. Read back with `parseFrames`. */
+  photoFrames?: unknown;
   experienceMode: 'story' | 'classic' | null;
   balloonLine: string | null;
   reasons?: string[];

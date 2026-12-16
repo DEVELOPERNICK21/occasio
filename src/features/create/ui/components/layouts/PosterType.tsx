@@ -1,9 +1,10 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, radius, shadow, spacing, typography } from '../../../../../shared/theme/tokens';
 import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 /**
  * Poster — bold headline and name set above and below one photo.
@@ -38,7 +39,7 @@ export function PosterType({
         </RevealBlock>
         <RevealBlock animatedStyle={reveal.photoStyle} style={styles.photoWrap}>
           {photo ? (
-            <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />
+            <FramedPhoto uri={photo} style={styles.photo} />
           ) : (
             <View style={styles.photoFallback} />
           )}

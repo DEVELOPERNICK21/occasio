@@ -10,6 +10,7 @@ import {
   mapsUrl,
   type Invitation,
 } from '@/lib/invitation';
+import { CardPhoto } from '@/components/CardPhoto';
 import { useCountdown } from '../../Countdown';
 import { Invocation } from '../../Invocation';
 import { useScene } from '../../scroll';
@@ -494,8 +495,7 @@ export function MandirScene({ ctx }: { ctx: SceneContext }) {
 
           {ctx.photos[0] || ctx.defaultPhoto ? (
             <figure className={styles.portrait} data-reveal="zoom" data-ours={ctx.photos[0] ? undefined : ''}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ctx.photos[0] ?? ctx.defaultPhoto!} alt="" draggable={false} />
+              <CardPhoto src={ctx.photos[0] ?? ctx.defaultPhoto!} draggable={false} />
             </figure>
           ) : null}
         </section>

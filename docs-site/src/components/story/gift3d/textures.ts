@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GiftStyle } from '@/lib/experience/momentTheme';
+import { visiblePart, type PhotoFrame } from '@/lib/photoFrame';
 
 const TAU = Math.PI * 2;
 
@@ -411,6 +412,8 @@ export type LetterCanvasOptions = {
   signoff: string;
   /** Optional photo, taped to the lower corner. */
   photo?: HTMLImageElement | null;
+  /** The part of it the sender chose; the middle when they chose nothing. */
+  photoFrame?: PhotoFrame | null;
 };
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
@@ -494,18 +497,26 @@ export function makeLetterCanvas(o: LetterCanvasOptions): LetterCanvas {
     const pw = fw - 24;
     const ph = fh - 60;
     const ir = o.photo.width / o.photo.height;
-    let sw = o.photo.width;
-    let sh = o.photo.height;
-    let sx = 0;
-    let sy = 0;
-    if (ir > pw / ph) {
-      sw = sh * (pw / ph);
-      sx = (o.photo.width - sw) / 2;
+    const spot = pw / ph;
+    const top = -fh / 2 + 12;
+    if (o.photoFrame?.whole) {
+      const w = ir > spot ? pw : ph * ir;
+      const h = ir > spot ? pw / ir : ph;
+      b.drawImage(o.photo, -pw / 2 + (pw - w) / 2, top + (ph - h) / 2, w, h);
     } else {
-      sh = sw / (pw / ph);
-      sy = (o.photo.height - sh) / 2;
+      const part = visiblePart(spot, ir, o.photoFrame ?? { x: 0.5, y: 0.5, zoom: 1 });
+      b.drawImage(
+        o.photo,
+        part.left * o.photo.width,
+        part.top * o.photo.height,
+        part.width * o.photo.width,
+        part.height * o.photo.height,
+        -pw / 2,
+        top,
+        pw,
+        ph,
+      );
     }
-    b.drawImage(o.photo, sx, sy, sw, sh, -pw / 2, -fh / 2 + 12, pw, ph);
     // washi tape
     b.fillStyle = 'rgba(255,214,120,0.85)';
     b.save();

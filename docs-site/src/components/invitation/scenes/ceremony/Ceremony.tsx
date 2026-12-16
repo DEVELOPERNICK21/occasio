@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { CardPhoto } from '@/components/CardPhoto';
 import { formatDay, mapsUrl, type Invitation } from '@/lib/invitation';
 import { eventKind } from '@/lib/invitationTheme';
 import { prefersReducedMotion, useScene } from '../../scroll';
@@ -28,8 +29,7 @@ export function PhotoBand({ src, focus = '50% 50%' }: { src: string; focus?: str
   const band = useScene<HTMLDivElement>('pass');
   return (
     <div ref={band} className={styles.band} aria-hidden>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.bandPhoto} src={src} alt="" loading="lazy" draggable={false} style={{ objectPosition: focus }} />
+      <CardPhoto className={styles.bandPhoto} src={src} loading="lazy" draggable={false} style={{ objectPosition: focus }} />
     </div>
   );
 }

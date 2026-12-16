@@ -1,4 +1,4 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Heart } from '../../../../../shared/ui/icons/lucide';
 import { colors, frameArt, overlay, radius, shadow, spacing, typography } from '../../../../../shared/theme/tokens';
 import { fontHand } from '../../../../../shared/theme/artFonts';
@@ -6,6 +6,7 @@ import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 const STAMP_WIDTH = 52;
 const STAMP_HEIGHT = 62;
@@ -38,7 +39,7 @@ export function Postcard({
       <RevealBlock animatedStyle={reveal.photoStyle}>
         <View style={styles.front}>
           {photoUris[0] ? (
-            <Image source={{ uri: photoUris[0] }} style={styles.photo} resizeMode="cover" />
+            <FramedPhoto uri={photoUris[0]} style={styles.photo} />
           ) : (
             <View style={styles.photoFallback} />
           )}

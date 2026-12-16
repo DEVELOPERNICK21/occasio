@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Audience, Occasion } from '../domain/templateSchema';
 import { invitationFromStored } from '../domain/invitation';
+import type { SavedDraft } from '../domain/drafts';
+import { parseFrames } from '../domain/photoFrame';
 import { parseTemplateType } from '../domain/templates';
 import type { CreationDraft } from '../domain/types';
 
@@ -135,6 +137,7 @@ function parseCreationDraft(value: unknown): CreationDraft | null {
     audience,
     occasion,
     photoUris,
+    photoFrames: parseFrames(record.photoFrames),
     recipientName,
     fromName,
     message,
@@ -149,7 +152,45 @@ function parseCreationDraft(value: unknown): CreationDraft | null {
     editingShareSlug,
     editingShareUrl,
     editingExpiresAt,
+    draftId: typeof record.draftId === 'string' && record.draftId ? record.draftId : null,
+    linkMade: record.linkMade === true,
   };
 
   return isCreationDraftEmpty(draft) ? null : draft;
+}
+
+/*
+ * Saved drafts. Each has its own key: together they would pass Android's size limit for one value.
+ * Photos are stored inside the draft (`env.useBase64Media`); file paths would not survive.
+ */
+const SAVED_PREFIX = 'occasio.create.drafts.';
+
+export async function readSavedDrafts(): Promise<SavedDraft[]> {
+  try {
+    const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(SAVED_PREFIX));
+    const rows = await AsyncStorage.multiGet(keys);
+    return rows.flatMap(([, raw]) => parseSavedDraft(raw)).sort((a, b) => b.updatedAt - a.updatedAt);
+  } catch {
+    return [];
+  }
+}
+
+function parseSavedDraft(raw: string | null): SavedDraft[] {
+  if (!raw) return [];
+  try {
+    const { id, updatedAt, draft } = JSON.parse(raw) as Record<string, unknown>;
+    const parsed = parseCreationDraft(draft);
+    if (typeof id !== 'string' || typeof updatedAt !== 'number' || !parsed) return [];
+    return [{ id, updatedAt, draft: parsed }];
+  } catch {
+    return [];
+  }
+}
+
+export async function writeSavedDraft(saved: SavedDraft): Promise<void> {
+  await AsyncStorage.setItem(`${SAVED_PREFIX}${saved.id}`, JSON.stringify(saved));
+}
+
+export async function removeSavedDraft(id: string): Promise<void> {
+  await AsyncStorage.removeItem(`${SAVED_PREFIX}${id}`);
 }

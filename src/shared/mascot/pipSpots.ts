@@ -147,7 +147,7 @@ export const PIP_SPOTS: Record<PipSpot, PipSpotConfig> = {
     holdsGift: true,
     lines: [
       'Pick one that feels like them.',
-      'You can crop it to fit.',
+      'You can move and zoom it after.',
       'Faces look best near the middle.',
     ],
   },

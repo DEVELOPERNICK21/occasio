@@ -5,6 +5,7 @@ import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CollageLetterBand } from './CollageLetterBand';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 /**
  * Framed — the photo floats in a white mount over a soft blur of itself.
@@ -40,7 +41,7 @@ export function FramedBlur({
           <View style={styles.mount}>
             <View style={styles.photoBox}>
               {photo ? (
-                <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />
+                <FramedPhoto uri={photo} style={styles.photo} />
               ) : (
                 <View style={styles.photoFallback} />
               )}

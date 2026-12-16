@@ -31,7 +31,8 @@ import { HOLIDAYS, comingUpHolidays } from '../../src/features/create/domain/hol
 
 const navigate = jest.fn();
 const goBack = jest.fn();
-const navigation = { navigate, goBack } as never;
+const popTo = jest.fn();
+const navigation = { navigate, goBack, popTo } as never;
 
 async function render(element: React.ReactElement) {
   let renderer!: TestRenderer.ReactTestRenderer;
@@ -81,23 +82,24 @@ describe('the festivals list', () => {
     expect(text).toContain('Dates of festivals that follow the moon can differ by a day');
   });
 
-  it('starts a card for the festival that is tapped, and goes on to the photo', async () => {
+  it('starts a card for the festival that is tapped, and goes on to the design', async () => {
     const startFromHoliday = jest.fn();
     mockDraftContext.mockReturnValue({ startFromHoliday });
     const route = { key: 'k', name: 'Holidays' } as never;
     const tree = await render(<HolidaysScreen navigation={navigation} route={route} />);
     await press(tree.root, 'Holi.');
     expect(startFromHoliday).toHaveBeenCalledWith('holi', false);
-    expect(navigate).toHaveBeenCalledWith('AddPhotos');
+    expect(navigate).toHaveBeenCalledWith('TemplateRecommend');
   });
 
-  it('keeps who it is for when it was opened from the moment step', async () => {
+  it('keeps who it is for when it was opened from the design step, and goes back there', async () => {
     const startFromHoliday = jest.fn();
     mockDraftContext.mockReturnValue({ startFromHoliday });
     const route = { key: 'k', name: 'Holidays', params: { fromOccasion: true } } as never;
     const tree = await render(<HolidaysScreen navigation={navigation} route={route} />);
     await press(tree.root, 'Halloween.');
     expect(startFromHoliday).toHaveBeenCalledWith('halloween', true);
+    expect(popTo).toHaveBeenCalledWith('TemplateRecommend');
   });
 });
 

@@ -8,7 +8,6 @@ let mockTemplateType: TemplateType | null = 'christmas';
 
 jest.mock('../../src/features/auth/application/useAuth', () => ({ useAuth: () => ({ user: null }) }));
 jest.mock('../../src/features/create/ui/components/CreateProgress', () => ({
-  CreateNudge: () => null,
   CreateProgress: () => null,
 }));
 jest.mock('react-native-safe-area-context', () => ({

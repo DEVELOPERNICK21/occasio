@@ -11,8 +11,8 @@ festival's greeting, colours, celebration effect and opening lines already set.
   the row; "All" opens the whole list. The button says "Wish Mom" when the Vault has someone for it, with other people
   as pills beside it, so a wish starts in one tap. The row shows the next festival, unless one within two weeks has
   saved people to wish. With nothing coming up it is just a "Festivals and holidays" link.
-- **"What's the moment?"** (the step after choosing who it is for) has the same block above the five everyday
-  moments, so a festival is one tap away there too, and it keeps who the card is for.
+- **The design step** ("Pick a design") offers the next three festivals as chips beside the everyday moments, with
+  "All festivals" for the full list, and keeps who the card is for.
 - **Festivals and holidays** (the full list) opens from "See all". It leads with *Coming up* (every festival in
   the next 60 days, not only the well-known ones) and then lists all of them in groups, each with its date.
 - **The card** says "Happy Diwali" on the frame, offers that festival's opening lines in *Say it your way*, and
@@ -143,7 +143,7 @@ Dates are shown to the person as the next time it falls (for example "Thu 29 Oct
 | Colour families (15, five colours each) and the festival themes | `src/features/create/domain/templateTheme.ts` |
 | Card type, label, greeting, headline, effect, story default, openers | `types.ts`, `templates.ts`, `audienceOccasion.ts`, `occasionEffects.ts`, `experienceMode.ts`, `messageStarters.ts` |
 | Starting a card | `useCreateDraft.startFromHoliday` |
-| Screens | `HolidaysScreen`, `HolidayRow`, and `UpcomingHolidays` (the row at the top of `CreateHomeScreen` and `OccasionScreen`, fed by `comingUpHolidays`) |
+| Screens | `HolidaysScreen`, `HolidayRow`, and `UpcomingHolidays` (the block at the top of `CreateHomeScreen`); the chips on `TemplateRecommendScreen` use `comingUpHolidays` too |
 | The recipient's page | `docs-site/src/lib/holidays.ts` (twin of the list), `recipientCard.ts`, `templateThemes.ts`, `occasionEffects.ts`, `experience/momentTheme.ts` (story look built from the colour family), `storyCopy.ts`, `resolveExperience.ts` |
 
 The recipient's page cannot import from the app, so it keeps a copy of the table.

@@ -1,9 +1,10 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, radius, shadow, spacing } from '../../../../../shared/theme/tokens';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CollageLetterBand } from './CollageLetterBand';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 /**
  * Snapshot — full-bleed photo with a small inset “polaroid” on top.
@@ -30,7 +31,7 @@ export function PolaroidOverlay({
         <View style={styles.stage}>
           <View style={styles.base}>
             {primary ? (
-              <Image source={{ uri: primary }} style={styles.photo} resizeMode="cover" />
+              <FramedPhoto uri={primary} style={styles.photo} />
             ) : (
               <View style={styles.baseFallback} />
             )}
@@ -38,7 +39,7 @@ export function PolaroidOverlay({
           <View style={styles.insetWrap}>
             <View style={styles.inset}>
               {inset ? (
-                <Image source={{ uri: inset }} style={styles.photo} resizeMode="cover" />
+                <FramedPhoto uri={inset} style={styles.photo} />
               ) : (
                 <View style={styles.insetFallback} />
               )}

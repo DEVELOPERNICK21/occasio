@@ -4,14 +4,14 @@ export type CreateStackParamList = {
   CreateHome: undefined;
   /** Every badge and how to earn it. */
   Badges: undefined;
-  WhoFor: undefined;
-  Occasion: undefined;
-  /** Every festival and holiday. `fromOccasion`: they already said who it is for, so keep that. */
+  /** Cards started and not sent. */
+  Drafts: undefined;
+  /** Every festival and holiday. `fromOccasion`: opened from the design step, so choosing goes back to it. */
   Holidays: { fromOccasion?: boolean } | undefined;
-  /** `openFrame`: a frame to open straight away (set when coming back from adding photos for it). */
-  TemplateRecommend: { openFrame?: string } | undefined;
-  /** `forFrame`: the frame the person chose that needs more photos than they have. */
-  AddPhotos: { forFrame?: string } | undefined;
+  /** The design step. `change`: opened from a later step, so choosing a design goes back there. */
+  TemplateRecommend: { change?: boolean } | undefined;
+  /** The photos step. `change`: opened from a later step, so done goes back there. */
+  AddPhotos: { change?: boolean } | undefined;
   Details: undefined;
   Preview: undefined;
   ShareSuccess: {
@@ -30,7 +30,7 @@ export type CreateStackParamList = {
  */
 export type InviteStackParamList = {
   InviteHome: undefined;
-  InviteDesign: undefined;
+  InviteDesign: { change?: boolean } | undefined;
   InviteDetails: undefined;
   InvitePlan: undefined;
   InviteReply: undefined;

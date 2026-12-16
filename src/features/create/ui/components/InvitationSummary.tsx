@@ -2,6 +2,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { env } from '../../../../shared/config/env';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
 import { Text } from '../../../../shared/ui/Text';
+import { FramedPhoto } from './FramedPhoto';
 import {
   DEFAULT_COUPLE_ART,
   DESIGN_INFO,
@@ -47,7 +48,7 @@ export function InvitationSummary({ invitation, photoUri, note }: Props) {
   return (
     <View style={styles.card}>
       {photoUri ? (
-        <Image source={{ uri: photoUri }} style={styles.photo} resizeMode="cover" />
+        <FramedPhoto uri={photoUri} style={styles.photo} />
       ) : info.couple ? (
         // No photo: the page shows our picture of the bride and groom, so the review does too.
         <Image source={{ uri: invitationArtUrl(env.shareBaseUrl, DEFAULT_COUPLE_ART) }} style={styles.ours} resizeMode="contain" />

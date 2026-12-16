@@ -10,6 +10,7 @@ import {
   type Occasion,
 } from "./invitation";
 import { webHolidayFor } from "./holidays";
+import type { PhotoFrame } from "./photoFrame";
 
 export type RecipientCard = {
   recipientName: string;
@@ -20,6 +21,8 @@ export type RecipientCard = {
   fromName: string | null;
   isDemo: boolean;
   mediaUrls?: string[];
+  /** How each photo sits in its spot, same order as `mediaUrls`. Absent on older cards. */
+  photoFrames?: (PhotoFrame | null)[];
   reactionCount?: number;
   /** Interactive story vs classic card. Null on legacy docs → resolve from templateType. */
   experienceMode?: 'story' | 'classic' | null;

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
+import { PhotoFramesProvider } from '@/components/CardPhoto';
 import { CardReaction } from '@/components/CardReaction';
 import { OccasionStickerShower } from '@/components/OccasionStickerShower';
 import { ReportCardLink } from '@/components/ReportCardLink';
@@ -17,7 +18,15 @@ type Props = {
   slug: string;
 };
 
-export function RecipientCardView({ card, slug }: Props) {
+export function RecipientCardView(props: Props) {
+  return (
+    <PhotoFramesProvider card={props.card}>
+      <CardView {...props} />
+    </PhotoFramesProvider>
+  );
+}
+
+function CardView({ card, slug }: Props) {
   const [replayKey, setReplayKey] = useState(0);
   const handleReplay = useCallback(() => {
     setReplayKey((k) => k + 1);

@@ -72,6 +72,7 @@ export { default as Sprout } from 'lucide-react-native/icons/sprout';
 export { default as Star } from 'lucide-react-native/icons/star';
 export { default as Sun } from 'lucide-react-native/icons/sun';
 export { default as Sunrise } from 'lucide-react-native/icons/sunrise';
+export { default as Trash2 } from 'lucide-react-native/icons/trash-2';
 export { default as TreePine } from 'lucide-react-native/icons/tree-pine';
 export { default as Trophy } from 'lucide-react-native/icons/trophy';
 export { default as UserPlus } from 'lucide-react-native/icons/user-plus';

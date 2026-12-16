@@ -241,41 +241,12 @@ export const OCCASION_INFO: Record<InvitationOccasion, InvitationOccasionInfo> =
   },
 };
 
-/** The steps of making an invitation, in order. The photos and the review are shared with cards. */
-export const INVITE_STAGES = [
-  { id: 'day', label: 'The day' },
-  { id: 'plan', label: 'The plan' },
-  { id: 'reply', label: 'Replies' },
-  { id: 'photos', label: 'Photos' },
-  { id: 'review', label: 'Review' },
-] as const;
-
-export type InviteStage = (typeof INVITE_STAGES)[number]['id'];
-
 /**
  * Save the date is one card with the names, the month and the town on it. It has no plan, replies or
- * photos, so it skips those steps and goes from the day straight to the review.
+ * photos, so its steps are design, details and share.
  */
 export function isSaveTheDate(invitation: Pick<InvitationDraft, 'occasion' | 'design'>): boolean {
   return offersDesigns(invitation.occasion) && invitation.design === 'calendar';
-}
-
-/** The steps this invitation goes through. */
-export function inviteStages(invitation?: Pick<InvitationDraft, 'occasion' | 'design'> | null) {
-  return invitation && isSaveTheDate(invitation)
-    ? INVITE_STAGES.filter((item) => item.id === 'day' || item.id === 'review')
-    : INVITE_STAGES;
-}
-
-/** Where the person is in the steps: the label, "2 of 5" and how full the bar is. */
-export function inviteProgress(
-  stage: InviteStage,
-  invitation?: Pick<InvitationDraft, 'occasion' | 'design'> | null,
-): { label: string; current: number; total: number; fraction: number } {
-  const stages = inviteStages(invitation);
-  const index = Math.max(0, stages.findIndex((item) => item.id === stage));
-  const total = stages.length;
-  return { label: stages[index]!.label, current: index + 1, total, fraction: (index + 1) / total };
 }
 
 export type InvitationEventDraft = {

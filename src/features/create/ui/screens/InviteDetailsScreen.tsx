@@ -18,6 +18,7 @@ import {
   OCCASION_INFO,
   detailsProblem,
   fieldDateToIso,
+  invitationProblem,
   isSaveTheDate,
   isoToFieldDate,
   offersDesigns,
@@ -29,7 +30,8 @@ import { InviteDayTile } from '../components/InviteDayTile';
 import { InviteExampleLink } from '../components/InviteExampleLink';
 import { InviteInput } from '../components/InviteInput';
 import { InviteLiveCard } from '../components/InviteLiveCard';
-import { InviteProgress } from '../components/InviteProgress';
+import { CreateProgress } from '../components/CreateProgress';
+import { InviteExtraRow } from '../components/InviteExtraRow';
 import { InviteQuestion } from '../components/InviteQuestion';
 import { InviteTouchChip, InviteTouchRow, InviteTouches } from '../components/InviteTouch';
 
@@ -39,9 +41,10 @@ type Props = NativeStackScreenProps<InviteStackParamList, 'InviteDetails'>;
 const PARENTS_PLACEHOLDER = 'Son of / Daughter of …';
 
 /**
- * Step one, as three questions that open one after another: who it is for, which day, and where.
+ * The details step, as three questions that open one after another: who it is for, which day, and where.
  * The invitation at the top fills in as they are answered. The optional extras come after, one tap
- * each. Save the date asks for the names, the day and the town only, and goes straight to the review.
+ * each, the plan of the day and the replies among them. Save the date asks for the names, the day and
+ * the town only.
  */
 export function InviteDetailsScreen({ navigation }: Props) {
   const { draft, updateInvitation } = useCreateDraftContext();
@@ -55,10 +58,14 @@ export function InviteDetailsScreen({ navigation }: Props) {
       invitation={invitation}
       note={draft.message}
       namesLocked={Boolean(draft.editingCreationId)}
+      photoCount={draft.photoUris.filter(Boolean).length}
       update={updateInvitation}
       onBack={() => navigation.goBack()}
-      onDesign={() => navigation.navigate('InviteDesign')}
-      onNext={() => navigation.navigate(isSaveTheDate(invitation) ? 'Preview' : 'InvitePlan')}
+      onDesign={() => navigation.navigate('InviteDesign', { change: true })}
+      onPhotos={() => navigation.navigate('AddPhotos', { change: true })}
+      onPlan={() => navigation.navigate('InvitePlan')}
+      onReply={() => navigation.navigate('InviteReply')}
+      onNext={() => navigation.navigate('Preview')}
     />
   );
 }
@@ -68,15 +75,24 @@ type QuestionsProps = {
   note: string;
   /** The link is already made, so the names on it stay. */
   namesLocked: boolean;
+  photoCount: number;
   update: (patch: Partial<InvitationDraft>) => void;
   onBack: () => void;
   onDesign: () => void;
+  onPhotos: () => void;
+  onPlan: () => void;
+  onReply: () => void;
   onNext: () => void;
 };
 
-function DetailsQuestions({ invitation, note, namesLocked, update, onBack, onDesign, onNext }: QuestionsProps) {
+function DetailsQuestions(props: QuestionsProps) {
+  const { invitation, note, namesLocked, photoCount, update, onBack, onDesign, onPhotos, onPlan, onReply, onNext } =
+    props;
   const info = OCCASION_INFO[invitation.occasion];
   const problem = detailsProblem(invitation);
+  // A number half typed on the replies screen still has to be put right before the invitation is shown.
+  const blocked = invitationProblem(invitation);
+  const parts = invitation.events.filter((event) => event.title.trim()).length;
   // Save the date shows only the names, the day and the town, so it asks for nothing else.
   const brief = isSaveTheDate(invitation);
   const open = openQuestions(invitation);
@@ -99,14 +115,14 @@ function DetailsQuestions({ invitation, note, namesLocked, update, onBack, onDes
           ? 'Just the names, the day and the town. The full invitation can follow nearer the time.'
           : 'Three questions. Your invitation fills in as you answer.'
       }
-      progress={<InviteProgress stage="day" invitation={invitation} />}
+      progress={<CreateProgress stage="details" ready={blocked === null} noPhotos={brief} />}
       onBack={onBack}
       keyboardAware
       footer={
         <ScreenFooterCta
-          label="Next"
-          disabled={problem !== null}
-          hint={problem}
+          label="See my invitation"
+          disabled={blocked !== null}
+          hint={blocked}
           onPress={onNext}
         />
       }
@@ -273,9 +289,32 @@ function DetailsQuestions({ invitation, note, namesLocked, update, onBack, onDes
         <Text style={styles.problem}>{problem}</Text>
       ) : (
         <Animated.Text entering={FadeIn.duration(400)} style={styles.ready}>
-          {brief ? 'All in place. Tap Next to see your card.' : 'All in place. Tap Next for the plan of the day.'}
+          {brief ? 'All in place.' : 'All in place. Add more below, or see your invitation.'}
         </Animated.Text>
       )}
+
+      {problem === null && !brief ? (
+        <View style={styles.more}>
+          <InviteExtraRow
+            title="Photos"
+            status={photoCount === 0 ? 'Optional' : photoCount === 1 ? '1 added' : `${photoCount} added`}
+            done={photoCount > 0}
+            onPress={onPhotos}
+          />
+          <InviteExtraRow
+            title="The plan of the day"
+            status={parts === 0 ? 'Optional' : parts === 1 ? '1 part' : `${parts} parts`}
+            done={parts > 0}
+            onPress={onPlan}
+          />
+          <InviteExtraRow
+            title="Replies on WhatsApp"
+            status={invitation.rsvpPhone.trim() ? 'Number added' : 'Optional'}
+            done={invitation.rsvpPhone.trim() !== ''}
+            onPress={onReply}
+          />
+        </View>
+      ) : null}
     </Screen>
   );
 }
@@ -322,6 +361,10 @@ const styles = StyleSheet.create({
   questions: {
     marginTop: spacing.md,
     gap: spacing.md,
+  },
+  more: {
+    marginTop: spacing.md,
+    gap: spacing.sm,
   },
   locked: {
     backgroundColor: colors.sidebar,

@@ -3,6 +3,7 @@ import { httpClient } from '../../../shared/api/httpClient';
 import { HttpError } from '../../../shared/api/errors';
 import { cleanReasons, isValidPasscode } from '../domain/creationRules';
 import { toInvitationPayload } from '../domain/invitation';
+import { framesToSend } from '../domain/photoFrame';
 import type { CreationDraft } from '../domain/types';
 import type {
   CreateCreationResponse,
@@ -63,6 +64,7 @@ function creationBody(
     message: draft.message.trim(),
     photoRefs,
     mediaUrls,
+    photoFrames: framesToSend(draft.photoUris, draft.photoFrames),
     ...(draft.balloonLine.trim()
       ? { balloonLine: draft.balloonLine.trim() }
       : {}),

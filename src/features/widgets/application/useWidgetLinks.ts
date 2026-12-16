@@ -116,10 +116,18 @@ export function useWidgetLinks({ people, ready }: Input): void {
           params: {
             state: {
               index: 1,
-              // A ceremony with no design named still chooses one first; everything else goes to the questions.
+              // A ceremony with no design named still chooses one first. Otherwise photos are next,
+              // except for Save the date, which has none.
               routes: [
                 { name: 'InviteHome' },
-                { name: offersDesigns(start.occasion) && !start.design ? 'InviteDesign' : 'InviteDetails' },
+                {
+                  name:
+                    offersDesigns(start.occasion) && !start.design
+                      ? 'InviteDesign'
+                      : start.design === 'calendar'
+                        ? 'InviteDetails'
+                        : 'AddPhotos',
+                },
               ],
             },
           },

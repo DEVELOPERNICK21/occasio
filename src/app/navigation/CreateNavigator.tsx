@@ -3,11 +3,10 @@ import { BadgesScreen } from '../../features/create/ui/screens/BadgesScreen';
 import { CreateHomeScreen } from '../../features/create/ui/screens/CreateHomeScreen';
 import { AddPhotosScreen } from '../../features/create/ui/screens/AddPhotosScreen';
 import { HolidaysScreen } from '../../features/create/ui/screens/HolidaysScreen';
+import { DraftsScreen } from '../../features/create/ui/screens/DraftsScreen';
 import { DetailsScreen } from '../../features/create/ui/screens/DetailsScreen';
 import { PreviewScreen } from '../../features/create/ui/screens/PreviewScreen';
 import { ShareSuccessScreen } from '../../features/create/ui/screens/ShareSuccessScreen';
-import { WhoForScreen } from '../../features/create/ui/screens/WhoForScreen';
-import { OccasionScreen } from '../../features/create/ui/screens/OccasionScreen';
 import { TemplateRecommendScreen } from '../../features/create/ui/screens/TemplateRecommendScreen';
 import type { CreateStackParamList } from '../../shared/navigation/types';
 
@@ -18,8 +17,7 @@ export function CreateNavigator() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="CreateHome" component={CreateHomeScreen} />
       <Stack.Screen name="Badges" component={BadgesScreen} />
-      <Stack.Screen name="WhoFor" component={WhoForScreen} />
-      <Stack.Screen name="Occasion" component={OccasionScreen} />
+      <Stack.Screen name="Drafts" component={DraftsScreen} />
       <Stack.Screen name="Holidays" component={HolidaysScreen} />
       <Stack.Screen
         name="TemplateRecommend"

@@ -1,10 +1,11 @@
-import { ImageBackground, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, overlay, radius, shadow, spacing, typography } from '../../../../../shared/theme/tokens';
 import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CardDivider } from './CardDivider';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 /**
  * Full photo — cinematic letter on photo, staged reveal.
@@ -44,10 +45,11 @@ export function MinimalFullscreen({
     <View style={[styles.card, compact && styles.cardCompact, shadow.card]}>
       {photoUri ? (
         <RevealBlock animatedStyle={reveal.photoStyle} style={styles.photoWrap}>
-          <ImageBackground source={{ uri: photoUri }} style={styles.photo} resizeMode="cover">
+          <View style={styles.photo}>
+            <FramedPhoto uri={photoUri} style={StyleSheet.absoluteFill} />
             <View style={styles.scrim} />
             {letter}
-          </ImageBackground>
+          </View>
         </RevealBlock>
       ) : (
         <View style={styles.fallback}>{letter}</View>

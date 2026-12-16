@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CardPhoto } from '@/components/CardPhoto';
 import { useJoy } from '@/components/story/fx/JoyProvider';
 import { TapToContinue } from '@/components/story/fx/TapToContinue';
 import { classifyGesture } from '@/lib/experience/gesture';
@@ -173,8 +174,7 @@ export function PhotoDeckScene({
               }}
               aria-hidden
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="" draggable={false} />
+              <CardPhoto src={url} draggable={false} />
               <figcaption className="story-polaroid__caption"> </figcaption>
             </figure>
           );
@@ -190,10 +190,8 @@ export function PhotoDeckScene({
               `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${dx / 28}deg)`,
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <CardPhoto
             src={topUrl}
-            alt=""
             draggable={false}
             onError={() => dismissTop('right')}
           />

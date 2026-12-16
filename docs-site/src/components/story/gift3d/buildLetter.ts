@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { LetterStyle } from '@/lib/experience/momentTheme';
+import type { PhotoFrame } from '@/lib/photoFrame';
 import { createConfetti3D } from './confetti3d';
 import { createStage } from './stage3d';
 import {
@@ -18,6 +19,7 @@ export type LetterOptions = {
   body: string;
   signoff: string;
   photo: HTMLImageElement | null;
+  photoFrame?: PhotoFrame | null;
   fontFamily: string;
   reducedMotion: boolean;
   onSealBroken: () => void;
@@ -204,6 +206,7 @@ export function createLetter(canvas: HTMLCanvasElement, opts: LetterOptions): Le
     body: opts.body,
     signoff: opts.signoff,
     photo: opts.photo,
+    photoFrame: opts.photoFrame,
   });
   textures.push(letterCanvas.texture);
   const sheetMat = new THREE.MeshStandardMaterial({

@@ -14,13 +14,14 @@ import { useVaultPeople } from '../../../vault/application/useVaultPeople';
 import { AUTO_SEND_LIVE } from '../../../vault/domain/autoSendStatus';
 import { useCreateDraftContext } from '../../application/CreateDraftContext';
 import { useTemplateCatalog } from '../../application/useTemplateCatalog';
-import { INVITATION_TEMPLATE } from '../../domain/invitation';
+import { INVITATION_TEMPLATE, isSaveTheDate } from '../../domain/invitation';
 import { qrPageUrl, shareMessage, storyCaption } from '../../domain/shareLink';
 import { getTemplateTheme } from '../../domain/templateTheme';
 import { audienceForRelationship, suggestRecipients, type Suggestion } from '../../domain/festivalCoach';
 import { holidayById } from '../../domain/holidays';
 import { nextOccurrence } from '../../domain/holidays';
 import { AnimatedWishCard } from '../components/AnimatedWishCard';
+import { CreateProgress } from '../components/CreateProgress';
 import { OccasionStickerShower } from '../components/OccasionStickerShower';
 import { ShareLinkPanel } from '../components/ShareLinkPanel';
 import { FestivalNextPeople } from '../components/FestivalNextPeople';
@@ -47,7 +48,9 @@ type Props = CompositeScreenProps<
 >;
 
 export function ShareSuccessScreen({ navigation, route }: Props) {
-  const { draft, reset, startFromHoliday } = useCreateDraftContext();
+  const { draft, reset, startFromHoliday, markLinkMade } = useCreateDraftContext();
+  // The link exists, so this card leaves the saved drafts.
+  useEffect(() => markLinkMade(), [markLinkMade]);
   const { requireAuth } = useRequireAuth();
   const { isSignedIn, user } = useAuth();
   const { tier, plans, purchase } = usePaywall();
@@ -102,7 +105,7 @@ export function ShareSuccessScreen({ navigation, route }: Props) {
       recipientName: suggestion.person.name,
       audience: audienceForRelationship(suggestion.person.relationship),
     });
-    navigation.navigate('AddPhotos');
+    navigation.navigate('TemplateRecommend');
   };
 
   useEffect(() => {
@@ -227,7 +230,20 @@ export function ShareSuccessScreen({ navigation, route }: Props) {
   };
 
   return (
-    <Screen title={screenTitle} subtitle={subtitle}>
+    <Screen
+      title={screenTitle}
+      subtitle={subtitle}
+      progress={
+        // Every milestone ticked. An updated card was never a new run through the steps.
+        wasUpdated ? null : (
+          <CreateProgress
+            stage="share"
+            finished
+            noPhotos={Boolean(draft.invitation && isSaveTheDate(draft.invitation))}
+          />
+        )
+      }
+    >
       <View style={styles.pip}>
         <PipFriend spot="shareReady" variant="inline" size={92} name={draft.recipientName} />
       </View>

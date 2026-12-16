@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -27,8 +27,8 @@ type Props = {
   tone: Tone;
   width: number;
   recommended?: boolean;
-  /** Set when the frame needs more photos than added so far, e.g. "Add 2 more photos". Still tappable. */
-  needsNote?: string;
+  /** Pictures shown where no photo has been picked yet, so the design is seen as a card and not as blocks. */
+  samples?: ImageSourcePropType[];
   onPress: () => void;
 };
 
@@ -46,7 +46,7 @@ export function DesignFrameCard({
   tone,
   width,
   recommended = false,
-  needsNote,
+  samples,
   onPress,
 }: Props) {
   const scale = useSharedValue(1);
@@ -57,12 +57,8 @@ export function DesignFrameCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${template.title}. ${cue}${needsNote ? `. ${needsNote} to use it` : ''}`}
-      accessibilityHint={
-        needsNote
-          ? 'Explains what this frame needs and lets you add photos'
-          : 'Choose this design and arrange your photos in it'
-      }
+      accessibilityLabel={`${template.title}. ${cue}. ${template.photoSlots === 1 ? '1 photo' : `${template.photoSlots} photos`}`}
+      accessibilityHint="Choose this design, then add your photos"
       onPress={onPress}
       onPressIn={() => {
         scale.value = withSpring(0.97, PRESS_SPRING);
@@ -79,6 +75,7 @@ export function DesignFrameCard({
             title={headline}
             tone={tone}
             photoUris={photoUris}
+            samples={samples}
           />
           <View style={styles.meta}>
             <View style={styles.titleRow}>
@@ -94,14 +91,10 @@ export function DesignFrameCard({
             <Text style={styles.cue} numberOfLines={1}>
               {cue}
             </Text>
-            <Text
-              style={[styles.detail, needsNote ? styles.detailNeeds : null]}
-              numberOfLines={1}
-            >
-              {needsNote ??
-                `${STYLE_LABELS[template.style]} · ${
-                  template.photoSlots === 1 ? '1 photo' : `${template.photoSlots} photos`
-                }`}
+            <Text style={styles.detail} numberOfLines={1}>
+              {`${STYLE_LABELS[template.style]} · ${
+                template.photoSlots === 1 ? '1 photo' : `${template.photoSlots} photos`
+              }`}
             </Text>
           </View>
         </Animated.View>
@@ -156,9 +149,5 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontSize: typography.sizeXs,
     color: colors.muted,
-  },
-  detailNeeds: {
-    fontWeight: typography.weightSemibold,
-    color: colors.accentHover,
   },
 });

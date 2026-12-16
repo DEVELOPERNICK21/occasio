@@ -7,9 +7,6 @@ import {
 } from '../../src/features/create/domain/audienceOccasion';
 import { parseTemplateCatalog } from '../../src/features/create/domain/templateSchema';
 import {
-  listFrames,
-  lockedTemplates,
-  nextUnlock,
   recommendTemplates,
 } from '../../src/features/create/domain/recommendTemplates';
 import catalogJson from '../../src/features/create/data/templates/catalog.json';
@@ -306,78 +303,5 @@ describe('expressive frames (F01–F05)', () => {
     });
     expect(forMom.slice(0, 3).map((t) => t.layoutId)).toContain('handwritten_note');
     expect(forFriend.slice(0, 3).map((t) => t.layoutId)).toContain('photo_booth');
-  });
-});
-
-describe('lockedTemplates and nextUnlock', () => {
-  const input = { occasion: 'birthday' as const, catalog, maxPhotos: 5 };
-
-  it('lists frames that need more photos, fewest extra first', () => {
-    const locked = lockedTemplates({ ...input, photoCount: 1 });
-    const needed = locked.map((l) => l.photosNeeded);
-    expect(needed).toEqual([...needed].sort((a, b) => a - b));
-    expect(locked.every((l) => l.template.photoSlots > 1)).toBe(true);
-    expect(locked[0].photosNeeded).toBe(1);
-  });
-
-  it('names the closest unlock', () => {
-    const next = nextUnlock({ ...input, photoCount: 2 });
-    expect(next?.photosNeeded).toBe(1);
-    expect(next?.template.photoSlots).toBe(3);
-  });
-
-  it('has nothing to unlock once every frame is available', () => {
-    expect(lockedTemplates({ ...input, photoCount: 5 })).toEqual([]);
-    expect(nextUnlock({ ...input, photoCount: 5 })).toBeNull();
-  });
-
-  it('never lists frames the app cannot fill', () => {
-    const locked = lockedTemplates({ ...input, photoCount: 1, maxPhotos: 3 });
-    expect(locked.every((l) => l.template.photoSlots <= 3)).toBe(true);
-  });
-});
-
-describe('listFrames: every frame stays visible and selectable', () => {
-  const base = {
-    audience: 'friend' as const,
-    occasion: 'birthday' as const,
-    catalog,
-    maxPhotos: 5,
-  };
-
-  it('lists every layout for the moment, whatever the photo count', () => {
-    const everything = listFrames({ ...base, photoCount: 5 });
-    const withOne = listFrames({ ...base, photoCount: 1 });
-
-    expect(withOne.map((c) => c.template.id).sort()).toEqual(
-      everything.map((c) => c.template.id).sort(),
-    );
-    expect(withOne.length).toBeGreaterThanOrEqual(15);
-  });
-
-  it('puts frames that fit the photos first, then the ones that need more', () => {
-    const list = listFrames({ ...base, photoCount: 2 });
-    const firstShort = list.findIndex((c) => c.photosNeeded > 0);
-
-    expect(firstShort).toBeGreaterThan(0);
-    expect(list.slice(0, firstShort).every((c) => c.template.photoSlots <= 2)).toBe(true);
-    expect(list.slice(firstShort).every((c) => c.photosNeeded > 0)).toBe(true);
-  });
-
-  it('says how many more photos each short frame needs', () => {
-    for (const choice of listFrames({ ...base, photoCount: 1 })) {
-      expect(choice.photosNeeded).toBe(Math.max(0, choice.template.photoSlots - 1));
-    }
-  });
-
-  it('does not call anything short before any photo is added', () => {
-    expect(listFrames({ ...base, photoCount: 0 }).every((c) => c.photosNeeded === 0)).toBe(true);
-  });
-
-  it('keeps every older frame in the list, not just the new ones', () => {
-    const ids = listFrames({ ...base, photoCount: 1 }).map((c) => c.template.id);
-    for (const id of ['B01', 'B04', 'B10', 'G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08']) {
-      expect(ids).toContain(id);
-    }
   });
 });

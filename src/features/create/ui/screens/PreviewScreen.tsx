@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AnalyticsEvents, trackEvent } from '../../../../shared/analytics/events';
 import { appPlatform } from '../../../../shared/platform/runtime';
 import { NoticeCard } from '../../../../shared/ui/NoticeCard';
@@ -21,14 +21,13 @@ import {
   resolveDraftExperienceMode,
   storyBeatHint,
 } from '../../domain/experienceMode';
-import { INVITATION_TEMPLATE } from '../../domain/invitation';
+import { INVITATION_TEMPLATE, isSaveTheDate } from '../../domain/invitation';
 import { invitationTier, invitePassCopy, type InvitePassCopy } from '../../domain/invitePass';
 import { freeQuotaNotice } from '../../domain/quota';
 import { useWishOffer } from '../../application/useWishOffer';
 import { WishOfferSheet } from '../components/WishOfferSheet';
 import { CardPreviewStage } from '../components/CardPreviewStage';
 import { InvitationSummary } from '../components/InvitationSummary';
-import { InviteProgress } from '../components/InviteProgress';
 import { CreateProblemSheet } from '../components/CreateProblemSheet';
 import { FreeCardSheet } from '../components/FreeCardSheet';
 import { InvitePassSheet } from '../components/InvitePassSheet';
@@ -37,7 +36,7 @@ import { PipLoader } from '../../../../shared/ui/PipLoader';
 import { Screen } from '../../../../shared/ui/Screen';
 import { ScreenFooterCta } from '../../../../shared/ui/ScreenFooterCta';
 import { colors, spacing, typography } from '../../../../shared/theme/tokens';
-import { CreateNudge, CreateProgress } from '../components/CreateProgress';
+import { CreateProgress } from '../components/CreateProgress';
 
 type Props = NativeStackScreenProps<CreateStackParamList, 'Preview'>;
 
@@ -258,7 +257,7 @@ export function PreviewScreen({ navigation }: Props) {
             ? 'This is what your guests will open'
             : 'This is what they’ll open'
       }
-      progress={invitation ? <InviteProgress stage="review" invitation={invitation} /> : <CreateProgress stage="preview" />}
+      progress={<CreateProgress stage="share" noPhotos={Boolean(invitation && isSaveTheDate(invitation))} />}
       onBack={() => navigation.goBack()}
       footer={
         <ScreenFooterCta
@@ -270,7 +269,6 @@ export function PreviewScreen({ navigation }: Props) {
         />
       }
     >
-      {invitation ? null : <CreateNudge stage="preview" />}
       {invitation ? (
         <InvitationSummary invitation={invitation} photoUri={draft.photoUris[0] ?? null} note={draft.message} />
       ) : (
@@ -284,6 +282,15 @@ export function PreviewScreen({ navigation }: Props) {
           fromName={draft.fromName}
         />
       )}
+      {draft.photoUris.length > 0 && !isLoading && !(invitation && isSaveTheDate(invitation)) ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('AddPhotos', { change: true })}
+          style={styles.adjust}
+        >
+          <Text style={styles.adjustLabel}>Adjust photos</Text>
+        </Pressable>
+      ) : null}
       {isLoading ? (
         <View style={styles.loader}>
           <PipLoader kind={isEditing ? 'saving' : 'creating'} holdsGift={!isEditing} size={84} />
@@ -347,6 +354,17 @@ export function PreviewScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  adjust: {
+    alignSelf: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  adjustLabel: {
+    fontSize: typography.sizeSm,
+    fontWeight: typography.weightSemibold,
+    color: colors.accentHover,
+  },
   loader: {
     marginTop: spacing.lg,
     alignItems: 'center',

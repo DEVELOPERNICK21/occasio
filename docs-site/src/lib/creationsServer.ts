@@ -41,6 +41,7 @@ import {
 } from '@/lib/passcode';
 import { generateShareSlug } from '@/lib/shareSlug';
 import { MAX_MESSAGE_CHARS, MAX_PHOTOS, mediaViolation } from '@/lib/creationMedia';
+import { parsePhotoFrames, type PhotoFrame } from '@/lib/photoFrame';
 import { isDevRelaxedQuota, isUnlimitedTester } from '@/lib/devQuota';
 import { storageBucketName } from '@/lib/storagePaths';
 
@@ -64,6 +65,8 @@ export type CreateCreationInput = {
   devMode?: boolean;
   /** Up to 5 short "reasons I love you" lines revealed one tap at a time. */
   reasons?: string[];
+  /** How each photo sits in its spot, same order as `mediaUrls`. Older app builds leave it out. */
+  photoFrames?: (PhotoFrame | null)[];
   /** 4-digit code the recipient must enter. `null` clears it on update; omitted keeps it. */
   passcode?: string | null;
   passcodeHint?: string;
@@ -242,6 +245,7 @@ export function validateCreateInput(body: unknown): CreateCreationInput {
   }
 
   const devMode = input.devMode === true;
+  const photoFrames = parsePhotoFrames(input.photoFrames, photoRefs.length);
   const experienceMode =
     input.experienceMode === 'story' || input.experienceMode === 'classic'
       ? input.experienceMode
@@ -257,6 +261,7 @@ export function validateCreateInput(body: unknown): CreateCreationInput {
     mediaUrls,
     ...(balloonLine ? { balloonLine } : {}),
     ...(experienceMode ? { experienceMode } : {}),
+    ...(photoFrames ? { photoFrames } : {}),
     reasons,
     ...(passcode !== undefined ? { passcode } : {}),
     ...(passcodeHint ? { passcodeHint } : {}),
@@ -338,6 +343,7 @@ export async function createCreation(
     message: input.message,
     photoRefs: input.photoRefs,
     mediaUrls: input.mediaUrls ?? [],
+    photoFrames: input.photoFrames ?? null,
     experienceMode:
       input.experienceMode === 'story' || input.experienceMode === 'classic'
         ? input.experienceMode
@@ -568,6 +574,7 @@ function cardFromDoc(
       fromName: (doc.fromName as string | null) ?? null,
       isDemo: false,
       mediaUrls: (doc.mediaUrls as string[] | undefined) ?? [],
+      photoFrames: parsePhotoFrames(doc.photoFrames, ((doc.mediaUrls as string[] | undefined) ?? []).length),
       reactionCount: (doc.reactionCount as number | undefined) ?? 0,
       experienceMode:
         doc.experienceMode === 'story' || doc.experienceMode === 'classic'
@@ -721,6 +728,7 @@ export type OwnedCreation = {
   message: string;
   photoRefs: string[];
   mediaUrls: string[];
+  photoFrames?: (PhotoFrame | null)[];
   experienceMode: 'story' | 'classic' | null;
   balloonLine: string | null;
   reasons: string[];
@@ -831,6 +839,9 @@ export async function getOwnedCreation(
       mediaUrls: Array.isArray(doc.mediaUrls)
         ? (doc.mediaUrls as string[])
         : [],
+      photoFrames: Array.isArray(doc.mediaUrls)
+        ? parsePhotoFrames(doc.photoFrames, doc.mediaUrls.length)
+        : undefined,
       experienceMode:
         doc.experienceMode === 'story' || doc.experienceMode === 'classic'
           ? doc.experienceMode
@@ -918,6 +929,7 @@ export async function updateCreation(
     message: input.message,
     photoRefs: input.photoRefs,
     mediaUrls: input.mediaUrls ?? [],
+    photoFrames: input.photoFrames ?? null,
     experienceMode:
       input.experienceMode === 'story' || input.experienceMode === 'classic'
         ? input.experienceMode

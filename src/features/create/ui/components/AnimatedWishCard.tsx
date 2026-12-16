@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -8,6 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Text } from '../../../../shared/ui/Text';
+import { FramedPhoto } from './FramedPhoto';
 import { templateLabel, wishGreeting } from '../../domain/templates';
 import { getTemplateTheme } from '../../domain/templateTheme';
 import { colors, radius, spacing, typography } from '../../../../shared/theme/tokens';
@@ -69,7 +70,7 @@ export function AnimatedWishCard({
       >
         {hasPhoto && photoUri ? (
           <View style={styles.hero}>
-            <Image source={{ uri: photoUri }} style={styles.heroImage} resizeMode="cover" />
+            <FramedPhoto uri={photoUri} style={styles.heroImage} />
           </View>
         ) : (
           <View style={[styles.heroPlain, { backgroundColor: theme.softBackground }]}>

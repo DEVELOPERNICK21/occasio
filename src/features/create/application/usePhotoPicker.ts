@@ -3,11 +3,10 @@ import { Linking } from 'react-native';
 import ImageCropPicker, { type Image } from 'react-native-image-crop-picker';
 import { env } from '../../../shared/config/env';
 import {
-  CARD_PHOTO_CROP_HEIGHT,
-  CARD_PHOTO_CROP_WIDTH,
+  CARD_PHOTO_INLINE_EDGE,
+  CARD_PHOTO_MAX_EDGE,
 } from '../../../shared/config/media';
 import type { SheetCloseReason } from '../../../shared/ui/ActionSheet';
-import { colors } from '../../../shared/theme/tokens';
 import {
   canFixInSettings,
   describePickerError,
@@ -21,34 +20,25 @@ export type PickedPhoto = {
   fileSizeBytes?: number | null;
 };
 
-function cropOptions() {
+/**
+ * The whole photo is kept, only made smaller: which part of it shows on the card is chosen on the
+ * card (see `photoFrame.ts`), so it can be changed as often as they like.
+ */
+function pickOptions() {
   const compact = env.useBase64Media;
+  const longestEdge = compact ? CARD_PHOTO_INLINE_EDGE : CARD_PHOTO_MAX_EDGE;
   return {
-    width: compact ? 800 : CARD_PHOTO_CROP_WIDTH,
-    height: compact ? 640 : CARD_PHOTO_CROP_HEIGHT,
-    cropping: true,
     mediaType: 'photo' as const,
+    compressImageMaxWidth: longestEdge,
+    compressImageMaxHeight: longestEdge,
     // Tighter compression when embedding up to 5 photos in Firestore.
     compressImageQuality: compact ? 0.45 : 0.8,
     includeBase64: compact,
     forceJpg: true,
-    // The crop screen is a native one, so give it the app's colours: a light bar with
-    // dark icons (and matching status and navigation bars), coral where it is active.
-    cropperToolbarTitle: 'Crop photo',
-    cropperChooseText: 'Use photo',
-    cropperCancelText: 'Cancel',
-    cropperActiveWidgetColor: colors.accent,
-    cropperToolbarColor: colors.surface,
-    cropperToolbarWidgetColor: colors.ink,
-    cropperStatusBarLight: true,
-    cropperNavigationBarLight: true,
-    cropperTintColor: colors.accent,
-    cropperChooseColor: colors.accent,
-    cropperCancelColor: colors.muted,
   };
 }
 
-function photoFromCropResult(image: Image): PickedPhoto {
+function photoFromPicker(image: Image): PickedPhoto {
   if (env.useBase64Media && image.data) {
     return {
       uri: `data:image/jpeg;base64,${image.data}`,
@@ -66,14 +56,14 @@ async function pickFromSource(
   source: PickSource,
   report: (problem: PhotoProblem) => void,
 ): Promise<PickedPhoto | null> {
-  const options = cropOptions();
+  const options = pickOptions();
 
   try {
     const image =
       source === 'camera'
         ? await ImageCropPicker.openCamera(options)
         : await ImageCropPicker.openPicker(options);
-    return photoFromCropResult(image);
+    return photoFromPicker(image);
   } catch (error) {
     const problem = describePickerError(error);
     if (problem) report(problem);
@@ -81,25 +71,14 @@ async function pickFromSource(
   }
 }
 
-/** Multi-select from the library (no crop — the native picker can't crop several at once). */
+/** Several photos from the library at once. */
 async function pickManyFromLibrary(
   maxFiles: number,
   report: (problem: PhotoProblem) => void,
 ): Promise<PickedPhoto[]> {
-  const compact = env.useBase64Media;
-
   try {
-    const images = await ImageCropPicker.openPicker({
-      multiple: true,
-      maxFiles,
-      mediaType: 'photo',
-      compressImageMaxWidth: compact ? 800 : CARD_PHOTO_CROP_WIDTH,
-      compressImageMaxHeight: compact ? 640 : CARD_PHOTO_CROP_HEIGHT,
-      compressImageQuality: compact ? 0.45 : 0.8,
-      includeBase64: compact,
-      forceJpg: true,
-    });
-    return images.slice(0, maxFiles).map(photoFromCropResult);
+    const images = await ImageCropPicker.openPicker({ ...pickOptions(), multiple: true, maxFiles });
+    return images.slice(0, maxFiles).map(photoFromPicker);
   } catch (error) {
     const problem = describePickerError(error);
     if (problem) report(problem);
@@ -133,9 +112,8 @@ export type PhotoProblemSheetState = {
 };
 
 /**
- * Gallery or camera, with a fixed 5:4 crop for the card hero. Asking where a photo
- * should come from is our own sheet (see `PhotoSourceSheet`), not the stock dialog;
- * the gallery and the crop screen after it are Android's and iOS's own.
+ * Gallery or camera. Asking where a photo should come from is our own sheet (see
+ * `PhotoSourceSheet`), not the stock dialog; the gallery itself is Android's or iOS's own.
  */
 export function usePhotoPicker() {
   const [picking, setPicking] = useState(false);

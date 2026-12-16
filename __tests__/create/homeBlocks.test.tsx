@@ -19,7 +19,13 @@ jest.mock('../../src/features/billing/application/useWishBalance', () => ({ useW
 jest.mock('../../src/features/history/application/useHistory', () => ({ useHistory: () => mockHistory() }));
 jest.mock('../../src/features/vault/application/useVaultPeople', () => ({ useVaultPeople: () => mockVault() }));
 jest.mock('../../src/features/create/application/CreateDraftContext', () => ({
-  useCreateDraftContext: () => ({ startFromAudience: jest.fn(), startFromHoliday: jest.fn(), startQuickCreate: jest.fn() }),
+  useCreateDraftContext: () => ({
+    drafts: [],
+    isHydrated: true,
+    startFromAudience: jest.fn(),
+    startFromHoliday: jest.fn(),
+    startQuickCreate: jest.fn(),
+  }),
 }));
 jest.mock('../../src/features/create/application/useBadgeCelebration', () => ({
   useBadgeCelebration: () => ({ celebrating: null, dismiss: jest.fn() }),

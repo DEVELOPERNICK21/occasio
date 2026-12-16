@@ -1,10 +1,11 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, radius, shadow, spacing, typography } from '../../../../../shared/theme/tokens';
 import { Text } from '../../../../../shared/ui/Text';
 import type { LayoutProps } from '../TemplateRenderer';
 import { useCardReveal } from '../useCardReveal';
 import { CardDivider } from './CardDivider';
 import { RevealBlock } from './RevealBlock';
+import { FramedPhoto } from '../FramedPhoto';
 
 /** Two memories — side-by-side photos with a warm letter below. */
 export function DualEditorial({
@@ -29,14 +30,14 @@ export function DualEditorial({
         <View style={styles.photos}>
           <View style={styles.primarySlot}>
             {primaryPhoto ? (
-              <Image source={{ uri: primaryPhoto }} style={styles.photo} resizeMode="cover" />
+              <FramedPhoto uri={primaryPhoto} style={styles.photo} />
             ) : (
               <View style={styles.primaryFallback} />
             )}
           </View>
           <View style={styles.secondarySlot}>
             {secondaryPhoto ? (
-              <Image source={{ uri: secondaryPhoto }} style={styles.photo} resizeMode="cover" />
+              <FramedPhoto uri={secondaryPhoto} style={styles.photo} />
             ) : (
               <View style={styles.secondaryFallback} />
             )}
