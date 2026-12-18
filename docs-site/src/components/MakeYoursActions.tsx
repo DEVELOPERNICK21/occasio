@@ -3,15 +3,11 @@
 import { useEffect, useState } from 'react';
 import { trackCardEvent } from '@/lib/cardEvents';
 import { contact } from '@/lib/contact';
+import { platformOf, type Platform } from '@/lib/download';
 import { androidIntentLink, appInviteLink, playStoreLink, type MakeYoursAsk } from '@/lib/makeYours';
 
-type Platform = 'android' | 'ios' | 'other';
-
-export function platformOf(userAgent: string): Platform {
-  if (/android/i.test(userAgent)) return 'android';
-  if (/iphone|ipad|ipod/i.test(userAgent)) return 'ios';
-  return 'other';
-}
+// Kept here so the other pages that ask which phone is in hand still import it from this file.
+export { platformOf };
 
 /**
  * One clear way on for the phone in hand: on Android a single tap opens the app on this invitation or,

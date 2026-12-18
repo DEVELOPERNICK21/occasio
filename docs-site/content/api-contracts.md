@@ -217,6 +217,10 @@ Anonymous funnel counters: `{ "type": "opened" | "finished" | "replayed" | "cta"
 
 Where "Make an invitation like this" at the end of a free invitation leads: `/make?occasion=wedding&design=mandir&ref=<slug>`. Every value is checked against the known lists. On Android one button opens the app on the same occasion and design (`intent://invite/new?…`, falling back to the Play listing tagged `utm_source=invitation&utm_medium=guest&utm_campaign=<occasion>`); on an iPhone the App Store and the app's own link `occasio://invite/new?occasion=…&design=…`; on a computer both stores. The app starts that invitation unless one is already under way, when it opens the Invites tab to carry on or start over.
 
+## `/download` (public page)
+
+The one link for a bio, a caption or a post: `https://occasio-greetings.vercel.app/download?src=<placement>`. A phone gets a `307` to its own store (an iPhone to `https://apps.apple.com/app/id6817678311`, with no country so it lands on its own storefront; Android to the Play listing tagged `utm_source=<placement>&utm_medium=smartlink`, `utm_source=download` without a tag). A computer, and any search or link-preview robot, gets the page: both store buttons and a QR code of `/download?src=qr`. The answer depends on the device, so it is sent `no-store`. `src` is kept only if it is 1 to 24 of `a-z 0-9 - _`. An iPad, which sends the computer's address, is moved on to the App Store by the page itself.
+
 ### `GET /c/{slug}/qr`
 
 A page, not an API: the link `/c/{slug}` as a QR code for a printed card, as a PNG (1600 px) and an SVG to download,

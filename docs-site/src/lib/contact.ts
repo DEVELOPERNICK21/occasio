@@ -4,6 +4,8 @@ export const contact = {
   mailto: 'mailto:developernick1@gmail.com',
   /** Public App Store listing (Apple ID 6817678311). */
   appStore: 'https://apps.apple.com/in/app/occasio-gift-wish-reminder/id6817678311',
+  /** The same listing with no country in the address: each phone lands on its own storefront (`/download`). */
+  appStoreAnywhere: 'https://apps.apple.com/app/id6817678311',
   /** Public Google Play listing (package com.occasio.greetings). */
   playStore: 'https://play.google.com/store/apps/details?id=com.occasio.greetings',
   playStoreInternalTest:
